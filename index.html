@@ -64,7 +64,8 @@ h3{font-size:15px;margin:0 0 10px;color:var(--mut);font-weight:600}
     <h1>DEX Perps <b>Radar</b></h1>
     <div class="stat" id="stat"><span>Cargando…</span></div>
     <button class="btn sxbtn" id="sx-open" aria-label="Buscar moneda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Buscar</span></button>
-    <button class="btn" id="g-open" aria-label="Glosario" style="min-height:36px;padding:4px 12px">? Glosario</button>
+    <button class="btn sxbtn" id="aj-open" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ajustes</span></button>
+    <button class="btn" id="g-open" aria-label="Glosario" style="min-height:36px;padding:4px 12px">?<span class="gtx"> Glosario</span></button>
   </div>
   <nav id="nav"><a href="#resumen" data-g="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></a><a href="#mercados" data-g="mercados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Mercados</span></a><a href="#moneda" data-g="moneda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14l3-3 2 2 3-4"/></svg><span>Moneda</span></a><a href="#hyper" data-g="ballenas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13c3-5 9-6 13-3l5-3-1 6c-2 4-7 6-11 5-3-1-5-3-6-5z"/><circle cx="15" cy="11" r=".8"/></svg><span>Ballenas</span></a><a href="#plan" data-g="trades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span>Mis trades</span></a></nav>
   <div class="subrow"><div class="subnav" id="subnav"></div><div class="srcsw" id="srcsw" role="group" aria-label="Fuente de datos"></div></div>
@@ -561,12 +562,55 @@ td.pos{text-align:left;white-space:normal;min-width:220px;font-size:12px}
 <section class="view" id="v-alertas">
   <details class="exp"><summary>¿Qué estoy viendo?</summary><p>Avisos con sonido (y notificación si la activas) cuando pasa algo que te importa. Solo funcionan con la página abierta. Cada aviso se repite como máximo cada 30 min (los de pump, cada 6 h por moneda).</p></details>
   <h2>Alertas</h2>
-  <div class="two" style="margin-top:0">
-    <div class="card" id="al-cfg"></div>
-    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Últimos avisos</h3><button class="btn" id="al-clear" style="min-height:34px;padding:4px 12px;font-size:12px">Borrar</button></div><div id="al-list" style="margin-top:10px"></div></div>
-  </div>
+  <div class="card aj-sum" id="al-sum"></div>
+    <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Últimos avisos</h3><button class="btn" id="al-clear" style="min-height:34px;padding:4px 12px;font-size:12px">Borrar</button></div><div id="al-list" style="margin-top:10px"></div></div>
 </section>
 
+<style>
+/* ===== #10 ajustes y #11 panel tipo MEXC ===== */
+.aj-panel{max-width:620px}
+.aj-sum{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#aj-dr .nw-key .tools{margin-top:8px}
+#v-plan .two{grid-template-columns:minmax(300px,440px) minmax(0,1fr);align-items:start}
+.op-side{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--st)}
+.op-side button{min-height:44px;border:0;border-radius:10px;font-weight:700;font-size:16px;background:transparent;color:var(--mut);cursor:pointer}
+.op-side .L.on{background:var(--up);color:#04120c}.op-side .S.on{background:var(--dn);color:#fff}
+.op-row{display:flex;align-items:center;gap:10px;margin-top:12px}
+.op-coin{flex:0 0 140px;width:140px;font-weight:700;font-size:17px}
+.op-chips{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.op-chip{border:1px solid var(--st);border-radius:8px;padding:6px 12px;font-size:13px;background:rgba(255,255,255,.05);color:var(--ink)}
+button.op-chip{cursor:pointer;font-weight:700;font-family:"Geist Mono",monospace}
+.op-lev{margin-top:8px;padding:12px;border:1px solid var(--st);border-radius:14px;background:rgba(255,255,255,.03)}
+.op-lev .big{font-family:"Geist Mono",monospace;font-size:26px;font-weight:700;text-align:center}
+.op-lev input[type=range],.op-pct input[type=range]{width:100%;accent-color:#e8eeff;margin:8px 0 2px}
+.op-ot{margin-top:12px;width:max-content}
+.op-f{display:flex;align-items:center;gap:10px;margin-top:10px;border:1px solid var(--st);border-radius:12px;padding:0 12px;background:rgba(255,255,255,.04)}
+.op-f span{font-size:13px;color:var(--mut);white-space:nowrap}
+.op-f input{flex:1 1 auto;min-width:0;width:100%;border:0!important;background:transparent!important;text-align:right;font-family:"Geist Mono",monospace;font-size:16px;min-height:44px;color:var(--ink);outline:none;padding:0;box-shadow:none!important}
+.op-f input:disabled{color:var(--mut);-webkit-text-fill-color:var(--mut);opacity:1}
+.op-marks{display:flex;gap:4px;margin-top:4px}
+.op-marks button{flex:1 1 0;min-width:0;min-height:30px;border:1px solid var(--st);border-radius:8px;background:transparent;color:var(--mut);font-size:12px;cursor:pointer;padding:0 2px}
+.op-marks button.on{color:var(--ink);border-color:rgba(255,255,255,.8);background:rgba(255,255,255,.08)}
+.op-pinfo{font-size:12.5px;margin-top:6px;color:var(--mut)}
+.op-tpsl{display:flex;gap:8px;align-items:center;margin-top:14px;font-weight:600;cursor:pointer;width:max-content}
+.op-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.op-2 .op-f{margin-top:8px}
+.op-why{width:100%;margin-top:12px;box-sizing:border-box}
+.op-coin,.op-why{background:linear-gradient(180deg,var(--g1),var(--g2));border:1px solid var(--st);border-radius:12px;padding:8px 12px;min-height:44px;font-size:16px;color:var(--ink);font-family:inherit}
+#pl-msg:empty{display:none}
+.op-sum{margin-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+.op-sum div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:13.5px;border-bottom:1px dashed rgba(255,255,255,.07)}
+.op-sum span{color:var(--mut)}.op-sum b{font-family:"Geist Mono",monospace;font-weight:600;text-align:right}
+.op-m{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13px;cursor:pointer}
+.op-go{display:block;width:100%;min-height:52px;margin-top:12px;border:0;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer}
+.op-go.L{background:var(--up);color:#04120c}.op-go.S{background:var(--dn);color:#fff}
+.op-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12px;align-items:center}
+.op-foot a,#nw-srcline a{color:var(--ac);text-decoration:none}
+.pl-ckd>summary{list-style:none;cursor:pointer}.pl-ckd>summary::-webkit-details-marker{display:none}
+.ckmore{display:block;margin-top:8px;font-size:12.5px;text-decoration:underline}
+@media(max-width:860px){#v-plan .two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.gtx{display:none}.op-coin{flex-basis:120px;width:120px}.op-2{grid-template-columns:minmax(0,1fr)}}
+</style>
 <style>
 /* ===== lista 2 ===== */
 .fx-per{display:flex;gap:4px;padding:3px;border-radius:999px;border:1px solid var(--st);background:rgba(255,255,255,.04);flex-wrap:wrap}
@@ -672,14 +716,24 @@ td.pos{text-align:left;white-space:normal;min-width:220px;font-size:12px}
   <details class="exp"><summary>¿Qué estoy viendo?</summary><p>Noticias cripto que pueden mover el precio. En <b>rojo</b> las nuevas (menos de 1 hora). Cada noticia trae la moneda que menciona y <b>cuánto se movió el precio desde que salió</b> (dato real de las velas, no una predicción). Las de tus monedas salen arriba.</p></details>
   <h2>Noticias cripto</h2>
   <div class="tools"><span class="tag" id="nw-st">—</span><button class="btn" id="nw-go">Actualizar</button><div class="fx-per" id="nw-f"></div><input id="nw-q" placeholder="Moneda" style="width:110px" autocomplete="off"></div>
-  <details class="exp nw-key"><summary>Fuente: CryptoPanic (tu key)</summary>
-    <p>Pega aquí tu API key gratis de CryptoPanic (<a href="https://cryptopanic.com/developers/api/" target="_blank" rel="noopener">cryptopanic.com/developers/api</a>). <b>Se guarda solo en este navegador</b>: no va en el archivo ni en GitHub. Si no pones key o CryptoPanic falla, se usan noticias RSS de respaldo (Cointelegraph, CoinDesk, Decrypt).</p>
-    <div class="tools"><input id="nw-key" type="password" placeholder="API key de CryptoPanic" autocomplete="off" spellcheck="false" style="flex:1 1 240px"><button class="btn" id="nw-ksave">Guardar</button><button class="btn" id="nw-kdel">Borrar key</button></div>
-  </details>
+  <p class="note" id="nw-srcline" style="margin:0 0 8px"></p>
   <div class="nw-list" id="nw-list"></div>
   <p class="note">El % junto a cada moneda = cambio del precio desde la hora de la noticia (velas de 15 min). No dice que la noticia lo causó. N/D = la moneda no tiene perpetuo o la noticia es muy vieja.</p>
 </section>
 
+<div class="gdrawer" id="aj-dr" hidden><div class="gpanel aj-panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0;font-size:22px">⚙ Ajustes</h2><button class="btn" id="aj-close">Cerrar</button></div>
+  <div class="fx-per" id="aj-tabs" style="margin:12px 0;width:max-content"></div>
+  <div id="aj-al"><div id="al-cfg"></div></div>
+  <div id="aj-tr" hidden></div>
+  <div id="aj-nw" hidden>  <div class="nw-key"><h3>Noticias · CryptoPanic</h3>
+    <p>Pega aquí tu API key gratis de CryptoPanic (<a href="https://cryptopanic.com/developers/api/" target="_blank" rel="noopener">cryptopanic.com/developers/api</a>). <b>Se guarda solo en este navegador</b>: no va en el archivo ni en GitHub. Si no pones key o CryptoPanic falla, se usan noticias RSS de respaldo (Cointelegraph, CoinDesk, Decrypt).</p>
+    <div class="tools"><input id="nw-key" type="password" placeholder="API key de CryptoPanic" autocomplete="off" spellcheck="false" style="flex:1 1 240px"><button class="btn" id="nw-ksave">Guardar</button><button class="btn" id="nw-kdel">Borrar key</button></div>
+  </div>
+</div>
+  <button class="op-go L" id="aj-done" style="margin-top:16px">Listo</button>
+  <p class="note" style="text-align:center">Todo se guarda solo, en este navegador.</p>
+</div></div>
 <!-- BUSCADOR -->
 <div class="gdrawer" id="sx-dr" hidden><div class="gpanel sx-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0;font-size:22px">Buscar moneda</h2><button class="btn" id="sx-close">Cerrar</button></div>
   <input id="sx-q" placeholder="BTC, ETH, HYPE…" autocomplete="off" spellcheck="false" autocapitalize="characters">
@@ -871,7 +925,7 @@ td.y{color:var(--dn)}td.nn{color:var(--mut)}
 /* alertas */
 .al{display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13.5px;cursor:pointer}
 .al .mut{font-size:12px}.al.unread b{color:var(--warn)}
-#al-cfg .tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);flex-wrap:wrap;font-size:14px}
+#al-cfg .tg{display:flex;align-items:center;gap:10px;padding:9px 0;border:0;border-bottom:1px solid rgba(255,255,255,.06);border-radius:0;background:none;margin:0;flex-wrap:wrap;font-size:14px;font-weight:400;line-height:1.4;color:var(--ink);white-space:normal;vertical-align:baseline}
 #al-cfg .tg input[type=number]{width:90px;background:linear-gradient(180deg,var(--g1),var(--g2));border:1px solid var(--st);border-radius:10px;padding:6px 8px;color:var(--ink);font-size:14px}
 #al-cfg .tg label{display:flex;align-items:center;gap:8px;flex:1 1 220px}
 .fxr td{vertical-align:middle}
@@ -2354,44 +2408,44 @@ $('#ca-go').addEventListener('click',loadCal);$('#ca-t').addEventListener('click
 S.pl=Object.assign({acct:1000,mPct:15,lev:5,fee:.045,side:'S',coin:S.coin||'BTC',entry:'',sl:'',tp:'',why:'',m1:false,m2:false},store.get('dr.pl',{}));
 function plSave(){store.set('dr.pl',S.pl)}
 const plCoin=()=>norm(normK(String(S.pl.coin||'').trim()));
-function plCalc(){const P=S.pl,e=+P.entry,sl=+P.sl,tp=+P.tp,A=+P.acct,lev=+P.lev,mp=+P.mPct,fee=(+P.fee||0)/100,isS=P.side==='S',o={};
+function plCalc(){const P=S.pl,e=+P.entry,sl=P.tpsl===false?0:+P.sl,tp=P.tpsl===false?0:+P.tp,A=+P.acct,lev=+P.lev,mp=+P.mPct,fee=(+P.fee||0)/100,isS=P.side==='S',o={};
   if(!(e>0&&A>0&&lev>0&&mp>0))return o;o.margin=A*mp/100;o.size=o.margin*lev;o.qty=o.size/e;
-  const maxLev=S.hlMeta.get(S.hlName.get(plCoin()))?.maxLev||null;o.maxLev=maxLev;const mm=1/(2*(maxLev||20));
+  const hlMax=S.hlMeta.get(S.hlName.get(plCoin()))?.maxLev||null,ml=plMaxLev();o.maxLev=ml?ml.v:null;const mm=1/(2*(hlMax||o.maxLev||20));
   o.liq=isS?e*(1+1/lev-mm):e*(1-1/lev+mm);o.liqD=Math.abs(o.liq/e-1)*100;o.feeRT=o.size*fee*2;o.be=isS?e*(1-fee*2):e*(1+fee*2);
   if(sl>0){o.slOk=isS?sl>e:sl<e;o.risk=Math.abs(sl-e)*o.qty+o.feeRT;o.riskP=o.risk/A*100;o.slD=Math.abs(sl/e-1)*100;o.r1=isS?e-(sl-e):e+(e-sl);o.liqFirst=isS?o.liq<=sl:o.liq>=sl;
    for(const rp of [1,2])o['sz'+rp]=A*rp/100/(Math.abs(sl-e)/e+fee*2)}
   if(tp>0){o.tpOk=isS?tp<e:tp>e;o.gain=Math.abs(e-tp)*o.qty-o.feeRT;o.rr=sl>0?Math.abs(e-tp)/Math.abs(sl-e):null}
   return o}
-function renderPlanForm(){const P=S.pl;
-  $('#pl-calc').innerHTML=`<h3>Calculadora de posición</h3>
-   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><div class="seg" id="pl-side"><button class="S ${P.side==='S'?'on':''}" data-s="S">Short</button><button class="L ${P.side==='L'?'on':''}" data-s="L">Long</button></div><span class="mut" id="pl-px" style="font-size:13px"></span></div>
-   <div class="fg">
-    <label>Moneda<input data-k="coin" list="c-list" value="${esc(P.coin)}" autocomplete="off"></label>
-    <label>Tu cuenta ($)<input data-k="acct" type="number" min="0" step="any" value="${esc(P.acct)}"></label>
-    <label>Margen (% de la cuenta)<input data-k="mPct" type="number" min="0" max="100" step="any" value="${esc(P.mPct)}"></label>
-    <label>Apalancamiento (x)<input data-k="lev" type="number" min="1" step="any" value="${esc(P.lev)}"></label>
-    <label>Entrada<input data-k="entry" type="number" step="any" value="${esc(P.entry)}"></label>
-    <label>Stop (SL)<input data-k="sl" type="number" step="any" value="${esc(P.sl)}"></label>
-    <label>Take profit (TP)<input data-k="tp" type="number" step="any" value="${esc(P.tp)}"></label>
-    <label>Comisión por lado (%)<input data-k="fee" type="number" step="any" value="${esc(P.fee)}"></label>
-   </div>
-   <div class="qb"><button class="btn" data-q="px">Precio actual</button><button class="btn" data-q="slsig">SL arriba del rechazo</button><button class="btn" data-q="slatr">SL a 1.5×ATR</button><button class="btn" data-q="wall">SL y TP por muros</button><button class="btn" data-q="tp2">TP a 2R</button></div>
-   <div class="fg" style="grid-template-columns:1fr;margin-top:10px"><label>¿Por qué entras? (va al diario)<textarea data-k="why">${esc(P.why)}</textarea></label></div>
+function renderPlanForm(){const P=S.pl;if(!P.otype)P.otype='mkt';if(P.tpsl===undefined)P.tpsl=true;const isS=P.side==='S',mkt=P.otype==='mkt',A=+P.acct||0,mg=A*(+P.mPct||0)/100;
+  $('#pl-calc').innerHTML=`<div class="op-side" id="pl-side"><button class="L ${!isS?'on':''}" data-s="L">Long</button><button class="S ${isS?'on':''}" data-s="S">Short</button></div>
+   <div class="op-row"><input class="op-coin" data-k="coin" list="c-list" value="${esc(P.coin)}" autocomplete="off" spellcheck="false" aria-label="Moneda"><span class="mut" id="pl-px" style="font-size:13px"></span></div>
+   <div class="op-chips"><span class="op-chip" title="Margen aislado: solo arriesgas el margen de esta posición">Aislado</span><button class="op-chip lv" id="pl-levbtn">${esc(P.lev)}x ▾</button><span class="mut" id="pl-maxlev" style="font-size:12px"></span></div>
+   <div class="op-lev" id="pl-lev" hidden><div class="big" id="pl-levbig">${esc(P.lev)}x</div><input type="range" id="pl-levr" min="1" max="125" step="1" value="${esc(P.lev)}" aria-label="Apalancamiento"><div class="op-marks" id="pl-levch"></div><p class="note" id="pl-levnote" style="margin:6px 0 0"></p></div>
+   <div class="fx-per op-ot" id="pl-ot"><button data-k="mkt" class="${mkt?'on':''}">Mercado</button><button data-k="lim" class="${mkt?'':'on'}">Límite</button></div>
+   <label class="op-f"><span>${mkt?'Precio (mercado)':'Precio límite'}</span><input data-k="entry" type="number" step="any" inputmode="decimal" value="${esc(P.entry)}" ${mkt?'disabled':''} placeholder="${mkt?'precio actual':'tu precio'}"></label>
+   <label class="op-f"><span>Margen (USDT)</span><input id="pl-mg" type="number" min="0" step="any" inputmode="decimal" value="${mg?+mg.toFixed(2):''}" placeholder="0"></label>
+   <div class="op-pct"><input type="range" id="pl-rng" min="0" max="100" step="1" value="${esc(Math.min(100,+P.mPct||0))}" aria-label="% de la cuenta"><div class="op-marks" id="pl-pcs">${[10,15,20,25,50,100].map(v=>`<button data-pc="${v}" class="${+P.mPct===v?'on':''}">${v}%</button>`).join('')}</div><div class="op-pinfo" id="pl-pinfo"></div></div>
+   <label class="op-tpsl"><input type="checkbox" id="pl-tpsl" ${P.tpsl?'checked':''}> TP/SL</label>
+   <div id="pl-tpslbox" ${P.tpsl?'':'hidden'}><div class="op-2"><label class="op-f"><span>TP</span><input data-k="tp" type="number" step="any" inputmode="decimal" value="${esc(P.tp)}" placeholder="take profit"></label><label class="op-f"><span>SL</span><input data-k="sl" type="number" step="any" inputmode="decimal" value="${esc(P.sl)}" placeholder="stop"></label></div>
+    <div class="qb"><button class="btn" data-q="slsig">SL arriba del rechazo</button><button class="btn" data-q="slatr">SL a 1.5×ATR</button><button class="btn" data-q="wall">SL y TP por muros</button><button class="btn" data-q="tp2">TP a 2R</button>${mkt?'':'<button class="btn" data-q="px">Precio actual</button>'}</div></div>
+   <input class="op-why" data-k="why" value="${esc(P.why)}" placeholder="Nota: ¿por qué entras? (va al diario)" autocomplete="off">
    <div id="pl-out"></div>
-   <div class="tools" style="margin:12px 0 0"><button class="btn on" id="pl-save">Guardar en diario</button><span class="tag" id="pl-msg">—</span></div>
-   <p class="note">Liquidación aproximada para margen aislado: usa el margen de mantenimiento de Hyperliquid (la mitad del inicial al apalancamiento máximo de la moneda; si no está en Hyperliquid se usa 20x). No incluye funding. Comisión típica de taker en Hyperliquid: 0.045% por lado. Revisa siempre el precio de liquidación en tu exchange antes de entrar.</p>`;
+   <label class="op-m"><input type="checkbox" data-m="m1" ${P.m1?'checked':''}> Ya puse el SL en la app del exchange</label>
+   <label class="op-m"><input type="checkbox" data-m="m2" ${P.m2?'checked':''}> No voy a promediar hacia arriba ni meter margen para salvarla</label>
+   <button class="op-go ${isS?'S':'L'}" id="pl-save">Guardar plan ${isS?'Short':'Long'} y copiar</button>
+   <div class="op-foot"><span class="tag" id="pl-msg"></span><span class="mut">Cuenta ${esc(strip(usd(A)))} · comisión ${esc(P.fee)}% · <a href="#" data-aj="tr">⚙ Ajustes</a></span></div>
+   <details class="exp" style="margin-top:10px"><summary>¿Cómo se calcula?</summary><p>Este panel no abre la orden en el exchange (eso necesitaría tu API key): guarda el plan en tu Diario y copia entrada, SL y TP para que los pongas en MEXC. Liquidación aproximada para margen aislado: usa el margen de mantenimiento de Hyperliquid (la mitad del inicial al apalancamiento máximo; si no está ahí, la del máximo de MEXC o 20x). No incluye funding. Revisa siempre la liquidación en tu exchange antes de entrar.</p></details>`;
   plUpd()}
-function plOut(){const o=plCalc(),P=S.pl,isS=P.side==='S',el=$('#pl-out');if(!el)return;
-  if(!o.size){el.innerHTML='<p class="mut" style="margin:12px 0 0">Pon tu cuenta, el margen, el apalancamiento y la entrada.</p>';return}
-  const box=(k,v,d,cls='')=>`<div><div class="k">${k}</div><div class="v ${cls}">${v}</div>${d?`<div class="d">${d}</div>`:''}</div>`;
-  el.innerHTML=`<div class="out">${box('Margen',esc(strip(usd(o.margin))),`${P.mPct}% de la cuenta`)}${box('Tamaño de la posición',esc(strip(usd(o.size))),`${+o.qty.toPrecision(5)} ${esc(plCoin())} · ${P.lev}x${o.maxLev&&+P.lev>o.maxLev?` <span class="dn">(máx. ${o.maxLev}x)</span>`:''}`)}
-   ${ok(o.risk)?box('Si toca el stop pierdes',`−${esc(strip(usd(o.risk)))}`,`${o.riskP.toFixed(2)}% de la cuenta · stop a ${o.slD.toFixed(2)}%`,'dn'):box('Si toca el stop pierdes','—','pon el stop')}
-   ${ok(o.gain)?box('Si toca el TP ganas',`+${esc(strip(usd(o.gain)))}`,o.rr?`R:R ${o.rr.toFixed(2)}${o.rr<1?' · ganas menos de lo que arriesgas':''}`:'','up'):''}
-   ${ok(o.r1)?box('+1R (cierra 1/3)',esc(strip(px(o.r1))),`luego stop a entrada + comisiones: ${esc(strip(px(o.be)))}`):''}
-   ${box('Liquidación aprox.',esc(strip(px(o.liq))),`a ${o.liqD.toFixed(2)}% de la entrada${o.liqFirst?' · <b class="dn">¡antes que tu stop!</b>':''}`,o.liqFirst?'dn':'')}
-   ${ok(o.sz1)?box('Para arriesgar solo 1% / 2%',`${esc(strip(usd(o.sz1)))} / ${esc(strip(usd(o.sz2)))}`,'tamaño de posición con ese stop'):''}
-   ${ok(o.feeRT)?box('Comisiones (abrir + cerrar)',esc(strip(usd(o.feeRT))),''):''}</div>
-   ${ok(o.slOk)&&!o.slOk?`<p class="dn" style="margin:10px 0 0">En un ${isS?'short el stop va ARRIBA':'long el stop va ABAJO'} de la entrada.</p>`:''}${ok(o.tpOk)&&!o.tpOk?`<p class="dn" style="margin:6px 0 0">En un ${isS?'short el TP va ABAJO':'long el TP va ARRIBA'} de la entrada.</p>`:''}`}
+function plPinfo(o){const el=$('#pl-pinfo');if(!el)return;const p=+S.pl.mPct||0;el.innerHTML=`<span class="${p<=20?'up':'dn'}">${+p.toFixed(1)}% de tu cuenta</span>${p>20?' · tu regla: máx. 20%':''}${o&&o.size?` · posición ${esc(strip(usd(o.size)))}`:''}`}
+function plOut(){const o=plCalc(),P=S.pl,isS=P.side==='S',el=$('#pl-out');if(!el)return;plPinfo(o);
+  if(!o.size){el.innerHTML=`<p class="mut" style="margin:12px 0 0;font-size:13px">${!(+P.acct>0)?'Pon tu cuenta en ⚙ Ajustes.':!(+P.mPct>0)?'Pon el margen.':'Esperando el precio…'}</p>`;return}
+  const r=(k,v,cls='')=>`<div><span>${k}</span><b class="${cls}">${v}</b></div>`;
+  el.innerHTML=`<div class="op-sum">${r('Tamaño de la posición',`${esc(strip(usd(o.size)))} · ${+o.qty.toPrecision(5)} ${esc(plCoin())}`)}${r('Margen',esc(strip(usd(o.margin))))}
+   ${r('Liquidación aprox.',`${esc(strip(px(o.liq)))} (${o.liqD.toFixed(2)}%)${o.liqFirst?' · ¡antes que tu SL!':''}`,o.liqFirst?'dn':'')}
+   ${ok(o.risk)?r('Si toca el SL pierdes',`−${esc(strip(usd(o.risk)))} (${o.riskP.toFixed(2)}%)`,'dn'):r('Si toca el SL pierdes',P.tpsl?'pon el SL':'activa TP/SL','mut')}
+   ${ok(o.gain)?r(o.gain>=0?'Si toca el TP ganas':'Si toca el TP (comisiones > ganancia)',`${o.gain>=0?'+':'−'}${esc(strip(usd(Math.abs(o.gain))))}`,o.gain>=0?'up':'dn'):''}${o.rr?r('Riesgo : beneficio',`1 : ${o.rr.toFixed(2)}`,o.rr<1?'dn':''):''}
+   ${ok(o.r1)?r('+1R (cierra 1/3)',`${esc(strip(px(o.r1)))} → SL a ${esc(strip(px(o.be)))}`):''}${ok(o.sz1)?r('Para arriesgar 1% / 2%',`${esc(strip(usd(o.sz1)))} / ${esc(strip(usd(o.sz2)))}`):''}${r('Comisiones (abrir + cerrar)',esc(strip(usd(o.feeRT))))}</div>
+   ${ok(o.slOk)&&!o.slOk?`<p class="dn" style="margin:8px 0 0;font-size:13px">En un ${isS?'short el SL va ARRIBA':'long el SL va ABAJO'} de la entrada.</p>`:''}${ok(o.tpOk)&&!o.tpOk?`<p class="dn" style="margin:6px 0 0;font-size:13px">En un ${isS?'short el TP va ABAJO':'long el TP va ARRIBA'} de la entrada.</p>`:''}`}
 let chkTok=0;
 async function renderChk(){const tok=++chkTok,P=S.pl,b=plCoin(),o=plCalc(),isS=P.side==='S',it=[],add=(st,t,d)=>it.push({st,t,d}),el=$('#pl-chk');if(!el)return;
   const hasAll=+P.entry>0&&+P.sl>0&&+P.tp>0;
@@ -2399,12 +2453,12 @@ async function renderChk(){const tok=++chkTok,P=S.pl,b=plCoin(),o=plCalc(),isS=P
   if(+P.sl>0&&+P.entry>0&&o.size)add(!o.slOk||o.liqFirst?'bad':'ok','Stop del lado correcto y antes de la liquidación',!o.slOk?`En un ${isS?'short el stop va arriba':'long el stop va abajo'} de la entrada.`:o.liqFirst?'Te liquidan antes de tocar el stop: baja el apalancamiento.':`Stop a ${o.slD.toFixed(2)}% · liquidación a ${o.liqD.toFixed(2)}%.`);
   add(+P.mPct<=20?'ok':'bad','Tamaño máximo 10–20% de la cuenta',`Margen = ${+P.mPct||0}% de la cuenta${o.margin?` (${strip(usd(o.margin))})`:''}.`);
   if(ok(o.riskP))add(o.riskP<=5?'ok':o.riskP<=10?'wa':'bad','Lo que pierdes si toca el stop',`${strip(usd(o.risk))} = ${o.riskP.toFixed(2)}% de la cuenta, con comisiones.`);
-  const draw=()=>{if(tok!==chkTok)return;const bad=it.filter(x=>x.st==='bad').length,wa=it.filter(x=>x.st==='wa').length,pend=it.filter(x=>x.st==='ld').length;
-   el.innerHTML=`<h3>Checklist antes de entrar · ${esc(b||'—')} <span class="${isS?'dn':'up'}">${isS?'short':'long'}</span></h3>${it.map(x=>`<div class="ck"><i class="${x.st==='ld'?'na':x.st}">${x.st==='ok'?'✓':x.st==='bad'?'✕':x.st==='wa'?'!':'…'}</i><div>${esc(x.t)}<small>${esc(x.d)}</small></div></div>`).join('')}
-    <div class="ck"><i class="${P.m1?'ok':'bad'}">${P.m1?'✓':'✕'}</i><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-m="m1" ${P.m1?'checked':''}> Ya puse el stop en la app del exchange</label></div>
-    <div class="ck"><i class="${P.m2?'ok':'bad'}">${P.m2?'✓':'✕'}</i><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-m="m2" ${P.m2?'checked':''}> No estoy promediando hacia arriba ni voy a meter margen para salvar la posición</label></div>
-    ${pend?'<div class="verdict">Revisando datos…</div>':(bad||!P.m1||!P.m2)?`<div class="verdict bad">No cumple tus reglas todavía: ${bad+(!P.m1)+(!P.m2)} cosa${bad+(!P.m1)+(!P.m2)>1?'s':''} en rojo${wa?` y ${wa} en amarillo`:''}. Mejor espera.</div>`:`<div class="verdict ok">Cumple tus reglas${wa?` (con ${wa} aviso${wa>1?'s':''} en amarillo)`:''}. Si entras, respeta el stop.</div>`}
-    <p class="note">Las reglas salen de tus lecciones: no shortear un squeeze solo porque “ya subió mucho”, esperar confirmación de techo, SL en la app antes de entrar, no entrar con funding muy negativo, máx. 10–20% de la cuenta, máx. 2 reentradas por moneda al día. Los datos de mercado son de las velas de 1 h y del funding de la fuente elegida.</p>`};
+  const draw=()=>{if(tok!==chkTok)return;const bad=it.filter(x=>x.st==='bad').length,wa=it.filter(x=>x.st==='wa').length,pend=it.filter(x=>x.st==='ld').length,man=(!P.m1)+(!P.m2),red=bad+man;
+   const v=pend?'<div class="verdict">Revisando datos…</div>':red?`<div class="verdict bad">⚠ No cumple tus reglas: ${red} cosa${red>1?'s':''} en rojo${wa?` y ${wa} en amarillo`:''}. Mejor espera.${man?`<small style="display:block;font-weight:400;margin-top:4px">${man===2?'Faltan las 2 casillas':'Falta 1 casilla'} de abajo del panel.</small>`:''}</div>`:`<div class="verdict ok">✅ Cumple tus reglas${wa?` (con ${wa} aviso${wa>1?'s':''} en amarillo)`:''}. Si entras, respeta el stop.</div>`;
+   el.innerHTML=`<details class="pl-ckd" ${S.plCkOpen?'open':''}><summary><h3 style="margin:0 0 8px">Checklist · ${esc(b||'—')} <span class="${isS?'dn':'up'}">${isS?'short':'long'}</span></h3>${v}<span class="mut ckmore">${S.plCkOpen?'Ocultar':'Ver'} las ${it.length+2} reglas</span></summary>${it.map(x=>`<div class="ck"><i class="${x.st==='ld'?'na':x.st}">${x.st==='ok'?'✓':x.st==='bad'?'✕':x.st==='wa'?'!':'…'}</i><div>${esc(x.t)}<small>${esc(x.d)}</small></div></div>`).join('')}
+    <div class="ck"><i class="${P.m1?'ok':'bad'}">${P.m1?'✓':'✕'}</i><div>SL puesto en la app del exchange<small>Casilla de abajo del panel.</small></div></div>
+    <div class="ck"><i class="${P.m2?'ok':'bad'}">${P.m2?'✓':'✕'}</i><div>Sin promediar hacia arriba ni meter margen<small>Casilla de abajo del panel.</small></div></div>
+    <p class="note">Las reglas salen de tus lecciones: no shortear un squeeze solo porque “ya subió mucho”, esperar confirmación de techo, SL en la app antes de entrar, no entrar con funding muy negativo, máx. 10–20% de la cuenta, máx. 2 reentradas por moneda al día. Datos de mercado: velas de 1 h y funding de la fuente elegida.</p></details>`};
   const iM=it.length;add('ld','Confirmación de '+(isS?'techo (rechazo)':'piso'),'Revisando velas de 1 h…');add('ld','Funding','Revisando…');add('ld','Tendencia en 4 temporalidades','Revisando…');add('ld','BTC','Revisando…');draw();
   if(!b){it.length=iM;draw();return}
   let cd=null,ex='';try{const r=await getCandles(b,'1h',60);cd=r.cd;ex=r.ex||''}catch(e){}
@@ -2425,7 +2479,7 @@ async function renderChk(){const tok=++chkTok,P=S.pl,b=plCoin(),o=plCalc(),isS=P
   const d0=new Date();d0.setHours(0,0,0,0);const nT=S.dj.filter(x=>x.coin===b&&x.t>=+d0).length;
   add(nT>=3?'bad':'ok','Máximo 2 reentradas por moneda al día',`${nT} trade${nT===1?'':'s'} de ${b} hoy en tu diario.`);
   draw()}
-function plUpd(){plOut();renderChk();const lp=S.coin===plCoin()&&S.cd?S.cd[S.cd.length-1].c:uRows().find(x=>x.b===plCoin())?.p;const el=$('#pl-px');if(el)el.textContent=lp?`Precio ahora: ${strip(px(lp))}`:''}
+function plUpd(){plMkt();plOut();renderChk();plLevUI();const lp=S.coin===plCoin()&&S.cd?S.cd[S.cd.length-1].c:uRows().find(x=>x.b===plCoin())?.p;const el=$('#pl-px');if(el)el.textContent=lp?`Ahora: ${strip(px(lp))}`:''}
 let plT;
 $('#v-plan').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S.pl[k]=e.target.value;plSave();plOut();clearTimeout(plT);plT=setTimeout(plUpd,500)});
 $('#v-plan').addEventListener('change',e=>{const m=e.target.dataset.m;if(m){S.pl[m]=e.target.checked;plSave();renderChk()}});
@@ -2440,7 +2494,7 @@ $('#v-plan').addEventListener('click',async e=>{const sd=e.target.closest('[data
    if(q==='tp2'){const e0=+S.pl.entry,s0=+S.pl.sl;if(e0>0&&s0>0)set('tp',isS?e0-2*(s0-e0):e0+2*(e0-s0));else msg.textContent='Pon entrada y stop primero'}
    plSave();plUpd();return}
   if(e.target.id==='pl-save'){const P=S.pl,o=plCalc();if(!(+P.entry>0)){$('#pl-msg').textContent='Falta la entrada';return}
-   djAdd({coin:plCoin(),side:P.side,entry:+P.entry,sl:+P.sl||null,tp:+P.tp||null,size:o.size||null,lev:+P.lev,fee:+P.fee,why:P.why||''});S.pl.why='';S.pl.m1=false;S.pl.m2=false;plSave();$('#pl-msg').textContent='Guardado en el diario ✓';renderChk()}});
+   const txt=plCopyTxt();djAdd({coin:plCoin(),side:P.side,entry:+P.entry,sl:P.tpsl?+P.sl||null:null,tp:P.tpsl?+P.tp||null:null,size:o.size||null,lev:+P.lev,fee:+P.fee,why:P.why||''});S.pl.why='';S.pl.m1=false;S.pl.m2=false;plSave();const w=$('#v-plan .op-why');if(w)w.value='';document.querySelectorAll('#v-plan [data-m]').forEach(c=>c.checked=false);const okc=await plCopy(txt);$('#pl-msg').textContent=okc?'Guardado en el diario ✓ y copiado':'Guardado en el diario ✓';renderChk()}});
 
 /* ---------- #5 diario ---------- */
 S.dj=store.get('dr.diary',[]);S.djEdit=null;S.djDel=null;
@@ -2874,7 +2928,7 @@ async function nwLoad(){if(S.nw.run)return;S.nw.run=true;if(location.hash==='#no
   else frErr('news',err);
   S.nw.err=err;S.nw.run=false;renderNews();if(items){await nwMoves(items);renderNews()}}
 const NWF=[['all','Todas'],['my','Mis monedas'],['mv','Mueven el precio']];
-function renderNews(){if(!$('#nw-list'))return;$('#nw-f').innerHTML=segBtns(NWF,S.nw.f);$('#nw-key').placeholder=NWKEY()?'Key guardada en este navegador ••••':'API key de CryptoPanic';
+function renderNews(){if(!$('#nw-list'))return;nwSrcLine();$('#nw-f').innerHTML=segBtns(NWF,S.nw.f);$('#nw-key').placeholder=NWKEY()?'Key guardada en este navegador ••••':'API key de CryptoPanic';
   $('#nw-st').innerHTML=S.nw.t?`${esc(S.nw.src)} · ${S.nw.items.length} noticias · ${agoMin(S.nw.t)}${S.nw.err?` · <span class="dn">${esc(S.nw.err)}</span>`:''}`:S.nw.err?`<span class="dn">${esc(S.nw.err)}</span>`:'Cargando…';
   const my=myCoins(),q=S.nw.q.trim().toUpperCase(),now=Date.now(),known=nwKnown();
   let L=S.nw.items.map(it=>{const mv=(it.coins||[]).map(c=>({c,v:known.has(c)?nwMove(c,it.t):null}));return{...it,mv,mine:(it.coins||[]).some(c=>my.has(c))&&now-it.t<12*36e5,big:mv.some(m=>ok(m.v)&&Math.abs(m.v)>=3)}});
@@ -3014,7 +3068,82 @@ function routeX(id){
   if(id==='funding')renderFE();
   if(id==='liquidaciones')renderLq();
   if(id==='noticias'){renderNews();if(!S.nw.t||Date.now()-S.nw.t>5*6e4)nwLoad()}
-  if(id==='posiciones'){renderHx();hxFetch()}}
+  if(id==='posiciones'){renderHx();hxFetch()}
+  if(id==='alertas')alSum();
+  if(id==='plan')mxlLoad()}
+
+
+/* =====================================================================
+   #10 Ajustes en un solo lugar · #11 panel tipo MEXC con apalancamiento real (dic 18)
+   ===================================================================== */
+/* ---------- apalancamiento máximo real de MEXC (lista pública de contratos, sin key) ---------- */
+S.mxl=store.get('dr.mexclev',{t:0,m:{}});S.mxlErr='';
+async function mxlLoad(force){if(!force&&Date.now()-S.mxl.t<12*36e5&&Object.keys(S.mxl.m||{}).length)return;
+  try{const j=await getJ('https://contract.mexc.com/api/v1/contract/detail',{},12000),m={};
+   for(const c of j?.data||[]){if(!/_USDT$/.test(c.symbol)||!(+c.maxLeverage>0))continue;m[norm(c.symbol.replace('_USDT',''))]=+c.maxLeverage}
+   if(Object.keys(m).length){S.mxl={t:Date.now(),m};store.set('dr.mexclev',S.mxl);S.mxlErr=''}else S.mxlErr='MEXC no mandó la lista'}
+  catch(e){S.mxlErr=e instanceof TypeError?'el navegador bloqueó la lista de MEXC (CORS)':String(e.message||e)}
+  if(location.hash==='#plan')plLevUI()}
+function plMaxLev(){const b=plCoin(),mx=S.mxl?.m?.[b];if(mx)return{v:mx,src:'MEXC'};const h=S.hlMeta.get(S.hlName.get(b))?.maxLev;if(h)return{v:h,src:'Hyperliquid'};return null}
+function plLevUI(){const el=$('#pl-maxlev');if(!el)return;const ml=plMaxLev(),P=S.pl,max=ml?ml.v:125;
+  el.innerHTML=ml?(ml.src==='MEXC'?`MEXC: máx. <b>${ml.v}x</b>`:`no está en MEXC · Hyperliquid: máx. <b>${ml.v}x</b>`):`máx. N/D${S.mxlErr?` · ${esc(S.mxlErr)}`:''}`;
+  if(ml&&+P.lev>ml.v){S.plLevNote={t:Date.now(),b:plCoin(),txt:`Bajé a ${ml.v}x: es el máximo de ${ml.src} en ${plCoin()}.`};P.lev=ml.v;plSave();plOut()}
+  const nn=S.plLevNote,note=nn&&nn.b===plCoin()&&Date.now()-nn.t<15000?nn.txt:'';if(note)$('#pl-lev').hidden=false;
+  const r=$('#pl-levr');if(r){r.max=max;r.value=Math.min(+P.lev||1,max)}
+  $('#pl-levbtn').textContent=`${P.lev}x ▾`;$('#pl-levbig').textContent=`${P.lev}x`;
+  const ch=[...new Set([1,3,5,10,20,50,100,200,max].filter(v=>v<=max))].sort((a,b)=>a-b);
+  $('#pl-levch').innerHTML=ch.map(v=>`<button data-lv="${v}" class="${+P.lev===v?'on':''}">${v}x</button>`).join('');
+  $('#pl-levnote').textContent=note||(ml?'':'Sin dato del máximo: revisa en tu exchange que permita este apalancamiento.')}
+function plLast(){const b=plCoin();return S.coin===b&&S.cd?S.cd[S.cd.length-1].c:uRows().find(x=>x.b===b)?.p}
+function plMkt(){if(S.pl.otype!=='mkt')return;const lp=plLast();if(!ok(lp))return;S.pl.entry=+(+lp).toPrecision(6);const i=$('#v-plan [data-k="entry"]');if(i)i.value=S.pl.entry}
+function plSetPct(p,from){const P=S.pl;P.mPct=Math.max(0,Math.min(100,+p||0));plSave();const A=+P.acct||0;
+  if(from!=='mg'){const m=$('#pl-mg');if(m)m.value=A?+(A*P.mPct/100).toFixed(2):''}if(from!=='rng'){const r=$('#pl-rng');if(r)r.value=P.mPct}
+  document.querySelectorAll('#pl-pcs [data-pc]').forEach(b=>b.classList.toggle('on',+b.dataset.pc===P.mPct));plOut();clearTimeout(plT2);plT2=setTimeout(renderChk,600)}
+let plT2;
+function plCopyTxt(){const P=S.pl,o=plCalc(),isS=P.side==='S';return `${plCoin()} ${isS?'SHORT':'LONG'} · ${P.lev}x aislado · ${P.otype==='mkt'?'Mercado ≈ ':'Límite '}${strip(px(+P.entry))}${P.tpsl&&+P.sl>0?` · SL ${strip(px(+P.sl))}`:''}${P.tpsl&&+P.tp>0?` · TP ${strip(px(+P.tp))}`:''}${o.margin?` · margen ${strip(usd(o.margin))}`:''}`}
+async function plCopy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const okc=document.execCommand('copy');a.remove();return okc}catch(e2){return false}}}
+$('#v-plan').addEventListener('click',e=>{
+  if(e.target.closest('#pl-levbtn')){const p=$('#pl-lev');p.hidden=!p.hidden;if(!p.hidden)plLevUI();return}
+  const lv=e.target.closest('[data-lv]')?.dataset.lv;if(lv){S.pl.lev=+lv;plSave();plLevUI();plOut();renderChk();return}
+  const ot=e.target.closest('#pl-ot [data-k]')?.dataset.k;if(ot){S.pl.otype=ot;if(ot==='lim'&&!(+S.pl.entry>0))plMkt();plSave();renderPlanForm();return}
+  const pc=e.target.closest('[data-pc]')?.dataset.pc;if(pc){plSetPct(+pc);return}
+  const aj=e.target.closest('[data-aj]')?.dataset.aj;if(aj){e.preventDefault();ajOpen(aj)}},true);
+$('#v-plan').addEventListener('input',e=>{const id=e.target.id;
+  if(id==='pl-levr'){S.pl.lev=+e.target.value;plSave();$('#pl-levbtn').textContent=`${S.pl.lev}x ▾`;$('#pl-levbig').textContent=`${S.pl.lev}x`;document.querySelectorAll('#pl-levch [data-lv]').forEach(b=>b.classList.toggle('on',+b.dataset.lv===S.pl.lev));plOut();clearTimeout(plT2);plT2=setTimeout(renderChk,600)}
+  if(id==='pl-rng')plSetPct(+e.target.value,'rng');
+  if(id==='pl-mg'){const A=+S.pl.acct||0;if(A>0)plSetPct(+e.target.value/A*100,'mg')}
+  if(e.target.dataset.k==='coin'){clearTimeout(plT2);plT2=setTimeout(()=>{plMkt();plLevUI();plOut()},500)}});
+$('#v-plan').addEventListener('change',e=>{if(e.target.id==='pl-tpsl'){S.pl.tpsl=e.target.checked;plSave();$('#pl-tpslbox').hidden=!S.pl.tpsl;plOut();renderChk()}});
+$('#v-plan').addEventListener('toggle',e=>{if(e.target.classList?.contains('pl-ckd')){S.plCkOpen=e.target.open;const m=e.target.querySelector('.ckmore');if(m)m.textContent=m.textContent.replace(/^(Ver|Ocultar)/,S.plCkOpen?'Ocultar':'Ver')}},true);
+setInterval(()=>{if(!document.hidden&&location.hash==='#plan'&&S.pl.otype==='mkt'){const old=S.pl.entry;plMkt();if(S.pl.entry!==old)plOut();const lp=plLast(),el=$('#pl-px');if(el&&lp)el.textContent=`Ahora: ${strip(px(lp))}`}},5000);
+setTimeout(()=>mxlLoad(),10000);
+
+/* ---------- #10 ⚙ Ajustes: toda la configuración en un panel que se cierra ---------- */
+S.ajTab='al';
+const AJT=[['al','Alertas'],['tr','Trading'],['nw','Noticias']];
+const ALK=['pump','whale','wall','oi','my','r1','sq','news','lqAl'];
+function ajOpen(tab){if(tab)S.ajTab=tab;$('#aj-dr').hidden=false;ajRender();document.body.style.overflow='hidden'}
+function ajClose(){$('#aj-dr').hidden=true;document.body.style.overflow='';alSum();const h=location.hash;if(h==='#plan')renderPlanForm();if(h==='#noticias')renderNews()}
+function ajRender(){$('#aj-tabs').innerHTML=segBtns(AJT,S.ajTab);for(const [k] of AJT)$('#aj-'+k).hidden=k!==S.ajTab;
+  if(S.ajTab==='al')renderAlertsCfg();if(S.ajTab==='nw')$('#nw-key').placeholder=NWKEY()?'Key guardada en este navegador ••••':'API key de CryptoPanic';
+  if(S.ajTab==='tr'){const P=S.pl;$('#aj-tr').innerHTML=`<h3>Trading</h3><div class="fg">
+    <label>Tu cuenta ($)<input data-p="acct" type="number" min="0" step="any" inputmode="decimal" value="${esc(P.acct)}"></label>
+    <label>Comisión por lado (%)<input data-p="fee" type="number" min="0" step="any" inputmode="decimal" value="${esc(P.fee)}"></label></div>
+    <p class="note">La cuenta se usa para calcular el margen (% de la cuenta) y cuánto arriesgas. La comisión: pon la que te cobra tu exchange como taker (revísala en MEXC en Tarifas; cambia con tu nivel). Se guarda solo en este navegador.</p>
+    <p class="note">Apalancamiento máximo por moneda: ${Object.keys(S.mxl.m||{}).length?`lista de MEXC con ${Object.keys(S.mxl.m).length} monedas · ${agoMin(S.mxl.t)}`:'N/D'}${S.mxlErr?` · <span class="dn">${esc(S.mxlErr)}</span>`:''} <button class="btn" id="aj-mxl" style="min-height:30px;padding:2px 10px;font-size:12px">Actualizar</button></p>`}}
+function alSum(){const el=$('#al-sum');if(!el)return;const n=ALK.filter(k=>S.alc[k]).length,perm='Notification' in window?Notification.permission:'no';
+  el.innerHTML=`<div><b>${n} de ${ALK.length} alertas encendidas</b><div class="mut" style="font-size:13px;margin-top:2px">Sonido ${S.alc.snd?'🔊 encendido':'🔇 apagado'} · notificaciones ${perm==='granted'?'activas':perm==='denied'?'bloqueadas':perm==='no'?'no disponibles':'apagadas'}</div></div><button class="btn" data-aj="al">⚙ Cambiar</button>`}
+$('#aj-open').addEventListener('click',()=>ajOpen());
+$('#aj-dr').addEventListener('click',async e=>{if(e.target.id==='aj-dr'||e.target.closest('#aj-close,#aj-done')){ajClose();return}
+  const t=e.target.closest('#aj-tabs [data-k]')?.dataset.k;if(t){S.ajTab=t;ajRender();return}
+  if(e.target.id==='al-test'){S.alc.snd=true;store.set('dr.alc',S.alc);beep()}
+  if(e.target.id==='al-notif'){try{await Notification.requestPermission()}catch(err){}renderAlertsCfg()}
+  if(e.target.id==='aj-mxl'){e.target.textContent='Cargando…';await mxlLoad(true);ajRender()}});
+$('#aj-dr').addEventListener('change',e=>{const a=e.target.dataset.a,n=e.target.dataset.n,p=e.target.dataset.p;if(a)S.alc[a]=e.target.checked;if(n&&ok(+e.target.value))S.alc[n]=+e.target.value;if(a||n)store.set('dr.alc',S.alc);
+  if(p&&ok(+e.target.value)&&+e.target.value>=0){S.pl[p]=+e.target.value;plSave()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#aj-dr').hidden)ajClose()});
+document.addEventListener('click',e=>{const aj=e.target.closest('[data-aj]');if(aj&&!e.target.closest('#v-plan')){e.preventDefault();ajOpen(aj.dataset.aj)}});
+function nwSrcLine(){const el=$('#nw-srcline');if(!el)return;el.innerHTML=NWKEY()?'Fuente: CryptoPanic con tu key · <a href="#" data-aj="nw">⚙ Cambiar</a>':'Sin key de CryptoPanic: usando RSS · <a href="#" data-aj="nw">⚙ Poner key</a>'}
 
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['noticias','Noticias']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
