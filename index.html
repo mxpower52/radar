@@ -68,7 +68,7 @@ h3{font-size:15px;margin:0 0 10px;color:var(--mut);font-weight:600}
     <button class="btn" id="g-open" aria-label="Glosario" style="min-height:36px;padding:4px 12px">?<span class="gtx"> Glosario</span></button>
   </div>
   <nav id="nav"><a href="#resumen" data-g="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></a><a href="#mercados" data-g="mercados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Mercados</span></a><a href="#moneda" data-g="moneda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14l3-3 2 2 3-4"/></svg><span>Moneda</span></a><a href="#hyper" data-g="ballenas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13c3-5 9-6 13-3l5-3-1 6c-2 4-7 6-11 5-3-1-5-3-6-5z"/><circle cx="15" cy="11" r=".8"/></svg><span>Ballenas</span></a><a href="#plan" data-g="trades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span>Mis trades</span></a></nav>
-  <div class="subrow"><div class="subnav" id="subnav"></div><div class="srcsw" id="srcsw" role="group" aria-label="Fuente de datos"></div></div>
+  <div class="subrow"><div class="subnav" id="subnav"></div></div>
   <div class="now" id="now" aria-label="Lo urgente"></div>
 </header>
 <main>
@@ -567,6 +567,51 @@ td.pos{text-align:left;white-space:normal;min-width:220px;font-size:12px}
 </section>
 
 <style>
+/* ===== #12 puntaje ===== */
+.sc-top{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.scc{border:1px solid var(--st);border-radius:18px;padding:14px;background:linear-gradient(180deg,var(--g1),var(--g2));cursor:pointer;transition:border-color .2s,transform .2s}
+.scc:hover{border-color:var(--st2)}.scc.open{grid-column:1/-1;cursor:default}
+.sch{display:flex;align-items:center;gap:12px}
+.scn{flex:none;display:inline-grid;place-items:center;width:46px;height:46px;border-radius:14px;font-family:"Geist Mono",monospace;font-weight:700;font-size:22px;border:1px solid var(--st)}
+.scn.sm{width:30px;height:26px;border-radius:8px;font-size:13px}
+.scn.hi{color:#04120c;background:linear-gradient(180deg,#5ff7c2,#2fd89c);border-color:transparent}
+.scn.md{color:#1d1503;background:linear-gradient(180deg,#ffd98a,#f5b94a);border-color:transparent}
+.scn.lo{color:var(--mut);background:rgba(255,255,255,.04)}
+.scm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.scm b{font-size:17px}.scm .mut{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sca{font-size:14px}
+.scws{margin-top:10px;display:grid;gap:4px}
+.scw{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;font-size:13px;color:var(--ink);line-height:1.35}
+.scw b{font-family:"Geist Mono",monospace;text-align:right}.scw.up b{color:var(--up)}.scw.dn b{color:var(--dn)}
+.scw.cap{color:#ffd98a}.scw.cap b{color:#ffd98a}
+.scb{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.scr{display:grid;grid-template-columns:34px 70px 64px minmax(0,1fr);gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;cursor:pointer}
+.scr-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-more{max-width:none;margin-top:12px}
+.sct{display:grid;gap:2px}
+.sct-r{display:grid;grid-template-columns:70px 64px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
+.sct-r.hd{color:var(--mut);font-size:11.5px}.sct-r small{color:var(--mut)}
+.scl{margin-top:8px}.scl-r{display:grid;grid-template-columns:34px 64px 46px minmax(0,1fr) 84px 92px;gap:8px;align-items:center;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.05);font-size:12.5px}
+@media(max-width:600px){.scl-r{grid-template-columns:34px 56px 42px minmax(0,1fr);row-gap:2px}.scl-r>span:nth-child(5),.scl-r>span:nth-child(6){grid-column:span 2}.sct-r{grid-template-columns:54px 50px minmax(0,1fr) minmax(0,1fr)}.scr{grid-template-columns:34px 60px 56px minmax(0,1fr)}}
+/* ===== interfaz más ordenada ===== */
+details.exp{border:0;background:none;padding:0;margin:0 0 4px;max-width:900px}
+details.exp>summary{display:inline-block;padding:4px 0;font-size:12.5px;font-weight:500;color:var(--mut)}
+details.exp>summary:hover{color:var(--ink)}
+details.exp[open]{border:1px solid var(--st);background:linear-gradient(180deg,var(--g1),var(--g2));border-radius:16px;padding:2px 14px 4px;margin-bottom:14px}
+details.exp[open]>summary{color:var(--ink)}
+#stat{cursor:pointer}
+.subrow{padding-bottom:8px}
+.subnav{-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent);padding-right:24px}
+.view>h2{letter-spacing:-.02em}
+#aj-dt .srcsw{display:inline-flex;margin-top:6px}
+@media(max-width:600px){
+ .now{flex-wrap:nowrap!important;overflow-x:auto!important;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent);padding-right:28px}
+ .now .nc,.now .nc:first-child{flex:0 0 auto!important;min-width:0;scroll-snap-align:start;min-height:40px;padding:5px 10px}
+ .now .nc b{font-size:12.5px}
+ .view>h2{font-size:24px;margin:2px 0 10px}
+ header .top{gap:8px}
+}
+</style>
+<style>
 /* ===== #10 ajustes y #11 panel tipo MEXC ===== */
 .aj-panel{max-width:620px}
 .aj-sum{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -711,6 +756,17 @@ button.op-chip{cursor:pointer;font-weight:700;font-family:"Geist Mono",monospace
   </div>
 </section>
 
+<!-- MEJORES ENTRADAS (#12) -->
+<section class="view" id="v-senales">
+  <details class="exp"><summary>¿Qué estoy viendo?</summary><p>Un puntaje de <b>1 a 10</b> para entrar en short o en long, por moneda. Junta lo que el radar ya mide: tendencia en 1h, 4h y 1D, rechazos, RSI, funding, cambio del OI, liquidaciones, el detector de squeeze y BTC. Tus lecciones funcionan como <b>frenos</b> (≤3 o ≤4): por ejemplo, con funding muy negativo el short nunca pasa de 3. <b>Un 10 no es garantía</b>: significa que casi todo está a favor. Abajo ves cómo les ha ido de verdad a las señales de 7 o más.</p></details>
+  <h2>Mejores entradas</h2>
+  <div class="tools"><div class="fx-per" id="sc-side"></div><span class="tag" id="pz-st">—</span><button class="btn" id="pz-go">Recalcular</button></div>
+  <div class="sc-top" id="sc-top"></div>
+  <details class="exp sc-more"><summary>Ver el resto de las monedas</summary><div id="sc-rest"></div></details>
+  <div class="card" style="margin-top:14px"><h3>¿Cómo les ha ido a las señales?</h3><div id="sc-hist"></div></div>
+  <p class="note">Se recalcula cada 10 min con la app abierta, sobre unas 30 monedas (las de más volumen, las que más se mueven, funding extremo y el detector de squeeze). Toca una moneda para ver todo el desglose.</p>
+</section>
+
 <!-- NOTICIAS -->
 <section class="view" id="v-noticias">
   <details class="exp"><summary>¿Qué estoy viendo?</summary><p>Noticias cripto que pueden mover el precio. En <b>rojo</b> las nuevas (menos de 1 hora). Cada noticia trae la moneda que menciona y <b>cuánto se movió el precio desde que salió</b> (dato real de las velas, no una predicción). Las de tus monedas salen arriba.</p></details>
@@ -726,6 +782,7 @@ button.op-chip{cursor:pointer;font-weight:700;font-family:"Geist Mono",monospace
   <div class="fx-per" id="aj-tabs" style="margin:12px 0;width:max-content"></div>
   <div id="aj-al"><div id="al-cfg"></div></div>
   <div id="aj-tr" hidden></div>
+  <div id="aj-dt" hidden><h3>Datos</h3><p class="note keep" style="margin-top:0">De dónde salen los datos en toda la app. Arriba, el indicador te dice cuál está activo; tócalo para volver aquí.</p><div class="srcsw" id="srcsw" role="group" aria-label="Fuente de datos"></div><p class="note keep">DEX = Hyperliquid, dYdX, Lighter, Aster, Paradex, GMX. CEX = Binance, Bybit, OKX, Bitget, MEXC, Gate, KuCoin (actívalos en Mercados › Todas las monedas). Con tu VPN funcionan todos.</p></div>
   <div id="aj-nw" hidden>  <div class="nw-key"><h3>Noticias · CryptoPanic</h3>
     <p>Pega aquí tu API key gratis de CryptoPanic (<a href="https://cryptopanic.com/developers/api/" target="_blank" rel="noopener">cryptopanic.com/developers/api</a>). <b>Se guarda solo en este navegador</b>: no va en el archivo ni en GitHub. Si no pones key o CryptoPanic falla, se usan noticias RSS de respaldo (Cointelegraph, CoinDesk, Decrypt).</p>
     <div class="tools"><input id="nw-key" type="password" placeholder="API key de CryptoPanic" autocomplete="off" spellcheck="false" style="flex:1 1 240px"><button class="btn" id="nw-ksave">Guardar</button><button class="btn" id="nw-kdel">Borrar key</button></div>
@@ -3070,7 +3127,8 @@ function routeX(id){
   if(id==='noticias'){renderNews();if(!S.nw.t||Date.now()-S.nw.t>5*6e4)nwLoad()}
   if(id==='posiciones'){renderHx();hxFetch()}
   if(id==='alertas')alSum();
-  if(id==='plan')mxlLoad()}
+  if(id==='plan')mxlLoad()
+  if(id==='senales'){pzRender();if(!S.sc12.t||Date.now()-S.sc12.t>10*6e4)pzRun()}}
 
 
 /* =====================================================================
@@ -3120,12 +3178,12 @@ setTimeout(()=>mxlLoad(),10000);
 
 /* ---------- #10 ⚙ Ajustes: toda la configuración en un panel que se cierra ---------- */
 S.ajTab='al';
-const AJT=[['al','Alertas'],['tr','Trading'],['nw','Noticias']];
+const AJT=[['dt','Datos'],['al','Alertas'],['tr','Trading'],['nw','Noticias']];
 const ALK=['pump','whale','wall','oi','my','r1','sq','news','lqAl'];
 function ajOpen(tab){if(tab)S.ajTab=tab;$('#aj-dr').hidden=false;ajRender();document.body.style.overflow='hidden'}
 function ajClose(){$('#aj-dr').hidden=true;document.body.style.overflow='';alSum();const h=location.hash;if(h==='#plan')renderPlanForm();if(h==='#noticias')renderNews()}
 function ajRender(){$('#aj-tabs').innerHTML=segBtns(AJT,S.ajTab);for(const [k] of AJT)$('#aj-'+k).hidden=k!==S.ajTab;
-  if(S.ajTab==='al')renderAlertsCfg();if(S.ajTab==='nw')$('#nw-key').placeholder=NWKEY()?'Key guardada en este navegador ••••':'API key de CryptoPanic';
+  if(S.ajTab==='al')renderAlertsCfg();if(S.ajTab==='dt')rSrc();if(S.ajTab==='nw')$('#nw-key').placeholder=NWKEY()?'Key guardada en este navegador ••••':'API key de CryptoPanic';
   if(S.ajTab==='tr'){const P=S.pl;$('#aj-tr').innerHTML=`<h3>Trading</h3><div class="fg">
     <label>Tu cuenta ($)<input data-p="acct" type="number" min="0" step="any" inputmode="decimal" value="${esc(P.acct)}"></label>
     <label>Comisión por lado (%)<input data-p="fee" type="number" min="0" step="any" inputmode="decimal" value="${esc(P.fee)}"></label></div>
@@ -3145,8 +3203,92 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#aj-dr').hidden)ajClose(
 document.addEventListener('click',e=>{const aj=e.target.closest('[data-aj]');if(aj&&!e.target.closest('#v-plan')){e.preventDefault();ajOpen(aj.dataset.aj)}});
 function nwSrcLine(){const el=$('#nw-srcline');if(!el)return;el.innerHTML=NWKEY()?'Fuente: CryptoPanic con tu key · <a href="#" data-aj="nw">⚙ Cambiar</a>':'Sin key de CryptoPanic: usando RSS · <a href="#" data-aj="nw">⚙ Poner key</a>'}
 
+
+/* =====================================================================
+   #12 PUNTAJE 1–10 para short y long (todo en el navegador) + historial que se califica solo
+   No es una promesa de ganar: junta lo que el radar ya mide y frena con tus lecciones.
+   ===================================================================== */
+S.sc12={rows:[],t:0,run:false,prog:'',sig:store.get('dr.sig',[]),side:store.get('dr.scside','S'),open:null};
+const RSI14=(c,n=14)=>{if(c.length<n+2)return null;let g=0,l=0;for(let i=c.length-n;i<c.length;i++){const d=c[i].c-c[i-1].c;if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)};
+function pzFund(b){const L=[],r=S.rows.get(b),o=S.crow.get(b);
+  if(r&&S.src!=='cex')for(const v of VEN){const m=r.v?.[v.id];if(m&&ok(perCobro(m)))L.push({n:v.n,m})}
+  if(o&&S.src!=='dex')for(const c of CEXV){const m=o[c.id];if(m&&ok(perCobro(m)))L.push({n:c.n,m})}
+  if(!L.length)return null;L.sort((a,b)=>(b.m.vol||0)-(a.m.vol||0));const v=L.map(x=>perCobro(x.m)),mn=L[v.indexOf(Math.min(...v))];
+  return{main:perCobro(L[0].m),n:L[0].n,min:Math.min(...v),minN:mn.n,max:Math.max(...v)}}
+function pzOI(b){let o0=0,o1=0,p0=null,p1=null,span=0;for(const [k,a] of S.oih){if(!k.startsWith(b+'|')||a.length<2)continue;const l=a[a.length-1],f=a[0];if(l[0]-f[0]<15*6e4)continue;o0+=f[1];o1+=l[1];if(p0==null){p0=f[2];p1=l[2]}span=Math.max(span,l[0]-f[0])}
+  return o0>0?{oi:(o1/o0-1)*100,p:p0&&p1?(p1/p0-1)*100:null,min:Math.round(span/6e4)}:null}
+function pzLiq(b){const t0=Date.now()-36e5;let L=0,Sh=0;for(const x of S.liqs){if(x.t<t0)break;if(x.b!==b)continue;if(x.s==='L')L+=x.u;else Sh+=x.u}return{L,S:Sh}}
+function pzCands(){const U=uRows().filter(r=>ok(r.p)&&(r.vol||0)>=2e6);if(!U.length)return [];const by=new Map(U.map(r=>[r.b,r]));
+  const vol=[...U].sort((a,b)=>(b.vol||0)-(a.vol||0)).slice(0,18),chg=[...U].sort((a,b)=>Math.abs(b.chg||0)-Math.abs(a.chg||0)).slice(0,8);
+  const fx=[...U].map(r=>[r,pzFund(r.b)]).filter(x=>x[1]).sort((a,b)=>Math.max(Math.abs(b[1].min),Math.abs(b[1].max))-Math.max(Math.abs(a[1].min),Math.abs(a[1].max))).slice(0,8).map(x=>x[0]);
+  const sq=(S.sq.rows||[]).filter(o=>o.ph&&by.has(o.b)).map(o=>by.get(o.b));
+  return [...new Map([...vol,...chg,...fx,...sq].map(r=>[r.b,r])).values()].slice(0,32)}
+const f3=v=>`${v>=0?'+':'−'}${Math.abs(v).toFixed(3)}%`;
+function pzEval(r,d,cd){const P={S:[],L:[]},cap={S:[],L:[]},add=(s,p,t)=>P[s].push([p,t]),F=pzFund(r.b),oi=pzOI(r.b),lq=pzLiq(r.b),sq=(S.sq.rows||[]).find(o=>o.b===r.b&&o.ph),btc=frState('btc',150e3)==='live'?S.btc.h1:null;
+  const n=cd.length,k=cd[n-1],last=k.c,cl=cd.map(x=>x.c),e20=ema(cl.slice(-60),20),R=RSI14(cd),Rp=RSI14(cd.slice(0,-1));
+  const h24=Math.max(...cd.slice(-24).map(x=>x.h)),l24=Math.min(...cd.slice(-24).map(x=>x.l)),hi12=Math.max(...cd.slice(-13,-1).map(x=>x.h)),lo12=Math.min(...cd.slice(-13,-1).map(x=>x.l));
+  const L3=cd.slice(-3),topRej=L3.some(x=>{const rg=x.h-x.l;return rg>0&&(x.h-Math.max(x.o,x.c))/rg>=.5&&x.h>=h24*.995}),botRej=L3.some(x=>{const rg=x.h-x.l;return rg>0&&(Math.min(x.o,x.c)-x.l)/rg>=.5&&x.l<=l24*1.005});
+  for(const iv of ['1h','4h','1d']){const t=d?.[iv]?.t,lb=iv==='1d'?'1D':iv;if(t==='dn'){add('S',1,`Tendencia ${lb} bajista`);add('L',-1,`Tendencia ${lb} bajista`)}if(t==='up'){add('L',1,`Tendencia ${lb} alcista`);add('S',-1,`Tendencia ${lb} alcista`)}}
+  if(topRej){add('S',2,'Rechazo arriba: mecha larga cerca del máximo de 24 h (confirmación de techo)');add('L',-1,'Rechazo arriba en las últimas 3 velas de 1 h')}
+  if(botRej){add('L',2,'Rebote abajo: mecha larga cerca del mínimo de 24 h');add('S',-1,'Rebote abajo en las últimas 3 velas de 1 h')}
+  if(last<lo12)add('S',1,'Rompió el mínimo de 12 h');if(last>hi12)add('L',1,'Rompió el máximo de 12 h');
+  if(ok(R)&&ok(Rp)){if(R>75)R<Rp?add('S',1,`RSI 1h ${R.toFixed(0)} y bajando (se agota)`):add('S',-1,`RSI 1h ${R.toFixed(0)} y subiendo: todavía empuja`);if(R<25)R>Rp?add('L',1,`RSI 1h ${R.toFixed(0)} y subiendo (rebota)`):add('L',-1,`RSI 1h ${R.toFixed(0)} y bajando: todavía cae`)}
+  if(F){const f=F.main;if(f>=.1){add('S',2,`Funding ${f3(f)} en ${F.n}: longs amontonados pagando`);add('L',-1,`Funding ${f3(f)}: longs amontonados`)}else if(f>=.03)add('S',1,`Funding ${f3(f)} en ${F.n}: los longs pagan`);
+   if(f<=-.05){add('L',1,`Funding ${f3(f)} en ${F.n}: los shorts pagan`);add('S',-2,`Funding ${f3(f)}: shorts amontonados`)}
+   if(F.min<SQ_TRAP)cap.S.push([3,`Funding muy negativo (${f3(F.min)} en ${F.minN}): tu regla dice no shortear`])}
+  if(oi&&ok(oi.p)){const t=`(${oi.min} min)`;if(oi.oi>=3&&oi.p<-.5)add('S',1,`OI +${oi.oi.toFixed(1)}% con precio bajando ${t}: entran shorts`);if(oi.oi>=3&&oi.p>.5)add('L',1,`OI +${oi.oi.toFixed(1)}% con precio subiendo ${t}: entran longs`);
+   if(oi.oi<=-3&&oi.p>.5)add('S',-1,`OI ${oi.oi.toFixed(1)}% con precio subiendo ${t}: shorts cerrando`);if(oi.oi<=-3&&oi.p<-.5)add('L',-1,`OI ${oi.oi.toFixed(1)}% con precio cayendo ${t}: longs cerrando`)}
+  if(lq.S>1e5&&lq.S>lq.L*2){add('S',-1,`Liquidan shorts: ${strip(usd(lq.S))} en 1 h`);add('L',1,`Liquidan shorts: ${strip(usd(lq.S))} en 1 h`)}
+  if(lq.L>1e5&&lq.L>lq.S*2){add('L',-1,`Liquidan longs: ${strip(usd(lq.L))} en 1 h`);add('S',1,`Liquidan longs: ${strip(usd(lq.L))} en 1 h`)}
+  if(sq){cap.S.push([3,`Detector de squeeze: ${sq.ph}`]);add('L',1,`Detector de squeeze: ${sq.ph}`)}
+  if(ok(btc)&&r.b!=='BTC'){if(btc<-.5){add('S',1,`BTC ${btc.toFixed(2)}% en 1 h`);add('L',-1,`BTC ${btc.toFixed(2)}% en 1 h`)}if(btc>.5){add('L',1,`BTC +${btc.toFixed(2)}% en 1 h`);add('S',-1,`BTC +${btc.toFixed(2)}% en 1 h`)}}
+  if(!topRej&&(last>e20*1.04||(r.chg||0)>30))cap.S.push([4,'Subió mucho sin rechazo: no shortear solo porque “ya subió”']);
+  if(!botRej&&(last<e20*.96||(r.chg||0)<-30))cap.L.push([4,'Cayó mucho sin rebote: no comprar solo porque “ya bajó”']);
+  if((r.vol||0)<5e6){cap.S.push([4,'Poco volumen (menos de $5M en 24 h)']);cap.L.push([4,'Poco volumen (menos de $5M en 24 h)'])}
+  const mk=s=>{const raw=Math.max(1,Math.min(10,Math.round(3+P[s].reduce((a,x)=>a+x[0],0)))),c=cap[s].length?Math.min(...cap[s].map(x=>x[0])):10;return{v:Math.min(raw,c),raw,caps:cap[s],why:P[s].sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]))}};
+  return{b:r.b,p:last,chg:r.chg,vol:r.vol,F,ex:d?._ex,S:mk('S'),L:mk('L')}}
+function pzLog(rows){const now=Date.now();let ch=false;
+  for(const r of rows)for(const s of ['S','L']){if(r[s].v<7||!ok(r.p))continue;if(S.sc12.sig.some(x=>x.b===r.b&&x.s===s&&now-x.t<4*36e5))continue;S.sc12.sig.unshift({b:r.b,s,v:r[s].v,p:r.p,t:now});ch=true}
+  if(ch){S.sc12.sig=S.sc12.sig.slice(0,500);store.set('dr.sig',S.sc12.sig)}}
+async function pzGrade(){const now=Date.now(),H=36e5,by=new Map();
+  for(const x of S.sc12.sig){const n4=x.r4==null&&now-x.t>=4*H,n24=x.r24==null&&now-x.t>=24*H;if(!n4&&!n24)continue;
+   if(now-x.t>8*864e5){if(x.r4==null)x.r4='nd';if(x.r24==null)x.r24='nd';continue}if(!by.has(x.b))by.set(x.b,[]);by.get(x.b).push(x)}
+  await pLim([...by.keys()].slice(0,12),2,async b=>{const L=by.get(b),n=Math.min(200,Math.ceil((now-Math.min(...L.map(x=>x.t)))/H)+3);let cd=[];try{cd=(await getCandles(b,'1h',n)).cd||[]}catch(e){}
+   for(const x of L){const at=h=>{const T=x.t+h*H,k=cd.find(c=>c.t<=T&&T<c.t+H);return k?k.o:null},res=h=>{const c=at(h);if(!ok(c))return now-x.t>(h+3)*H?'nd':null;const m=(c/x.p-1)*100;if(Math.abs(m)>60)return 'nd';return +(x.s==='S'?-m:m).toFixed(2)};
+    if(x.r4==null&&now-x.t>=4*H)x.r4=res(4);if(x.r24==null&&now-x.t>=24*H)x.r24=res(24)}});
+  store.set('dr.sig',S.sc12.sig)}
+async function pzRun(){if(S.sc12.run)return;const C=pzCands();if(!C.length)return;S.sc12.run=true;const out=[];let done=0;S.sc12.prog=`Calculando 0/${C.length}…`;if(location.hash==='#senales')pzRender();
+  await pLim(C,3,async r=>{try{const d=await mtf(r.b),cd=(await getCandles(r.b,'1h',80)).cd||[];if(cd.length>=30)out.push(pzEval(r,d,cd))}catch(e){}done++;S.sc12.prog=`Calculando ${done}/${C.length}…`;if(done%6===0&&location.hash==='#senales'){S.sc12.rows=[...out];pzRender()}});
+  S.sc12.rows=out;S.sc12.t=Date.now();S.sc12.prog='';S.sc12.run=false;frOk('sc12');pzLog(out);if(location.hash==='#senales')pzRender();try{await pzGrade()}catch(e){}if(location.hash==='#senales')pzRender()}
+const pzCol=v=>v>=7?'hi':v>=4?'md':'lo';
+function pzStats(){const B=[[7,7,'7'],[8,8,'8'],[9,10,'9–10']];return B.map(([a,z,l])=>{const X=S.sc12.sig.filter(x=>x.v>=a&&x.v<=z),g=k=>X.filter(x=>typeof x[k]==='number'),w=k=>g(k).filter(x=>x[k]>.2).length,av=k=>g(k).length?g(k).reduce((s,x)=>s+x[k],0)/g(k).length:null;
+  return{l,n:X.length,n4:g('r4').length,w4:w('r4'),a4:av('r4'),n24:g('r24').length,w24:w('r24'),a24:av('r24')}})}
+function pzWhy(o,all){const w=all?o.why:o.why.slice(0,3);return w.map(([p,t])=>`<div class="scw ${p>0?'up':p<0?'dn':'mut'}"><b>${p>0?'+':''}${p}</b>${esc(t)}</div>`).join('')+o.caps.map(([c,t])=>`<div class="scw cap"><b>≤${c}</b>${esc(t)}</div>`).join('')}
+function pzRender(){const el=$('#sc-top');if(!el)return;const s=S.sc12.side,isS=s==='S',R=[...S.sc12.rows].sort((a,b)=>b[s].v-a[s].v||b[s].raw-a[s].raw);
+  $('#sc-side').innerHTML=segBtns([['S','Para short'],['L','Para long']],s);
+  $('#pz-st').textContent=S.sc12.prog||(S.sc12.t?`${R.length} monedas · ${agoMin(S.sc12.t)}`:'Esperando datos…');
+  const card=(r,i)=>{const o=r[s],op=S.sc12.open===r.b+s;return `<div class="scc ${op?'open':''}" data-b="${esc(r.b)}"><div class="sch"><span class="scn ${pzCol(o.v)}">${o.v}</span><div class="scm"><b>${esc(r.b)}</b><span class="mut">${px(r.p)} · ${pct(r.chg,1)} 24h${r.F?` · funding ${esc(f3(r.F.main))}`:''}</span></div><span class="mut sca">${op?'▴':'▾'}</span></div>
+   <div class="scws">${pzWhy(o,op)||'<div class="scw mut">Sin señales claras: nada a favor ni en contra.</div>'}</div>
+   ${op?`<div class="scb"><button class="btn" data-plan="${esc(r.b)}">Planear ${isS?'short':'long'}</button><button class="btn" data-open="${esc(r.b)}">Ver moneda</button></div>`:''}</div>`};
+  el.innerHTML=R.length?R.slice(0,5).map(card).join(''):`<p class="mut">${S.sc12.prog||'Calculando… (tarda ~1 min la primera vez)'}</p>`;
+  $('#sc-rest').innerHTML=R.slice(5).map(r=>`<div class="scr" data-b="${esc(r.b)}"><span class="scn sm ${pzCol(r[s].v)}">${r[s].v}</span><b>${esc(r.b)}</b><span class="mut">${pct(r.chg,1)}</span><span class="mut scr-t">${esc(r[s].why[0]?.[1]||'—')}</span></div>`).join('');
+  const st=pzStats(),tot=S.sc12.sig.length;
+  $('#sc-hist').innerHTML=`<div class="sct"><div class="sct-r hd"><span>Puntaje</span><span>Señales</span><span>Ganó a 4 h</span><span>Ganó a 24 h</span></div>${st.map(x=>`<div class="sct-r"><span><span class="scn sm ${pzCol(+x.l[0])}">${x.l}</span></span><span>${x.n}</span><span>${x.n4?`<b>${Math.round(x.w4/x.n4*100)}%</b> <small>de ${x.n4} · ${pct(x.a4,2)}</small>`:ND}</span><span>${x.n24?`<b>${Math.round(x.w24/x.n24*100)}%</b> <small>de ${x.n24} · ${pct(x.a24,2)}</small>`:ND}</span></div>`).join('')}</div>
+   <p class="note keep">${tot?`${tot} señales anotadas desde ${new Date(Math.min(...S.sc12.sig.map(x=>x.t))).toLocaleDateString('es-MX',{day:'numeric',month:'short'})}.`:'Todavía no hay señales: se anotan solas cuando una moneda saca 7 o más con la app abierta.'} “Ganó” = el precio se movió a favor más de 0.2% (sin apalancamiento). Necesitas al menos 30 señales calificadas para que el % signifique algo.</p>
+   <div class="scl">${S.sc12.sig.slice(0,12).map(x=>`<div class="scl-r"><span class="scn sm ${pzCol(x.v)}">${x.v}</span><b>${esc(x.b)}</b><span class="${x.s==='S'?'dn':'up'}">${x.s==='S'?'Short':'Long'}</span><span class="mut">${agoMin(x.t)}</span><span>${typeof x.r4==='number'?`<b class="${x.r4>.2?'up':'dn'}">${x.r4>0?'+':''}${x.r4}%</b> 4h`:x.r4==='nd'?'4h N/D':'<span class="mut">4h …</span>'}</span><span>${typeof x.r24==='number'?`<b class="${x.r24>.2?'up':'dn'}">${x.r24>0?'+':''}${x.r24}%</b> 24h`:x.r24==='nd'?'24h N/D':'<span class="mut">24h …</span>'}</span></div>`).join('')}</div>`}
+$('#sc-side').addEventListener('click',e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;S.sc12.side=k;store.set('dr.scside',k);S.sc12.open=null;pzRender()});
+$('#pz-go').addEventListener('click',()=>pzRun());
+$('#v-senales').addEventListener('click',e=>{const pl=e.target.closest('[data-plan]')?.dataset.plan;if(pl){S.pl.coin=pl;S.pl.side=S.sc12.side;plSave();location.hash='plan';return}
+  const op=e.target.closest('[data-open]')?.dataset.open;if(op){openCoin(op);return}
+  const c=e.target.closest('.scc[data-b]');if(c){const k=c.dataset.b+S.sc12.side;S.sc12.open=S.sc12.open===k?null:k;pzRender();return}
+  const r=e.target.closest('.scr[data-b]');if(r)openCoin(r.dataset.b)});
+setTimeout(pzRun,25000);setInterval(()=>{if(!document.hidden)pzRun()},10*6e4);setInterval(()=>{if(!document.hidden&&location.hash==='#senales'&&!S.sc12.run)pzRender()},6e4);
+
+/* ---------- orden de la interfaz: el selector de datos vive en ⚙ y el indicador arriba lo abre ---------- */
+$('#stat').addEventListener('click',e=>{if(!e.target.closest('a,button'))ajOpen('dt')});
+
 /* ---------- navegación ---------- */
-const GROUPS={inicio:[['resumen','Resumen'],['noticias','Noticias']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
+const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
 S.lastSub=store.get('dr.lastsub',{});
 function route(){const v=(location.hash||'#resumen').slice(1);const all=Object.values(GROUPS).flat().map(x=>x[0]);const id=all.includes(v)?v:'resumen';
   const g=Object.keys(GROUPS).find(k=>GROUPS[k].some(x=>x[0]===id));S.lastSub[g]=id;store.set('dr.lastsub',S.lastSub);
