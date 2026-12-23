@@ -568,12 +568,16 @@ td.pos{text-align:left;white-space:normal;min-width:220px;font-size:12px}
   <details class="exp"><summary>¿Qué estoy viendo?</summary><p>Avisos con sonido (y notificación si la activas) cuando pasa algo que te importa. Solo funcionan con la página abierta. Cada aviso se repite como máximo cada 30 min (los de pump, cada 6 h por moneda).</p></details>
   <h2>Alertas</h2>
   <div class="card aj-sum" id="al-sum"></div>
-    <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Últimos avisos</h3><button class="btn" id="al-clear" style="min-height:34px;padding:4px 12px;font-size:12px">Borrar</button></div><div id="al-list" style="margin-top:10px"></div></div>
+    <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Últimos avisos <span class="mut" id="al-n" style="font-weight:400;font-size:13px"></span></h3><button class="btn" id="al-clear" style="min-height:34px;padding:4px 12px;font-size:12px">Borrar</button></div><div class="fx-per al-f" id="al-f" style="margin-top:10px"></div><div id="al-list" style="margin-top:10px"></div><p class="note keep" style="margin-top:8px">Se guardan los últimos 200 avisos en este navegador. Toca uno para abrir esa moneda.</p></div>
 </section>
 
 <style>
 /* ===== #13–#18 ===== */
 .sq-cards{display:none}
+#sq-t tr.low,.sqc.low{opacity:.45;filter:grayscale(.8)}
+.al-f{width:auto}.al-f small{opacity:.6;font-size:11px}
+.al-c{font-size:12px;color:var(--ac);margin-top:3px}
+#al-clear.warn{border-color:var(--dn);color:var(--dn)}
 @media(max-width:700px){#v-squeeze .tbl{display:none}.sq-cards{display:grid;gap:10px}}
 .sqc{border:1px solid var(--st);border-radius:16px;padding:12px;background:linear-gradient(180deg,var(--g1),var(--g2));cursor:pointer}
 .sqh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sqh b{font-size:17px}.sqh .mut{font-size:12.5px}
@@ -2651,11 +2655,11 @@ function beep(){if(!S.alc.snd)return;try{actx=actx||new (window.AudioContext||wi
   [[880,0],[1320,.17]].forEach(([fq,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=fq;g.gain.setValueAtTime(1e-4,t+d);g.gain.exponentialRampToValueAtTime(.25,t+d+.02);g.gain.exponentialRampToValueAtTime(1e-4,t+d+.15);o.connect(g);g.connect(actx.destination);o.start(t+d);o.stop(t+d+.17)})}catch(e){}}
 addEventListener('pointerdown',()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}},{once:true});
 function fire(key,cool,{t,d,c,lvl},quiet){const now=Date.now(),last=S.alFired.get(key);if(last&&now-last<cool)return false;S.alFired.set(key,now);
-  S.alerts.unshift({id:now+Math.random(),ts:now,t,d,c,lvl:lvl||'info',read:location.hash==='#alertas'});S.alerts=S.alerts.slice(0,60);store.set('dr.alerts',S.alerts);
+  S.alerts.unshift({id:now+Math.random(),ts:now,t,d,c,k:String(key).split('|')[0],lvl:lvl||'info',read:location.hash==='#alertas'});S.alerts=S.alerts.slice(0,200);store.set('dr.alerts',S.alerts);
   const o={};for(const [k,v] of S.alFired)if(now-v<864e5)o[k]=v;store.set('dr.alfired',o);
-  if(!quiet)ping(t,d,key);
+  if(!quiet)ping(t,d,key,c);
   renderNow();if(location.hash==='#alertas')renderAlerts();return true}
-function ping(t,d,tag){beep();try{if('Notification' in window&&Notification.permission==='granted')new Notification(t,{body:d,tag})}catch(e){}}
+function ping(t,d,tag,coin){beep();try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification(t,{body:d,tag});n.onclick=()=>{try{window.focus()}catch(e){}if(coin)openCoin(coin);else location.hash='alertas';try{n.close()}catch(e){}}}}catch(e){}}
 function checkAlerts(){const c=S.alc,M=6e4;
   const rowsLive=frState('rows',75e3)==='live'&&(S.src!=='cex'||frState('cex',150e3)==='live'),myLive=frState('my',45e3)==='live';
   if(c.pump&&rowsLive)for(const r of uRows())if(ok(r.chg)&&r.chg>=c.pumpMin&&ok(r.f)&&r.f>0&&((r.oi||0)>=1e6||(r.vol||0)>=5e6))fire('pump|'+r.b,6*36e5,{t:`${r.b} subió ${r.chg.toFixed(1)}% con funding positivo`,d:`Candidata a short (${strip(fr(r.f))} al año). Espera confirmación de techo antes de entrar.`,c:r.b,lvl:'bear'});
@@ -2714,7 +2718,7 @@ function wallCheck(){const c=S.alc;if(!S.cd||frState('coin:book',45e3)!=='live')
     :e.type==='gone'?`Tenía ${strip(usd(w.au||w.u))} en ${strip(px(w.p))}. Si se quita justo cuando llega el precio, puede ser spoofing.`
     :`${base}, a ${dist(w)} del precio.`;
    if(fire(`wall|${coin}|${w.id}|${e.type}|${now}`,0,{t:`${coin}: ${K0[e.type](lado)}`,d,c:coin,lvl:e.type==='gone'?'alert':w.sd==='A'?'bear':'bull'},true))n++}
-  if(n)ping(n===1?`${coin}: ${K0[ev[0].type](ev[0].w.sd==='A'?'venta':'compra')}`:`${coin}: ${n} avisos de muros`,ev.map(e=>`${K0[e.type](e.w.sd==='A'?'venta':'compra')} en ${strip(px(e.w.p))}`).join(' · '),'wall|'+coin);
+  if(n)ping(n===1?`${coin}: ${K0[ev[0].type](ev[0].w.sd==='A'?'venta':'compra')}`:`${coin}: ${n} avisos de muros`,ev.map(e=>`${K0[e.type](e.w.sd==='A'?'venta':'compra')} en ${strip(px(e.w.p))}`).join(' · '),'wall|'+coin,coin);
   return ev}
 function renderAlertsCfg(){const c=S.alc,perm='Notification' in window?Notification.permission:'no',cb=k=>`<input type="checkbox" data-a="${k}" ${c[k]?'checked':''}>`,nm=(k,st='any')=>`<input type="number" step="${st}" data-n="${k}" value="${esc(c[k])}">`;
   $('#al-cfg').innerHTML=`<h3>Qué avisar</h3>
@@ -2729,11 +2733,19 @@ function renderAlertsCfg(){const c=S.alc,perm='Notification' in window?Notificat
    <div class="tg"><label>${cb('news')} Noticia nueva de una moneda donde tienes posición</label><span class="mut">revisa cada 5 min</span></div>
    <div class="tg"><label>${cb('lqAl')} Liquidación grande de $</label>${nm('lqMin','1000')}<span class="mut">o más (también en Mercados › Liquidaciones)</span></div>
    <p class="note">Las alertas solo suenan con la página abierta (puede estar en otra pestaña). Chrome pide tocar la página una vez para dejar sonar el audio.</p>`}
-function renderAlerts(){S.alerts.forEach(a=>a.read=true);store.set('dr.alerts',S.alerts);renderNow();
-  $('#al-list').innerHTML=S.alerts.map(a=>`<div class="al" data-c="${esc(a.c||'')}"><span class="mut">${localT(a.ts)}<br>${new Date(a.ts).toLocaleDateString('es-MX',{day:'numeric',month:'short'})}</span><div><b class="${a.lvl==='bear'?'dn':a.lvl==='bull'?'up':''}">${esc(a.t)}</b><div class="mut">${esc(a.d)}</div></div></div>`).join('')||'<p class="mut">Sin avisos todavía.</p>'}
+const ALF=[['all','Todas'],['sq','Squeeze'],['pump','Pump agotado'],['wall','Muros'],['fund','Funding'],['wh','Ballenas']];
+function alCat(a){const k=a.k||(/short squeeze/i.test(a.t)?'sq':/muro/i.test(a.t)?'wall':/ballena/i.test(a.t)?'wh':/subió .*funding/i.test(a.t)?'pump':'');return k}
+function alIn(a,f){if(f==='all')return true;if(f==='fund')return /funding/i.test((a.t||'')+' '+(a.d||''));return alCat(a)===f}
+function renderAlerts(){S.alerts.forEach(a=>a.read=true);store.set('dr.alerts',S.alerts);renderNow();const f=S.alF||'all',L=S.alerts.filter(a=>alIn(a,f));
+  $('#al-f').innerHTML=ALF.map(([k,l])=>{const n=k==='all'?S.alerts.length:S.alerts.filter(a=>alIn(a,k)).length;return `<button data-k="${k}" class="${k===f?'on':''}">${l}${n?` <small>${n}</small>`:''}</button>`}).join('');
+  $('#al-n').textContent=S.alerts.length?`· ${S.alerts.length} de 200`:'';
+  $('#al-list').innerHTML=L.map(a=>`<div class="al" data-c="${esc(a.c||'')}"><span class="mut">${localT(a.ts)}<br>${new Date(a.ts).toLocaleDateString('es-MX',{day:'numeric',month:'short'})}</span><div><b class="${a.lvl==='bear'?'dn':a.lvl==='bull'?'up':''}">${esc(a.t)}</b><div class="mut">${esc(a.d)}</div>${a.c?`<div class="al-c">${esc(a.c)} ›</div>`:''}</div></div>`).join('')||`<p class="mut">${f==='all'?'Sin avisos todavía.':'Sin avisos de este tipo.'}</p>`}
 $('#v-alertas').addEventListener('change',e=>{const a=e.target.dataset.a,n=e.target.dataset.n;if(a)S.alc[a]=e.target.checked;if(n&&ok(+e.target.value))S.alc[n]=+e.target.value;if(a||n)store.set('dr.alc',S.alc)});
 $('#v-alertas').addEventListener('click',async e=>{if(e.target.id==='al-test'){S.alc.snd=true;beep()}if(e.target.id==='al-notif'){try{await Notification.requestPermission()}catch(err){}renderAlertsCfg()}
-  if(e.target.id==='al-clear'){S.alerts=[];store.set('dr.alerts',[]);renderAlerts()}const r=e.target.closest('.al[data-c]');if(r&&r.dataset.c)openCoin(r.dataset.c)});
+  const fk=e.target.closest('#al-f [data-k]')?.dataset.k;if(fk){S.alF=fk;renderAlerts();return}
+  if(e.target.id==='al-clear'){const b=e.target;if(!S.alClr){S.alClr=true;b.textContent='¿Borrar todo? Toca otra vez';b.classList.add('warn');setTimeout(()=>{S.alClr=false;b.textContent='Borrar';b.classList.remove('warn')},4000);return}
+   S.alClr=false;b.textContent='Borrar';b.classList.remove('warn');S.alerts=[];store.set('dr.alerts',[]);renderAlerts();return}
+  const r=e.target.closest('.al[data-c]');if(r&&r.dataset.c)openCoin(r.dataset.c)});
 
 /* ---------- arranque v9 ---------- */
 setTimeout(loadBTC,2500);setInterval(()=>{if(!document.hidden)loadBTC()},60000);
@@ -2836,13 +2848,13 @@ async function sqScan(){if(S.sq.run)return;S.sq.run=true;const st=$('#sq-st');if
   try{for(const ex of ['binance','bybit']){let C=[];try{C=await SQX[ex]()}catch(e){S.sq.err[ex]=e.message||String(e);continue}
     let i=0;const work=async()=>{while(i<C.length){const o=C[i++];try{await o.more(o)}catch(e){}sqEval(o);if(!ok(o.oiUsd)||o.oiUsd>=3e6)out.push(o);await sleep(150)}};
     await Promise.all([work(),work(),work()])}
-   out.sort((a,b)=>b.score-a.score||a.fc-b.fc);S.sq={...S.sq,rows:out,t:Date.now()};
+   for(const o of out)o.low=ok(o.oiUsd)&&o.oiUsd<5e6;out.sort((a,b)=>(a.low-b.low)||b.score-a.score||a.fc-b.fc);S.sq={...S.sq,rows:out,t:Date.now()};
    if(S.alc.sq)for(const o of out)if(o.ph==='A punto'||o.ph==='Disparado')fire(`sq|${o.ex}|${o.b}|${o.ph}`,2*36e5,{t:`${o.b}: short squeeze ${o.ph==='Disparado'?'DISPARADO 🔴':'a punto 🟠'} (${o.ex})`,d:`${o.late?'Ojo: ya está estirado, espera retroceso a ~'+strip(px(o.e10))+'. ':''}Funding ${o.fc.toFixed(3)}% por cobro · OI 4h ${ok(o.oi4)?(o.oi4>=0?'+':'')+o.oi4.toFixed(1)+'%':'N/D'} · libro venta/compra ${ok(o.br)?o.br.toFixed(2):'N/D'}. Detecta condiciones, no garantiza el squeeze.`,c:o.b,lvl:'bull'})}
   finally{S.sq.run=false;renderSq()}}
 function renderSq(){const el=$('#sq-t');if(!el)return;const R=S.sq.rows,y=(v,t)=>v?`<span class="up" title="${esc(t)}">✓</span>`:'<span class="mut">·</span>';
   const PH={'Disparado':['🔴','r'],'A punto':['🟠','o'],'Se arma':['🟡','y']};
   $('#sq-st').textContent=S.sq.run?'Revisando…':S.sq.t?`${R.length} candidatos · ${localT(S.sq.t)}${Object.keys(S.sq.err).length?' · sin conexión: '+Object.keys(S.sq.err).map(k=>k==='binance'?'Binance':'Bybit').join(', '):''}`:'—';
-  el.innerHTML=`<thead><tr><th>Moneda</th><th>Exchange</th><th>Score</th><th>Fase</th><th title="Funding de cada cobro y las últimas 3 lecturas">Funding por cobro</th><th title="Cambio del OI en 4 h y del precio">OI 4h</th><th title="Compras/ventas a mercado de 15 min (Binance)">Taker 15m</th><th title="Venta/compra dentro de ±2%">Libro V/C</th><th title="Shorts liquidados en 15 min (WebSocket)">Liq. shorts 15m</th><th>OI</th></tr></thead><tbody>${R.map(o=>{const ph=PH[o.ph];return `<tr data-c="${esc(o.b)}"><td><b>${esc(o.b)}</b>${dlTag(o.b)}${o.brk?TAG('rompió máx. 12 h','g',`La vela de 1 h cerró arriba de ${strip(px(o.prevHi))}, el máximo de las 12 anteriores.`):''}${o.late?TAG('estirado: espera retroceso','o',`El precio está arriba de la banda de Bollinger de 1 h (${strip(px(o.bbU))}) o más de 4% arriba de la EMA10 (${strip(px(o.e10))}). Lo normal es que regrese hacia la EMA10 antes del siguiente empujón. Zona de retroceso ≈ ${strip(px(o.e10))}.`):''}${o.ih&&o.ih<8&&o.fc<0?TAG(`cobro cada ${o.ih} h`,'r','El exchange subió la frecuencia del funding: los shorts pagan más seguido.'):''}</td><td>${o.ex}</td>
+  el.innerHTML=`<thead><tr><th>Moneda</th><th>Exchange</th><th>Score</th><th>Fase</th><th title="Funding de cada cobro y las últimas 3 lecturas">Funding por cobro</th><th title="Cambio del OI en 4 h y del precio">OI 4h</th><th title="Compras/ventas a mercado de 15 min (Binance)">Taker 15m</th><th title="Venta/compra dentro de ±2%">Libro V/C</th><th title="Shorts liquidados en 15 min (WebSocket)">Liq. shorts 15m</th><th>OI</th></tr></thead><tbody>${R.map(o=>{const ph=PH[o.ph];return `<tr data-c="${esc(o.b)}" class="${o.low?'low':''}"><td><b>${esc(o.b)}</b>${o.low?TAG('OI bajo','','Menos de $5M de OI: se mueve con poco dinero. No la confundas con las buenas.'):''}${dlTag(o.b)}${o.brk?TAG('rompió máx. 12 h','g',`La vela de 1 h cerró arriba de ${strip(px(o.prevHi))}, el máximo de las 12 anteriores.`):''}${o.late?TAG('estirado: espera retroceso','o',`El precio está arriba de la banda de Bollinger de 1 h (${strip(px(o.bbU))}) o más de 4% arriba de la EMA10 (${strip(px(o.e10))}). Lo normal es que regrese hacia la EMA10 antes del siguiente empujón. Zona de retroceso ≈ ${strip(px(o.e10))}.`):''}${o.ih&&o.ih<8&&o.fc<0?TAG(`cobro cada ${o.ih} h`,'r','El exchange subió la frecuencia del funding: los shorts pagan más seguido.'):''}</td><td>${o.ex}</td>
    <td class="n"><b>${o.score}/5</b><div style="font-size:11px">${y(o.c1,'funding < −0.10%')}${y(o.c2,'OI +10% en 4 h')}${y(o.c3,'arriba de EMA20 con mínimos más altos')}${y(o.c4,'libro con más compra')}${y(o.c5,o.brk?'rompió el máximo de 12 h':'taker > 1.5 o liquidaciones de shorts')}</div></td>
    <td>${ph?TAG(ph[0]+' '+o.ph,ph[1]):'<span class="mut">—</span>'}</td>
    <td class="n ${o.c1?'dn':''}">${o.fc>=0?'+':'−'}${Math.abs(o.fc).toFixed(3)}% <span class="mut" style="font-size:11px">c/${o.ih} h</span><div class="mut" style="font-size:11px">${o.ftr?esc(o.ftr):'N/D'}</div></td>
@@ -2962,7 +2974,7 @@ let lqT=null,lqBeepT=0;
 function lqOnNew(x){if(location.hash==='#liquidaciones'&&!S.lqv.pause&&!lqT)lqT=setTimeout(()=>{lqT=null;if(location.hash==='#liquidaciones'){renderLqList();renderLq30()}},600);
   const thr=S.alc.lqMin;if(!S.alc.lqAl||!(thr>0)||x.u<thr||Date.now()-x.t>12e4)return;
   const fired=fire(`lq|${x.b}|${x.s}`,10*6e4,{t:`${x.b}: liquidación de ${x.s==='L'?'long':'short'} ${strip(usd(x.u))}`,d:`${x.x} · precio ${strip(px(x.p))}`,c:x.b,lvl:x.s==='L'?'bear':'bull'},true);
-  if(fired&&!S.lqv.mute&&Date.now()-lqBeepT>1500){lqBeepT=Date.now();ping(`${x.b}: liquidación ${strip(usd(x.u))}`,`${x.x} · ${x.s==='L'?'long':'short'}`,'lq')}}
+  if(fired&&!S.lqv.mute&&Date.now()-lqBeepT>1500){lqBeepT=Date.now();ping(`${x.b}: liquidación ${strip(usd(x.u))}`,`${x.x} · ${x.s==='L'?'long':'short'}`,'lq',x.b)}}
 const lqSaveV=()=>store.set('dr.lqv',{ex:S.lqv.ex,min:S.lqv.min,side:S.lqv.side,mute:S.lqv.mute});
 $('#v-liquidaciones').addEventListener('change',e=>{const id=e.target.id;
   if(id==='lq-ex')S.lqv.ex=e.target.value;if(id==='lq-min')S.lqv.min=+e.target.value;
@@ -3365,8 +3377,8 @@ $('#aj-dr').addEventListener('change',e=>{const k=e.target.dataset.nw;if(!k)retu
 function renderSqCards(){const el=$('#sq-cards');if(!el)return;const PH={'Disparado':['🔴','r'],'A punto':['🟠','o'],'Se arma':['🟡','y']},by=new Map();
   for(const o of S.sq.rows){if(!by.has(o.b))by.set(o.b,[]);by.get(o.b).push(o)}
   const ck=(v,t)=>`<span class="${v?'up':'mut'}" title="${esc(t)}">${v?'✓':'·'} ${t}</span>`;
-  el.innerHTML=[...by.values()].map(L=>{const o=L[0],ph=PH[o.ph],more=L.slice(1);return `<div class="sqc" data-c="${esc(o.b)}">
-   <div class="sqh"><b>${esc(o.b)}</b><span class="mut">${esc(o.ex)}</span>${ph?TAG(ph[0]+' '+o.ph,ph[1]):''}<span class="sqs">${o.score}/5</span></div>
+  el.innerHTML=[...by.values()].map(L=>{const o=L[0],ph=PH[o.ph],more=L.slice(1);return `<div class="sqc ${o.low?'low':''}" data-c="${esc(o.b)}">
+   <div class="sqh"><b>${esc(o.b)}</b><span class="mut">${esc(o.ex)}</span>${o.low?TAG('OI bajo','','Menos de $5M de OI'):''}${ph?TAG(ph[0]+' '+o.ph,ph[1]):''}<span class="sqs">${o.score}/5</span></div>
    <div class="sq5">${ck(o.c1,'funding')}${ck(o.c2,'OI sube')}${ck(o.c3,'tendencia')}${ck(o.c4,'libro compra')}${ck(o.c5,'empuje')}</div>
    <div class="sqk"><div><span>Funding por cobro</span><b class="${o.c1?'dn':''}">${o.fc>=0?'+':'−'}${Math.abs(o.fc).toFixed(3)}% <small>c/${o.ih} h · ${esc(o.ftr||'N/D')}</small></b></div>
     <div><span>OI 4h · precio</span><b>${ok(o.oi4)?`<span class="${o.oi4>=0?'up':'dn'}">${o.oi4>=0?'+':''}${o.oi4.toFixed(1)}%</span>`:ND} · ${ok(o.px4)?(o.px4>=0?'+':'')+o.px4.toFixed(1)+'%':'N/D'}</b></div>
