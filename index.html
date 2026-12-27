@@ -589,7 +589,7 @@ td.pos{text-align:left;white-space:normal;min-width:220px;font-size:12px}
 </style>
 <style>
 /* #35–#41 */
-.tg{margin:10px 0 2px;padding:10px 12px;border-radius:14px;border:1px solid var(--st);background:rgba(255,255,255,.03);font-size:13px}.tgh{font-weight:600;margin-bottom:8px}.tgh .mut{font-weight:400;font-size:11.5px}
+.tgt{display:block;margin:10px 0 2px;padding:10px 12px;border-radius:14px;border:1px solid var(--st);background:rgba(255,255,255,.03);font-size:13px;white-space:normal;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}.tgt .tgh,.tgt .tgx{white-space:normal}.tgh{font-weight:600;margin-bottom:8px}.tgh .mut{font-weight:400;font-size:11.5px}
 .tgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.tgg>div{display:flex;flex-direction:column;gap:1px}.tgg span{font-size:11.5px;color:var(--mut)}.tgg b{font-family:"Geist Mono",monospace;font-size:14px}.tgg small{font-size:11px;color:var(--mut)}
 .tgx{margin-top:8px;font-size:12.5px}.tgx.w{color:var(--warn)}.tgb{margin-top:10px;min-height:32px;padding:4px 12px;font-size:12.5px}.tgm{font-size:12px;white-space:nowrap;line-height:1.6}.tgm .tgb{margin:2px 0 0 4px;min-height:24px;padding:1px 8px;font-size:11px}
 #em{position:fixed;z-index:9999;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);max-width:560px;margin:0 auto;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#3a0d18,#1c0a10);border:2px solid #ff5c7c;box-shadow:0 0 0 0 rgba(255,92,124,.6),0 12px 40px rgba(0,0,0,.6);animation:emp 1.6s infinite;color:#fff}
@@ -3789,13 +3789,13 @@ function tgCalc(cd,side,p){if(!cd||cd.length<30)return null;const n=cd.length,is
   let mag=null;try{const pts=liqMap(cd,50).filter(x=>x.s===(isS?'L':'S')&&(isS?x.p<p&&x.p>p*.8:x.p>p&&x.p<p*1.2)),B=new Map();
    for(const x of pts){const k=Math.round(Math.log(x.p)/.005);B.set(k,(B.get(k)||0)+x.n)}let bk=null,bv=0;for(const [k,v] of B)if(v>bv){bv=v;bk=k}if(bk!=null&&bv>0)mag={p:Math.exp(bk*.005),n:bv}}catch(e){}
   return{side,p,tp,sl,atr,mag,t:Date.now()}}
-function tgBox(t,key,mini){if(!t)return `<div class="tg mut">🎯 Targets: N/D (faltan velas de 1 h)</div>`;S.tgC.set(key,t);const isS=t.side==='S',d=x=>`${((x-t.p)/t.p*100).toFixed(2)}%`;
+function tgBox(t,key,mini){if(!t)return `<div class="tgt mut">🎯 Targets: N/D (faltan velas de 1 h)</div>`;S.tgC.set(key,t);const isS=t.side==='S',d=x=>`${((x-t.p)/t.p*100).toFixed(2)}%`;
   const w=!t.tp.length?'Ningún target del lado correcto todavía: no hay a dónde ir.':t.tp[0].rr<1.5?`⚠ TP1 paga solo ${t.tp[0].rr.toFixed(1)}R (menos de 1.5): mejor espera un precio mejor.`:'';
   if(mini)return `<div class="tgm">${t.tp.length?t.tp.map((x,i)=>`TP${i+1} <b>${esc(strip(px(x.p)))}</b> <small>${x.rr.toFixed(1)}R</small>`).join(' · '):'TP N/D'}<br>SL <b class="dn">${esc(strip(px(t.sl)))}</b> <button class="btn tgb" data-tgp="${esc(key)}">Planear</button></div>`;
-  return `<div class="tg"><div class="tgh">🎯 Targets ${isS?'<span class="dn">short</span>':'<span class="up">long</span>'} <span class="mut">(estimado con velas de 1 h · desde ${esc(strip(px(t.p)))})</span></div>
+  return `<div class="tgt"><div class="tgh">🎯 Targets ${isS?'<span class="dn">short</span>':'<span class="up">long</span>'} <span class="mut">(estimado con velas de 1 h · desde ${esc(strip(px(t.p)))})</span></div>
    <div class="tgg">${t.tp.map((x,i)=>`<div><span>TP${i+1} · ${esc(x.l)}</span><b>${esc(strip(px(x.p)))}</b><small>${d(x.p)} · R:R ${x.rr.toFixed(1)}</small></div>`).join('')}<div><span>SL sugerido</span><b class="dn">${esc(strip(px(t.sl)))}</b><small>${d(t.sl)} · ${isS?'máx':'mín'} 24 h ${isS?'+':'−'} 1 ATR</small></div></div>
    ${t.mag?`<div class="tgx">🧲 Imán: liquidaciones de ${isS?'longs':'shorts'} amontonadas cerca de <b>${esc(strip(px(t.mag.p)))}</b> (${d(t.mag.p)}, Mapa liq. estimado)</div>`:''}${w?`<div class="tgx w">${esc(w)}</div>`:''}
-   <button class="btn tgb" data-tgp="${esc(key)}">Planear con estos targets</button></div>`}
+   ${t.tp.length?`<button class="btn tgb" data-tgp="${esc(key)}">Planear con estos targets</button>`:''}</div>`}
 function tgPlan(key){const t=S.tgC.get(key);if(!t)return;const b=key.split('|')[0],tp=t.tp[1]||t.tp[0];S.pl.coin=b;S.pl.side=t.side;S.pl.entry='';S.pl.sl=+t.sl.toPrecision(6);S.pl.tp=tp?+tp.p.toPrecision(6):'';S.pl.tpsl=true;plSave();emHide();location.hash='plan'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tgp]');if(b){e.preventDefault();e.stopPropagation();tgPlan(b.dataset.tgp)}},true);
 
