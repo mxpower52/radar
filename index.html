@@ -1466,7 +1466,7 @@ function drawChart(){
   // sub panel
   const sy=(v,a,b)=>sy0+(b-v)/(b-a||1)*subH;let sl='';g+=`<line x1="0" x2="${cw+10}" y1="${sy0-gap/2}" y2="${sy0-gap/2}" stroke="rgba(255,255,255,.08)"/>`;
   if(S.sub==='VOL'){const mv=Math.max(...cd.map(k=>k.v),1),v5=sma(cd.map(k=>k.v),5);cd.forEach((k,i)=>{const h=k.v/mv*subH;g+=`<rect x="${X(i)-bw*.35}" y="${sy0+subH-h}" width="${Math.max(1,bw*.7)}" height="${h}" fill="${k.c>=k.o?'#3ef0b0':'#ff5c7c'}" opacity=".7"/>`});
-   g+=`<path d="${v5.map((v,i)=>ok(v)?`${i&&ok(v5[i-1])?'L':'M'}${X(i)},${sy0+subH-v/mv*subH}`:'').join('')}" fill="none" stroke="#f5c542" stroke-width="1.2"/>`;sl=`VOL:${strip(usd(cd[n-1].v*cd[n-1].c))} (en USD aprox.)`}
+   g+=`<path d="${v5.map((v,i)=>ok(v)?`${i&&ok(v5[i-1])?'L':'M'}${X(i)},${sy0+subH-v/mv*subH}`:'').join('')}" fill="none" stroke="#f5c542" stroke-width="1.2"/>`;sl=`VOL:${strip(usd(cd[n-1].v*cd[n-1].c))} (en USD aprox.${S.cdVolN>1?' · sumado de '+S.cdVolSrc:''})`}
   if(S.sub==='MACD'){const m=macdA(C),vals=m.flatMap(x=>[x.d,x.e,x.h]).filter(ok),a=Math.min(...vals,0),b=Math.max(...vals,0);
    m.forEach((x,i)=>{if(!ok(x.h))return;const z=sy(0,a,b),yy=sy(x.h,a,b);g+=`<rect x="${X(i)-bw*.3}" y="${Math.min(z,yy)}" width="${Math.max(1,bw*.6)}" height="${Math.abs(yy-z)}" fill="${x.h>=0?'#3ef0b0':'#ff5c7c'}" opacity=".75"/>`});
    g+=`<path d="${m.map((x,i)=>`${i?'L':'M'}${X(i)},${sy(x.d,a,b)}`).join('')}" fill="none" stroke="#e9d5ff" stroke-width="1.2"/><path d="${m.map((x,i)=>`${i?'L':'M'}${X(i)},${sy(x.e,a,b)}`).join('')}" fill="none" stroke="#fdba74" stroke-width="1.2"/>`;
@@ -2397,7 +2397,7 @@ function wallPlanHTML(act){if(!S.cd)return '';const lp=S.cd[S.cd.length-1].c,sid
   const li=sides.map(sd=>{const w=wallPlan(sd,e);if(!w)return '';const isS=sd==='S',ws=isS?w.A:w.B,wt=isS?w.B:w.A;
    return `<li><b class="${isS?'dn':'up'}">${isS?'Short':'Long'}${act?'':' si entras ahora'}</b> a ${esc(strip(px(e)))}: stop ${w.sl?`<b class="dn">${esc(strip(px(w.sl)))}</b> (${isS?'arriba':'abajo'} del muro de ${isS?'venta':'compra'} de ${esc(strip(usd(ws.u)))} en ${esc(strip(px(ws.p)))}, ${w.risk.toFixed(2)}%)`:'N/D (no hay muro fuerte cerca)'} · TP ${w.tp?`<b class="up">${esc(strip(px(w.tp)))}</b> (antes del muro de ${isS?'compra':'venta'} de ${esc(strip(usd(wt.u)))}, ${w.rew.toFixed(2)}%)`:'N/D (no hay muro fuerte)'}${w.rr?` · <b>R:R ${w.rr.toFixed(2)}</b>${w.rr<1?' <span class="dn">ganas menos de lo que arriesgas</span>':''}`:''}</li>`}).join('');
   if(!li)return `<p class="note">Stop y TP por muros: N/D (sin libro de órdenes para ${esc(S.coin)}).</p>`;
-  return `<div class="lect" style="margin-top:10px"><b>Stop y TP según los muros del libro</b> <span class="mut" style="font-size:12px">· ${esc(coinWalls()?.src||'')} · muro = 3x o más lo normal</span><ul>${li}</ul></div><p class="note">Stop un poco más allá del muro más grande a tu contra (hasta 4%); TP un poco antes del muro más grande a tu favor (hasta 6%). Los muros pueden ser spoofing: si desaparece el muro, tu stop pierde sentido. Para ver muros de varios exchanges abre la pestaña Libro de órdenes.</p>`}
+  return `<div class="lect" style="margin-top:10px"><b>Stop y TP según los muros del libro</b> <span class="mut" style="font-size:12px">· ${esc(coinWalls()?.src||'')} · muro = 3x o más lo normal</span><ul>${li}</ul></div><p class="note">Stop un poco más allá del muro más grande a tu contra (hasta 4%); TP un poco antes del muro más grande a tu favor (hasta 6%). Los muros pueden ser spoofing: si desaparece el muro, tu stop pierde sentido. Usa el libro sumado de todos los exchanges que listan la moneda (se actualiza cada minuto).</p>`}
 
 /* ---------- libro para Moneda también con CEX ---------- */
 async function coinBook(b){if(S.hlName.get(b)){const r=await BOOK.hl(null,b);r._ex='Hyperliquid';return r}
@@ -3941,6 +3941,20 @@ async function exRun(){const R=S.sc.res||[];if(!R.length)return;const srt=[...R]
   await pLim(L,3,async b=>{await exEval(b);exPaint()});exPaint()}
 function exPaint(){document.querySelectorAll('#sc-ext .mv[data-c]').forEach(el=>{let v=el.nextElementSibling;if(!v||!v.classList.contains('exv')){v=document.createElement('div');v.className='exv';el.after(v)}const t=document.createElement('div');t.innerHTML=exHTML(el.dataset.c);v.replaceWith(t.firstElementChild)})}
 const _rsc=renderScan;renderScan=function(){_rsc();try{exPaint();exRun()}catch(e){}};
+
+
+/* ---------- #53 Moneda: muros de TODOS los exchanges y volumen sumado ---------- */
+S.bkAutoT=0;
+async function coinAllBooks(){const b=S.coin;if(!b||location.hash!=='#moneda'||document.hidden)return;if(S.booksCoin===b&&Date.now()-S.bkAutoT<6e4)return;S.bkAutoT=Date.now();
+  try{await loadBook()}catch(e){}if(S.coin===b){try{renderSig()}catch(e){}try{drawChart()}catch(e){}}}
+async function coinVolSum(){const b=S.coin,iv=S.iv,cd=S.cd;if(!cd||!cd.length||cd._vs===b+iv)return;const n=cd.length,name=S.hlName.get(b),src=[];
+  const J=[];if(S.crow.get(b)?.binance||S.src!=='dex')J.push(cexKlines('binance',b,iv,n).then(r=>src.push(['Binance',r])));if(S.crow.get(b)?.bybit||S.src!=='dex')J.push(cexKlines('bybit',b,iv,n).then(r=>src.push(['Bybit',r])));
+  if(name)J.push(getCandles0(b,iv,n,name,Date.now(),IVS[iv]?.[0]||864e5,[],['hl']).then(r=>{if(r?.cd?.length)src.push(['Hyperliquid',r.cd])}));
+  await Promise.allSettled(J);if(S.cd!==cd||S.coin!==b||src.length<2)return;const M=src.map(([nm,a])=>[nm,new Map(a.map(k=>[k.t,k.v]))]);
+  for(const k of cd){let s=0,m=0;for(const [,mp] of M){const v=mp.get(k.t);if(ok(v)){s+=v;m++}}if(m>=2){if(k.v0==null)k.v0=k.v;k.v=s}}
+  cd._vs=b+iv;S.cdVolN=src.length;S.cdVolSrc=src.map(x=>x[0]).join(' + ');try{drawChart()}catch(e){}}
+const _lc3=loadCoin;loadCoin=async function(){S.cdVolN=0;const r=await _lc3.apply(this,arguments);setTimeout(()=>{coinVolSum();coinAllBooks()},800);return r};
+setInterval(()=>{if(!document.hidden&&location.hash==='#moneda')coinAllBooks()},6e4);
 
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
