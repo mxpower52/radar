@@ -253,7 +253,7 @@ details.exp p{margin:0 0 12px;font-size:14.5px;line-height:1.55}
   <div class="lg" id="l-lg"></div>
   <div class="two">
     <div class="card"><h3>Profundidad por rango (USD)</h3><div class="scroll" id="l-bands"></div></div>
-    <div class="card"><h3>Muros: concentraciones grandes de órdenes</h3><div id="l-walls"></div></div>
+    <div class="card"><h3>Muros: concentraciones grandes de órdenes</h3><div class="tools" style="margin:0 0 8px"><select id="l-wg" aria-label="Agrupar muros"><option value="0.1">Agrupar 0.1%</option><option value="0.25">Agrupar 0.25%</option><option value="0.5">Agrupar 0.5%</option><option value="1">Agrupar 1%</option></select></div><div id="l-walls"></div></div>
   </div>
   <div class="two">
     <div class="card"><h3>Simulador de slippage (orden a mercado)</h3>
@@ -603,6 +603,16 @@ td.pos{text-align:left;white-space:normal;min-width:220px;font-size:12px}
 #stat.stale .mono::before{content:attr(data-w)}#stat.off .mono::before{content:attr(data-o)}#stat.live .mono::before{content:'● en vivo · ';color:var(--up)}#stat.live .mono{color:var(--up)}
 </style>
 <style>
+/* #42–#47 */
+.wl.wb{position:relative;isolation:isolate;border-radius:10px;padding:8px 8px;margin:3px 0}.wl.wb::before{content:'';position:absolute;z-index:-1;top:3px;bottom:3px;right:0;width:var(--w);border-radius:8px;opacity:.28}
+.wl.wb.dn::before{background:linear-gradient(90deg,rgba(255,92,124,.35),rgba(255,92,124,.9))}.wl.wb.up::before{background:linear-gradient(90deg,rgba(62,240,176,.3),rgba(62,240,176,.85))}
+.wl.wb.big{padding:12px 8px}.wl.wb.big::before{top:0;bottom:0;opacity:.55}.wl.wb.big .num:nth-child(3){font-weight:700;color:var(--ink)}.wtag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.12);margin-left:4px}.wex{display:block;font-size:10.5px;color:var(--mut);margin-top:1px}
+.tz{margin:10px 0;padding:11px 13px;border-radius:14px;border:1px solid rgba(255,92,124,.4);background:rgba(255,92,124,.07);font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:4px}.tz.mut{border-color:var(--st);background:none}.tzw{color:var(--warn);font-size:12.5px}
+.nwwk{font-size:12px;color:var(--mut);margin:-6px 0 10px}.nwwk a{cursor:pointer;text-decoration:none;font-weight:600}
+#nw-f{flex-wrap:nowrap!important;overflow-x:auto;max-width:100%;scrollbar-width:none}#nw-f::-webkit-scrollbar{display:none}#nw-f>*{flex:none;white-space:nowrap}
+html #stat .mono::before{content:attr(data-t)!important}html #stat.live .mono{color:var(--up)}html #stat.stale .mono{color:var(--warn)}html #stat.off .mono{color:var(--dn)}
+</style>
+<style>
 /* ===== #26 motor de análisis ===== */
 .tf small{font-size:10px;font-weight:400}
 .qa{grid-column:1/-1;width:100%;border:1px solid var(--st);border-radius:16px;padding:12px 14px;margin-top:4px;background:linear-gradient(180deg,var(--g1),var(--g2))}
@@ -866,7 +876,7 @@ button.op-chip{cursor:pointer;font-weight:700;font-family:"Geist Mono",monospace
 <!-- NOTICIAS -->
 <section class="view" id="v-noticias">
   <details class="exp"><summary>¿Qué estoy viendo?</summary><p>Noticias cripto que pueden mover el precio. En <b>rojo</b> las nuevas (menos de 1 hora). Cada noticia trae la moneda que menciona y <b>cuánto se movió el precio desde que salió</b> (dato real de las velas, no una predicción). Las de tus monedas salen arriba.</p></details>
-  <h2>Noticias cripto</h2>
+  <h2>Noticias cripto</h2><div class="nwwk" id="nw-wk"></div>
   <div class="tools"><span class="tag" id="nw-st">—</span><button class="btn" id="nw-go">Actualizar</button><div class="fx-per" id="nw-f"></div><input id="nw-q" placeholder="Moneda" style="width:110px" autocomplete="off"></div>
   <p class="note keep" id="nw-srcline" style="margin:0 0 8px"></p>
   <div class="nw-list" id="nw-list"></div>
@@ -1647,10 +1657,11 @@ function renderBook(){
    <tr><td>Presión</td>${bands.map(r=>{const [x,y]=tot(r),p=x/(x+y||1)*100;return `<td class="n ${p>=55?'up':p<=45?'dn':'mut'}">${p.toFixed(0)}% bids</td>`}).join('')}</tr></tbody></table><p class="note"><span class="up">Verde</span> = bids (compras) · <span class="dn">rojo</span> = asks (ventas). Más de 55% bids = presión compradora; menos de 45% = vendedora.</p>`:ND;
   // muros (cubetas de 0.1%)
   const ref=B.hl?.mid||B[ids[0]?.id]?.mid,bk=new Map();
-  for(const v of ids)for(const L of [B[v.id].b,B[v.id].a])for(const l of L){if(Math.abs(l.d)>Math.max(R,2))continue;const k=Math.round(l.d*10)/10;const x=bk.get(k)||{d:k,u:0,vs:new Set()};x.u+=l.u;x.vs.add(v.n);bk.set(k,x)}
+  for(const v of ids)for(const L of [B[v.id].b,B[v.id].a])for(const l of L){if(Math.abs(l.d)>Math.max(R,2))continue;const G=+($('#l-wg')?.value||.1),k=+(Math.round(l.d/G)*G).toFixed(2);if(k===0)continue;const x=bk.get(k)||{d:k,u:0,vs:new Set()};x.u+=l.u;x.vs.add(v.n);bk.set(k,x)}
   const all=[...bk.values()],med=all.map(x=>x.u).sort((a,b)=>a-b)[Math.floor(all.length/2)]||1;
-  const wl=(arr,cls)=>arr.map(x=>`<div class="wl"><span class="num ${cls}">${x.d>0?'+':''}${x.d.toFixed(1)}%</span><span><b class="mono">${ref?px(ref*(1+x.d/100)):''}</b> <span class="mut" style="font-size:11px">${esc([...x.vs].join(', '))}</span></span><span class="num">${usd(x.u)}</span><span class="num mut">${(x.u/med).toFixed(1)}x</span></div>`).join('')||ND;
-  $('#l-walls').innerHTML=ids.length?`<div class="mut" style="font-size:12px">Venta (resistencia)</div>${wl(all.filter(x=>x.d>0).sort((a,b)=>b.u-a.u).slice(0,6).sort((a,b)=>b.d-a.d),'dn')}<div class="mut" style="font-size:12px;margin-top:8px">Compra (soporte)</div>${wl(all.filter(x=>x.d<0).sort((a,b)=>b.u-a.u).slice(0,6).sort((a,b)=>b.d-a.d),'up')}<p class="note">Órdenes sumadas en cubetas de 0.1% dentro de ±${Math.max(R,2)}%. “x” = veces más grande que una cubeta normal. Precio en escala de ${B.hl?'Hyperliquid':'el primer exchange'}. Los muros pueden ser spoofing: se quitan antes de llenarse.</p>`:ND;
+  const mxU=Math.max(1,...all.map(x=>x.u)),top=cls=>new Set(all.filter(x=>cls==='dn'?x.d>0:x.d<0).sort((a,b)=>b.u-a.u).slice(0,3)),T={dn:top('dn'),up:top('up')};
+  const wl=(arr,cls)=>arr.map(x=>{const big=T[cls].has(x);return `<div class="wl wb ${cls} ${big?'big':''}" style="--w:${Math.max(4,x.u/mxU*100).toFixed(1)}%"><span class="num ${cls}">${x.d>0?'+':''}${+x.d.toFixed(2)}%</span><span><b class="mono">${ref?px(ref*(1+x.d/100)):''}</b>${big?' <span class="wtag">🧱 Muro</span>':''}<small class="wex">${esc([...x.vs].join(', '))}</small></span><span class="num">${usd(x.u)}</span><span class="num mut">${(x.u/med).toFixed(1)}x</span></div>`}).join('')||ND;
+  $('#l-walls').innerHTML=ids.length?`<div class="mut" style="font-size:12px">Venta (resistencia)</div>${wl(all.filter(x=>x.d>0).sort((a,b)=>b.u-a.u).slice(0,6).sort((a,b)=>b.d-a.d),'dn')}<div class="mut" style="font-size:12px;margin-top:8px">Compra (soporte)</div>${wl(all.filter(x=>x.d<0).sort((a,b)=>b.u-a.u).slice(0,6).sort((a,b)=>b.d-a.d),'up')}<p class="note">Órdenes sumadas en cubetas de ${$('#l-wg')?.value||0.1}% dentro de ±${Math.max(R,2)}%. “x” = veces más grande que una cubeta normal. Precio en escala de ${B.hl?'Hyperliquid':'el primer exchange'}. Los muros pueden ser spoofing: se quitan antes de llenarse.</p>`:ND;
   renderSlip();
 }
 function walk(L,X){let rem=X,q=0;for(const l of L){const t=Math.min(rem,l.u);q+=t/(1+l.d/100);rem-=t;if(rem<=0)break}return rem>0?{fill:X-rem}:{slip:(X/q-1)*100}}
@@ -2531,7 +2542,7 @@ async function pumpScan(){if(S.puRun)return;S.puRun=true;const min=+$('#pu-min')
 function renderPump(){const noE=o=>ok(o.f)&&apr(o.f)<-10?1:0,L=[...S.pu].sort((a,b)=>noE(a)-noE(b)||b.sc-a.sc||b.chg-a.chg);
   const yn=(v,t,f)=>v==null?'<td class="nn">N/D</td>':v?`<td class="y">✓ ${t}</td>`:`<td class="nn">${f}</td>`;
   $('#pu-t').innerHTML=`<thead><tr><th>Moneda</th><th title="Cuántas señales de agotamiento hay (de las que se pudieron revisar)">Señales</th><th>24h</th><th>Desde máx 24h</th><th>🎯 Targets short</th><th>Rechazo</th><th>Momentum</th><th>CVD 3h</th><th>OI 3h</th><th>Funding</th><th>Vol 24h</th></tr></thead><tbody>${L.map(o=>`<tr data-c="${esc(o.b)}"><td><b>${esc(o.b)}</b>${dlTag(o.b)}<div class="mut" style="font-size:11px">${esc(o.ex||'sin velas')}</div></td><td class="n"><span class="pts">${o.sig.map(x=>`<i class="${x==null?'nd':x?'on':''}"></i>`).join('')}</span> <b>${o.sc}/${o.av}</b>${o.av<4?`<div class="mut" style="font-size:11px">sobre ${o.av}: sin ${[o.sig[0]==null&&'rechazo',o.sig[1]==null&&'momentum',o.sig[2]==null&&'CVD',o.sig[3]==null&&'OI'].filter(Boolean).join(', ')}</div>`:''}</td><td class="n">${pct(o.chg,1)}</td><td class="n">${ok(o.off)?pct(o.off,1):ND}</td><td>${tgBox(o.tg,o.b+"|S",true)}</td>${yn(o.rej,o.wick?'mecha arriba':'ya bajó 5%+','sin rechazo')}${yn(o.mom,o.kx?'KDJ cruzó abajo':'abajo de EMA20','sigue fuerte')}<td class="n ${ok(o.cvd)?(o.cvd<0?'dn':'up'):''}" title="Binance, últimas 3 velas de 1 h">${ok(o.cvd)?(o.cvd>=0?'+':'−')+esc(strip(usd(Math.abs(o.cvd)))):ND}</td><td class="n ${ok(o.doi)?(o.doi<0?'dn':'up'):''}" title="${esc(o.oiSrc||'')}">${ok(o.doi)?(o.doi>=0?'+':'')+o.doi.toFixed(1)+'%':ND}</td><td class="n">${fr(o.f)}${ok(o.f)&&apr(o.f)<-10?' <span class="tag w" title="Funding muy negativo: shorts amontonados. Tu regla: no entrar.">no entrar</span>':''}</td><td class="n">${usd(o.vol)}</td></tr>`).join('')||'<tr><td colspan="10">Pulsa Escanear.</td></tr>'}</tbody>`}
-$('#pu-go').addEventListener('click',pumpScan);$('#pu-t').addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(t)openCoin(t.dataset.c)});
+$('#pu-go').addEventListener('click',pumpScan);document.addEventListener('change',e=>{if(e.target.id==='l-wg')renderBook()});$('#pu-t').addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(t)openCoin(t.dataset.c)});
 
 /* ---------- #20 calendario de listados ---------- */
 S.cal=null;
@@ -3830,14 +3841,61 @@ statCompact=function(){const st=$('#stat');if(!st)return;const mo=st.querySelect
 setInterval(statCompact,1000);
 
 /* ---------- #37 noticias: alcista / bajista ---------- */
-const NWB='sube|suben|subida|dispar|repunt|rally|máximo|maximo|récord|record|rompe|aprob|compra|adquier|acumul|entradas|inflow|listad|listing|alianza|partnership|adop|surge|soar|jump|gain|bull|alcista|breakout|approv|buy|accumul|lanza|launch|integra|upgrade|recuper|rebot|rebound|impuls|gana',
-  NWR='cae |caen|caída|caida|desplom|hund|retroced|pierde|pérdida|perdida|baja |bajista|hack|exploit|robo|robad|estafa|fraude|demanda|sanci|multa|prohib|prohíb|liquidaci|liquidation|salidas|outflow|deslist|delist|dump|crash|plung|drop|fall|slump|bear|sell-off|venta masiva|vende |sell |lawsuit|sues|ban |fine |soporte|navidad negra|ataque|attack|congel|freez|quiebra|bankrupt|insolven';
+const NWB='sube|suben|subida|dispar|repunt|rally|máximo|maximo|récord|record|rompe|aprob|compra masiva|compran|compró|adquier|acumul|entradas|inflow|listad|listing|alianza|partnership|adop|surge|soar|jump|gains?\\b|bull|alcista|breakout|approv|buys?\\b|accumul|recuper|rebot|rebound|impuls|gana',
+  NWR='cae |caen|caída|caida|desplom|hund|retroced|pierde|pérdidas|bajista|hack|exploit|robo|robad|estafa|fraude|demanda|sanci|multa|prohib|prohíb|liquidaci|liquidation|salidas|outflow|deslist|delist|dump|crash|plung|drops?\\b|falls?\\b|falling|slump|bear|sell-off|venta masiva|lawsuit|sues|bans?\\b|fined|navidad negra|ataque|attack|congel|freez|quiebra|bankrupt|insolven';
 const nwRx=l=>new RegExp('(^|[^a-záéíóúüñ])('+l+')','gi'),NWBR=nwRx(NWB),NWRR=nwRx(NWR);
 function nwSent(it){const v=it.votes;if(v){const b=(+v.positive||0)+(+v.liked||0),r=(+v.negative||0)+(+v.disliked||0);if(b+r>=2&&b!==r)return{k:b>r?'b':'r',src:'votos'}}
   const tx=` ${it.title} ${S.nw.trC.get(it.id)||''} ${it.sum||''} ${S.nw.trC.get(it.id+'|s')||''} `.toLowerCase(),nb=(tx.match(NWBR)||[]).length,nr=(tx.match(NWRR)||[]).length;
   return{k:nb>nr?'b':nr>nb?'r':'n',src:'estimado'}}
 const sntH=it=>{const s=nwSent(it);return `<span class="snt ${s.k}">${s.k==='b'?'▲ Alcista':s.k==='r'?'▼ Bajista':'● Neutral'}${s.src==='estimado'?'<small> estimado</small>':''}</span>`};
 NWF.push(['up','Alcistas'],['dn','Bajistas']);
+
+
+/* =====================================================================
+   #43 zona probable de techo · #44 contador semanal de noticias · #45 aviso arriba
+   ===================================================================== */
+/* ---------- #43 zona probable de techo (pumps parecidos del pasado) ---------- */
+S.tz=new Map();
+function tzEp(cd,thr){const out=[];if(!cd||cd.length<100)return out;const C=cd.map(k=>k.c),A=atrA(cd),E=emaA(C,20);
+  for(let i=24;i<cd.length-48;i++){const g=C[i]/C[i-24]-1;if(g<thr)continue;let pk=0;for(let j=i;j<=i+48;j++)pk=Math.max(pk,cd[j].h);
+   out.push({x:pk/C[i]-1,ext:A[i]>0?(C[i]-E[i])/A[i]:null});i+=36}return out}
+async function tzRun(b,force){const u=uRows().find(x=>x.b===b),chg=u?.chg;if(!ok(chg)||chg<30){S.tz.set(b,{skip:true,chg});tzRender(b);return}
+  const c=S.tz.get(b);if(!force&&c&&!c.skip&&Date.now()-c.t<6e5){tzRender(b);return}S.tz.set(b,{run:true,chg});tzRender(b);
+  const thr=Math.min(.6,Math.max(.25,chg/100*.7));let ep=[],src='esta moneda',cd=[];
+  try{cd=(await getCandles(b,'1h',1000)).cd||[];ep=tzEp(cd,thr)}catch(e){}
+  if(ep.length<5){const O=uRows().filter(r=>r.b!==b&&!['BTC','ETH'].includes(r.b)&&(r.vol||0)>3e7).sort((a,z)=>(z.vol||0)-(a.vol||0)).slice(0,6);
+   for(const r of O){try{ep=ep.concat(tzEp((await getCandles(r.b,'1h',1000)).cd||[],thr))}catch(e){}}src=ep.length?'esta moneda + monedas parecidas':src}
+  const p=u.p||cd[cd.length-1]?.c;if(ep.length<5||!ok(p)){S.tz.set(b,{t:Date.now(),chg,nd:true,n:ep.length});tzRender(b);return}
+  const X=ep.map(e=>e.x).sort((a,z)=>a-z),q=f=>X[Math.min(X.length-1,Math.floor(f*(X.length-1)))];
+  const r={t:Date.now(),chg,p,n:X.length,src,thr,lo:p*(1+q(.25)),mid:p*(1+q(.5)),hi:p*(1+q(.75)),med:q(.5)*100,mag:null,wall:null};
+  try{if(cd.length>30){const pts=liqMap(cd.slice(-200),50).filter(x=>x.s==='S'&&x.p>p&&x.p<r.hi*1.05),B=new Map();for(const x of pts){const k=Math.round(Math.log(x.p)/.005);B.set(k,(B.get(k)||0)+x.n)}let bk=null,bv=0;for(const [k,v] of B)if(v>bv){bv=v;bk=k}if(bk!=null)r.mag=Math.exp(bk*.005)}}catch(e){}
+  try{if(S.booksCoin===b){let best=null;for(const k of Object.values(S.books||{}))for(const l of k.a){const pp=k.mid*(1+l.d/100);if(pp>=r.lo*.98&&pp<=r.hi*1.02&&(!best||l.u>best.u))best={p:pp,u:l.u}}r.wall=best}}catch(e){}
+  S.tz.set(b,r);tzRender(b)}
+function tzRender(b){let el=$('#c-tz');if(!el){const h=$('#c-head');if(!h)return;el=document.createElement('div');el.id='c-tz';h.after(el)}if(b!==S.coin)return;const r=S.tz.get(b);
+  if(!r||r.skip){el.innerHTML='';return}
+  if(r.run){el.innerHTML=`<div class="tz mut">🎯 Zona probable de techo: calculando con pumps parecidos del pasado…</div>`;return}
+  if(r.nd){el.innerHTML=`<div class="tz"><b>🎯 Zona probable de techo:</b> N/D · solo ${r.n} pumps parecidos en el historial (hacen falta 5).</div>`;return}
+  el.innerHTML=`<div class="tz"><div><b>🎯 Zona probable de techo:</b> <b class="dn">${esc(strip(px(r.lo)))} – ${esc(strip(px(r.hi)))}</b> <span class="mut">(promedio ${esc(strip(px(r.mid)))})</span></div>
+   <div class="mut">En ${r.n} pumps parecidos (${esc(r.src)}, +${Math.round(r.thr*100)}% o más en 24 h) el techo llegó en promedio ${r.med>=0?'+':''}${r.med.toFixed(1)}% más arriba de donde estaba; la mitad de los casos cayó dentro de esta zona.</div>
+   ${r.mag?`<div>🧲 Liquidaciones de shorts amontonadas cerca de <b>${esc(strip(px(r.mag)))}</b> (estimado)</div>`:''}${r.wall?`<div>🧱 Muro de venta de ${esc(strip(usd(r.wall.u)))} en <b>${esc(strip(px(r.wall.p)))}</b></div>`:''}
+   <div class="tzw">⚠ Espera rechazo dentro de la zona. No shortees solo por llegar.</div></div>`}
+const _lc2=loadCoin;loadCoin=async function(){const r=await _lc2.apply(this,arguments);try{tzRun(S.coin)}catch(e){}return r};
+setInterval(()=>{if(!document.hidden&&location.hash==='#moneda'&&S.coin)tzRun(S.coin)},12e4);
+
+/* ---------- #44 contador semanal alcistas / bajistas ---------- */
+S.nwLog=store.get('dr.nwlog',{});
+function nwWeek(){const now=Date.now(),W=7*864e5;let ch=false;for(const it of S.nw.items||[]){if(now-it.t>W)continue;const k=nwSent(it).k;if(S.nwLog[it.id]?.k!==k){S.nwLog[it.id]={t:it.t,k};ch=true}}
+  for(const id in S.nwLog)if(now-S.nwLog[id].t>W){delete S.nwLog[id];ch=true}if(ch)store.set('dr.nwlog',S.nwLog);
+  const V=Object.values(S.nwLog),c=k=>V.filter(x=>x.k===k).length,el=$('#nw-wk');if(el)el.innerHTML=V.length?`Esta semana: <a data-wk="up" class="up">▲ ${c('b')}</a> · <a data-wk="dn" class="dn">▼ ${c('r')}</a> · ● ${c('n')}`:''}
+const _rn=renderNews;renderNews=function(){_rn();try{nwWeek()}catch(e){}};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-wk]');if(a){S.nw.f=a.dataset.wk;renderNews()}});
+
+/* ---------- #45 aviso arriba: un solo texto (en vivo + cuál fuente falla) ---------- */
+statCompact=function(){const st=$('#stat');if(!st)return;const mo=st.querySelector('.mono'),ks=[...st.querySelectorAll('.tag[data-fr]')].map(t=>t.dataset.fr),mx=k=>k==='rows'?75e3:150e3,nm=k=>k==='rows'?'DEX':'CEX';
+  const off=ks.filter(k=>frState(k,mx(k))==='off'),old=ks.filter(k=>frState(k,mx(k))==='old'),live=Date.now()-Math.max(S.live.hl||0,S.live.bn||0)<5000;
+  const t=(live?'● en vivo · ':'')+(off.length?`⚠ ${off.map(nm).join(' y ')} sin conexión (revisa VPN) · `:'')+(old.length?`⚠ ${old.map(nm).join(' y ')} viejo · `:'');
+  if(mo)mo.dataset.t=t;st.classList.toggle('off',!!off.length);st.classList.toggle('stale',!off.length&&!!old.length);st.classList.toggle('live',live&&!off.length&&!old.length)};
+setInterval(statCompact,1000);
 
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
