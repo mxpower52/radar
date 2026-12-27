@@ -613,6 +613,12 @@ td.pos{text-align:left;white-space:normal;min-width:220px;font-size:12px}
 html #stat .mono::before{content:attr(data-t)!important}html #stat.live .mono{color:var(--up)}html #stat.stale .mono{color:var(--warn)}html #stat.off .mono{color:var(--dn)}
 </style>
 <style>
+/* #48 muros compactos · #51 */
+.wl.wb{padding:4px 8px!important;margin:2px 0!important;font-size:12.5px;min-height:0;align-items:center}.wl.wb.big{padding:5px 8px!important}.wl.wb::before{top:2px!important;bottom:2px!important}
+.wl.wb .mono{font-size:13px}.wl.wb .num{font-size:12.5px}.wex{display:inline!important;margin-left:6px!important;font-size:10px!important;opacity:.75}.wtag{background:none!important;padding:0!important;margin-left:3px!important;font-size:12px!important}
+.exv{font-size:11.5px;margin:-2px 0 8px;line-height:1.4}.exv b{font-family:"Geist Mono",monospace}
+</style>
+<style>
 /* ===== #26 motor de análisis ===== */
 .tf small{font-size:10px;font-weight:400}
 .qa{grid-column:1/-1;width:100%;border:1px solid var(--st);border-radius:16px;padding:12px 14px;margin-top:4px;background:linear-gradient(180deg,var(--g1),var(--g2))}
@@ -1660,7 +1666,7 @@ function renderBook(){
   for(const v of ids)for(const L of [B[v.id].b,B[v.id].a])for(const l of L){if(Math.abs(l.d)>Math.max(R,2))continue;const G=+($('#l-wg')?.value||.1),k=+(Math.round(l.d/G)*G).toFixed(2);if(k===0)continue;const x=bk.get(k)||{d:k,u:0,vs:new Set()};x.u+=l.u;x.vs.add(v.n);bk.set(k,x)}
   const all=[...bk.values()],med=all.map(x=>x.u).sort((a,b)=>a-b)[Math.floor(all.length/2)]||1;
   const mxU=Math.max(1,...all.map(x=>x.u)),top=cls=>new Set(all.filter(x=>cls==='dn'?x.d>0:x.d<0).sort((a,b)=>b.u-a.u).slice(0,3)),T={dn:top('dn'),up:top('up')};
-  const wl=(arr,cls)=>arr.map(x=>{const big=T[cls].has(x);return `<div class="wl wb ${cls} ${big?'big':''}" style="--w:${Math.max(4,x.u/mxU*100).toFixed(1)}%"><span class="num ${cls}">${x.d>0?'+':''}${+x.d.toFixed(2)}%</span><span><b class="mono">${ref?px(ref*(1+x.d/100)):''}</b>${big?' <span class="wtag">🧱 Muro</span>':''}<small class="wex">${esc([...x.vs].join(', '))}</small></span><span class="num">${usd(x.u)}</span><span class="num mut">${(x.u/med).toFixed(1)}x</span></div>`}).join('')||ND;
+  const wl=(arr,cls)=>arr.map(x=>{const big=T[cls].has(x)&&x.u/med>=1.5;return `<div class="wl wb ${cls} ${big?'big':''}" style="--w:${Math.max(4,x.u/mxU*100).toFixed(1)}%"><span class="num ${cls}">${x.d>0?'+':''}${+x.d.toFixed(2)}%</span><span><b class="mono">${ref?px(ref*(1+x.d/100)):''}</b>${big?' <span class="wtag" title="Muro">🧱</span>':''}<small class="wex" title="${esc([...x.vs].join(', '))}">${x.vs.size} ex.</small></span><span class="num">${usd(x.u)}</span><span class="num mut">${(x.u/med).toFixed(1)}x</span></div>`}).join('')||ND;
   $('#l-walls').innerHTML=ids.length?`<div class="mut" style="font-size:12px">Venta (resistencia)</div>${wl(all.filter(x=>x.d>0).sort((a,b)=>b.u-a.u).slice(0,6).sort((a,b)=>b.d-a.d),'dn')}<div class="mut" style="font-size:12px;margin-top:8px">Compra (soporte)</div>${wl(all.filter(x=>x.d<0).sort((a,b)=>b.u-a.u).slice(0,6).sort((a,b)=>b.d-a.d),'up')}<p class="note">Órdenes sumadas en cubetas de ${$('#l-wg')?.value||0.1}% dentro de ±${Math.max(R,2)}%. “x” = veces más grande que una cubeta normal. Precio en escala de ${B.hl?'Hyperliquid':'el primer exchange'}. Los muros pueden ser spoofing: se quitan antes de llenarse.</p>`:ND;
   renderSlip();
 }
@@ -2003,7 +2009,7 @@ setInterval(()=>{if(location.hash==='#vivo'&&!document.hidden&&S.cexOn.size)load
 let wsb,wsy;S.cliq={};
 function startCexLiq(){
   if(S.cexOn.has('binance')&&!wsLive(wsb)){reCancel('bliq');try{wsb=new WebSocket('wss://fstream.binance.com/ws/!forceOrder@arr');S.cliq.binance='conectando';const me=wsb;
-   wsb.onopen=()=>{S.cliq.binance='en vivo';lws()};wsb.onmessage=e=>{reOk('bliq');let m;try{m=JSON.parse(e.data)}catch{return}const o=m.o;if(!o)return;const q=+(o.z||o.q),p=+(o.ap||o.p);addLiq({t:+o.T||Date.now(),x:'Binance',b:norm(o.s),s:o.S==='SELL'?'L':'S',u:p*q,p});schedV()};
+   wsb.onopen=()=>{S.cliq.binance='en vivo';S.bOpen=Date.now();lws()};wsb.onmessage=e=>{reOk('bliq');let m;try{m=JSON.parse(e.data)}catch{return}const o=m.o;if(!o)return;const q=+(o.z||o.q),p=+(o.ap||o.p);addLiq({t:+o.T||Date.now(),x:'Binance',b:norm(o.s),s:o.S==='SELL'?'L':'S',u:p*q,p});schedV()};
    wsb.onclose=()=>{if(wsb!==me)return;wsb=null;if(S.cexOn.has('binance')){reSched('bliq',startCexLiq);S.cliq.binance='sin conexión, '+reTxt('bliq')}else S.cliq.binance='sin conexión';lws()};wsb.onerror=()=>{try{wsb.close()}catch{}}}catch(e){S.cliq.binance='N/D'}}
   if(S.cexOn.has('bybit')&&!wsLive(wsy)){reCancel('yliq');try{wsy=new WebSocket('wss://stream.bybit.com/v5/public/linear');S.cliq.bybit='conectando';const me=wsy;
    wsy.onopen=()=>{S.cliq.bybit='en vivo';reOk('yliq');lws();clearInterval(S.yping);const top=[...S.crow.entries()].map(([b,o])=>o.bybit).filter(Boolean).sort((a,b)=>(b.vol||0)-(a.vol||0)).slice(0,40).map(x=>'allLiquidation.'+x.sym);for(let i=0;i<top.length;i+=10)wsy.send(JSON.stringify({op:'subscribe',args:top.slice(i,i+10)}));S.yping=setInterval(()=>{try{wsy.send('{"op":"ping"}')}catch{}},20000)};
@@ -3896,6 +3902,43 @@ statCompact=function(){const st=$('#stat');if(!st)return;const mo=st.querySelect
   const t=(live?'● en vivo · ':'')+(off.length?`⚠ ${off.map(nm).join(' y ')} sin conexión (revisa VPN) · `:'')+(old.length?`⚠ ${old.map(nm).join(' y ')} viejo · `:'');
   if(mo)mo.dataset.t=t;st.classList.toggle('off',!!off.length);st.classList.toggle('stale',!off.length&&!!old.length);st.classList.toggle('live',live&&!off.length&&!old.length)};
 setInterval(statCompact,1000);
+
+
+/* =====================================================================
+   #49 liquidaciones de Hyperliquid (bóveda HLP Liquidator) · #50 Binance real · #51 veredicto en Extremos
+   ===================================================================== */
+/* ---------- #49 Hyperliquid: liquidaciones de respaldo que toma la bóveda HLP Liquidator ---------- */
+const HL_LIQ='0x2e3d94f0562703b25c83308a05046ddaf9a8dd14';S.hlLq={since:0,seen:new Set(),ok:null,t:0};
+async function hlLiqPoll(){if(document.hidden||S.src==='cex')return;const now=Date.now(),since=S.hlLq.since||now-36e5;let f;
+  try{f=await hl({type:'userFillsByTime',user:HL_LIQ,startTime:since,endTime:now},{lo:true});S.hlLq.ok=true;S.hlLq.t=now}catch(e){S.hlLq.ok=false;return}
+  if(!Array.isArray(f))return;S.hlLq.since=now-5000;let n=0;
+  for(const x of f){const id=x.tid!=null?'t'+x.tid:x.hash+'|'+x.time;if(S.hlLq.seen.has(id))continue;S.hlLq.seen.add(id);if(!x.liquidation)continue;
+   const p=+x.px,sz=+x.sz;if(!(p>0&&sz>0))continue;addLiq({t:+x.time,x:'Hyperliquid',b:nb(x.coin),s:x.side==='B'?'L':'S',u:p*sz,p,hlp:true});n++}
+  trimSet(S.hlLq.seen,20000,12000);if(n)schedV()}
+setTimeout(hlLiqPoll,6000);setInterval(hlLiqPoll,30000);
+
+/* ---------- #50 Binance: “en vivo” solo si de verdad llegan datos ---------- */
+setInterval(()=>{if(!S.cexOn.has('binance')||!wsLive(wsb)||S.cliq.binance!=='en vivo')return;const last=Math.max(S.bOpen||0,RE.bliq?.last||0);
+  if(last&&Date.now()-last>6e5){S.cliq.binance='sin datos hace 10 min · reconectando';lws();try{wsb.close()}catch(e){}}},3e4);
+function lqSrcTxt(){const el=$('#lq-src');if(!el)return;const st=k=>S.cliq?.[k]?`${k==='binance'?'Binance':'Bybit'}: ${S.cliq[k]}`:null;
+  const hlT=S.src==='cex'?'':` · Hyperliquid: ${S.hlLq.ok?'solo respaldo HLP + ballenas':S.hlLq.ok===false?'sin conexión':'conectando'}`;
+  el.textContent=([st('binance'),st('bybit')].filter(Boolean).join(' · ')||'Sin Binance/Bybit')+hlT}
+const _lw=lqWarn;lqWarn=function(){_lw();lqSrcTxt()};
+const _lqt2=renderLqTot;renderLqTot=function(){_lqt2();lqSrcTxt()};
+
+/* ---------- #51 Extremos del periodo: ¿posible short / long? ---------- */
+S.exV=new Map();
+async function exEval(b){const c=S.exV.get(b);if(c&&Date.now()-c.t<3e5)return c;const r=uRows().find(x=>x.b===b);if(!r||!ok(r.p)){const o={t:Date.now(),nd:'no está en los perps cargados'};S.exV.set(b,o);return o}
+  const pre=S.sc12.rows.find(x=>x.b===b&&Date.now()-S.sc12.t<6e5);if(pre){const o={t:Date.now(),z:pre};S.exV.set(b,o);return o}
+  try{const d=await mtf(b),cd=(await getCandles(b,'1h',80)).cd||[];if(cd.length<30){const o={t:Date.now(),nd:'pocas velas'};S.exV.set(b,o);return o}
+   const z=pzEval(r,d,cd);z.tg={S:tgCalc(cd,'S',z.p),L:tgCalc(cd,'L',z.p)};z.tf=d;const o={t:Date.now(),z};S.exV.set(b,o);return o}catch(e){const o={t:Date.now(),nd:'sin datos'};S.exV.set(b,o);return o}}
+function exHTML(b){const o=S.exV.get(b);if(!o)return '<div class="exv mut">calculando…</div>';if(o.nd)return `<div class="exv mut">N/D · ${esc(o.nd)}</div>`;
+  const z=o.z,s=z.S.v,l=z.L.v,best=s>=l?'S':'L',v=Math.max(s,l),w=v>=7?(best==='S'?'posible short':'posible long'):v>=4?'dudoso: espera señal':'no hay entrada clara',cap=(z[best].caps[0]||[])[1];
+  return `<div class="exv"><span class="${s>=7?'dn':''}">Short <b>${s}</b>/10</span> · <span class="${l>=7?'up':''}">Long <b>${l}</b>/10</span> → <b class="${v>=7?(best==='S'?'dn':'up'):'mut'}">${w}</b>${cap?` <span class="mut">· ${esc(cap)}</span>`:''}</div>`}
+async function exRun(){const R=S.sc.res||[];if(!R.length)return;const srt=[...R].sort((a,z)=>a.chg-z.chg),L=[...srt.slice(0,5),...srt.slice(-5)].map(x=>x.b);
+  await pLim(L,3,async b=>{await exEval(b);exPaint()});exPaint()}
+function exPaint(){document.querySelectorAll('#sc-ext .mv[data-c]').forEach(el=>{let v=el.nextElementSibling;if(!v||!v.classList.contains('exv')){v=document.createElement('div');v.className='exv';el.after(v)}const t=document.createElement('div');t.innerHTML=exHTML(el.dataset.c);v.replaceWith(t.firstElementChild)})}
+const _rsc=renderScan;renderScan=function(){_rsc();try{exPaint();exRun()}catch(e){}};
 
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
