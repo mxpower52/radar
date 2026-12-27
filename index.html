@@ -618,6 +618,8 @@ html #stat .mono::before{content:attr(data-t)!important}html #stat.live .mono{co
 .wl.wb .mono{font-size:13px}.wl.wb .num{font-size:12.5px}.wex{display:inline!important;margin-left:6px!important;font-size:10px!important;opacity:.75}.wtag{background:none!important;padding:0!important;margin-left:3px!important;font-size:12px!important}
 .exv{font-size:11.5px;margin:-2px 0 8px;line-height:1.4}.exv b{font-family:"Geist Mono",monospace}
 </style>
+<style>.whbar{height:5px;border-radius:9px;background:rgba(255,255,255,.08);margin:8px 0 2px;overflow:hidden}.whbar i{display:block;height:100%;background:linear-gradient(90deg,#ff5c7c,#7cc4ff);transition:width .4s}
+.whold{margin:8px 0 0;padding:7px 10px;border-radius:10px;background:rgba(255,190,80,.1);border:1px solid rgba(255,190,80,.35);color:var(--warn);font-size:12.5px}</style>
 <style>
 /* ===== #26 motor de análisis ===== */
 .tf small{font-size:10px;font-weight:400}
@@ -2404,8 +2406,8 @@ async function coinBook(b){if(S.hlName.get(b)){const r=await BOOK.hl(null,b);r._
 S.liqTh=25e3;
 function chartExtras(X,y,lo,hi,cd,cw){let g='';const n=cd.length,ms=IVS[S.iv][0],t0=cd[0].t;
   const idx=t=>{if(t<t0)return -1;let i=Math.min(n-1,Math.floor((t-t0)/ms));while(i>0&&cd[i].t>t)i--;while(i<n-1&&cd[i+1].t<=t)i++;return i};
-  if(S.wf&&S.wf.b===S.coin)for(const e of S.wf.ev){if(e.k!=='open')continue;const i=idx(e.t);if(i<0||e.p<lo||e.p>hi)continue;const x=X(i),yy=y(e.p),r=clamp(4+Math.log10(Math.max(e.u,1e3)/1e3)*2.2,4,11),up=e.s==='L';
-   g+=`<path d="${up?`M${x},${yy-r}L${x+r},${yy+r*.8}L${x-r},${yy+r*.8}Z`:`M${x},${yy+r}L${x+r},${yy-r*.8}L${x-r},${yy-r*.8}Z`}" fill="${up?'#3ef0b0':'#ff5c7c'}" stroke="#06080f" stroke-width="1"><title>Ballena abrió ${up?'long':'short'} ${esc(strip(usd(e.u)))} a ${esc(strip(px(e.p)))}</title></path>`}
+  {const WF=S.wfC.get(S.coin);if(WF)for(const e of WF.ev){if(e.k!=='open')continue;const i=idx(e.t);if(i<0||e.p<lo||e.p>hi)continue;const x=X(i),yy=y(e.p),r=clamp(4+Math.log10(Math.max(e.u,1e3)/1e3)*2.2,4,11),up=e.s==='L';
+   g+=`<path d="${up?`M${x},${yy-r}L${x+r},${yy+r*.8}L${x-r},${yy+r*.8}Z`:`M${x},${yy+r}L${x+r},${yy-r*.8}L${x-r},${yy-r*.8}Z`}" fill="${up?'#3ef0b0':'#ff5c7c'}" stroke="#06080f" stroke-width="1"><title>Ballena abrió ${up?'long':'short'} ${esc(strip(usd(e.u)))} a ${esc(strip(px(e.p)))}</title></path>`}}
   const bins=new Map();for(const q of S.liqs){if(q.b!==S.coin||q.u<S.liqTh)continue;const i=idx(q.t);if(i<0)continue;const o=bins.get(i)||{L:0,S:0};o[q.s]+=q.u;bins.set(i,o)}
   let nL=0;for(const [i,o] of bins)for(const sd of ['L','S']){if(!o[sd])continue;nL++;const x=X(i),yy=sd==='L'?y(cd[i].l)+26:y(cd[i].h)-26,r=clamp(4+Math.log10(o[sd]/S.liqTh)*3,4,12);
    g+=`<path d="M${x},${yy-r}L${x+r},${yy}L${x},${yy+r}L${x-r},${yy}Z" fill="#ffc876" stroke="#06080f" stroke-width="1"><title>${sd==='L'?'Longs':'Shorts'} liquidados en esta vela: ${esc(strip(usd(o[sd])))}</title></path>`}
@@ -2431,35 +2433,34 @@ async function renderLSm(){const b=S.coin,el=$('#c-ls');if(!el)return;if(S.lsFor
   el.innerHTML=`<h3>Long vs Short · ${esc(b)}</h3>${rows.join('')}<p class="note">Cada fila es una fuente distinta y no se mezclan. “Cuentas” cuenta personas, no dinero: 70% long puede ser mucha gente chica. Las filas de dinero (ballenas de Hyperliquid, GMX y top traders de Binance) pesan más. Ningún DEX publica el ratio de cuentas. Los CEX se consultan aunque la fuente sea DEX, porque es dato de la moneda.</p>`}
 
 /* ---------- #1 Ballenas en esta moneda ---------- */
-S.wf=null;
+S.wf=null;S.wfC=new Map();S.wfRun=null;
 function renderWh(){const b=S.coin,el=$('#c-wh'),name=S.hlName.get(b);if(!el)return;
   if(!name){el.innerHTML=`<h3>Ballenas en ${esc(b)}</h3><p class="mut" style="margin:0">N/D: solo se puede en Hyperliquid, donde las cuentas son públicas. Esta moneda no está en Hyperliquid. En CEX no se sabe quién opera.</p>`;return}
   const P=[];for(const t of S.top?.list||[])for(const p of t.ps)if(p.c===name)P.push({...p,a:t.a});
   const side=sd=>{const A=P.filter(p=>p.s===sd),v=A.reduce((x,p)=>x+p.v,0),sz=A.reduce((x,p)=>x+(p.sz||0),0);return{n:A.length,v,e:sz?A.reduce((x,p)=>x+p.e*(p.sz||0),0)/sz:null,u:A.reduce((x,p)=>x+(ok(p.u)?p.u:0),0)}};
-  const L=side('L'),Sh=side('S'),tot=L.v+Sh.v||1,W=S.wf&&S.wf.b===b?S.wf:null;let rec='';
+  const L=side('L'),Sh=side('S'),tot=L.v+Sh.v||1,W=S.wfC.get(b)||null;let rec='';
   if(W){const ag={};for(const e of W.ev){const k=e.k+e.s,o=ag[k]||(ag[k]={u:0,q:0,n:0});o.u+=e.u;o.q+=e.u/e.p;o.n++}
    const f=(k,lbl,cls)=>ag[k]?`<li><span class="${cls}">${lbl}</span> <b>${esc(strip(usd(ag[k].u)))}</b> a ${esc(strip(px(ag[k].u/ag[k].q)))} promedio</li>`:'';
    const items=[f('openS','Abrieron short','dn'),f('openL','Abrieron long','up'),f('closeS','Cerraron short','mut'),f('closeL','Cerraron long','mut')].join('');
    const oS=ag.openS?.u||0,oL=ag.openL?.u||0;
-   rec=`<div class="lect"><b>Últimos ${W.win} min</b> <span class="mut" style="font-size:12px">· ${W.n} cuentas revisadas a las ${localT(W.t)}${W.fail?` · ${W.fail} sin respuesta`:''}</span>${items?`<ul>${items}</ul>${oS||oL?`<div style="font-size:13.5px;margin-top:4px">${oS>oL*1.5?'<b class="dn">Las ballenas están entrando más en short.</b>':oL>oS*1.5?'<b class="up">Las ballenas están entrando más en long.</b>':'Entradas parejas entre long y short.'}</div>`:''}`:'<p class="mut" style="margin:6px 0 0">Ninguna de esas cuentas operó esta moneda en ese tiempo.</p>'}
+   rec=`<div class="lect"><b>Últimos ${W.win} min</b> <span class="mut" style="font-size:12px">· ${W.run?`<b>buscando: ${W.done}/${W.n} cuentas (parcial)</b>`:`${W.n} cuentas revisadas a las ${localT(W.t)}`}${W.fail?` · ${W.fail} sin respuesta`:''}</span>${items?`<ul>${items}</ul>${oS||oL?`<div style="font-size:13.5px;margin-top:4px">${oS>oL*1.5?'<b class="dn">Las ballenas están entrando más en short.</b>':oL>oS*1.5?'<b class="up">Las ballenas están entrando más en long.</b>':'Entradas parejas entre long y short.'}</div>`:''}`:'<p class="mut" style="margin:6px 0 0">Ninguna de esas cuentas operó esta moneda en ese tiempo.</p>'}
     ${W.ev.length?`<div style="max-height:180px;overflow:auto;margin-top:8px">${W.ev.slice(0,30).map(e=>`<div class="big-ev"><span class="mut">${tm(e.t)}</span><span class="${e.k==='open'?(e.s==='L'?'up':'dn'):'mut'}">${e.k==='open'?'Abrió':'Cerró'} ${e.s==='L'?'long':'short'} @ ${esc(strip(px(e.p)))} · <u data-wa="${esc(e.a)}" style="cursor:pointer">${esc(short(e.a))}</u></span><span>${esc(strip(usd(e.u)))}</span></div>`).join('')}</div>`:''}</div>`}
   el.innerHTML=`<h3>Ballenas en ${esc(b)} · Hyperliquid</h3>${P.length?`<div class="out" style="margin-top:0"><div><div class="k up">En long</div><div class="v">${esc(strip(usd(L.v)))}</div><div class="d">${L.n} cuentas · entrada prom. ${L.e?esc(strip(px(L.e))):'N/D'} · PnL ${esc(strip(usd(L.u)))}</div></div><div><div class="k dn">En short</div><div class="v">${esc(strip(usd(Sh.v)))}</div><div class="d">${Sh.n} cuentas · entrada prom. ${Sh.e?esc(strip(px(Sh.e))):'N/D'} · PnL ${esc(strip(usd(Sh.u)))}</div></div></div>
    <div class="prob" style="margin-top:10px;height:30px"><div style="width:${(L.v/tot*100).toFixed(1)}%;background:rgba(62,240,176,.6);color:#04120c">${(L.v/tot*100).toFixed(0)}% long</div><div style="flex:1;background:rgba(255,92,124,.6);justify-content:flex-end;color:#fff">${(Sh.v/tot*100).toFixed(0)}% short</div></div>`
    :`<p class="mut">${S.top?.list?.length?'Nadie del top 300 tiene esta moneda (escaneo '+ageSpan()+').':'Escanea el top 300 en Ballenas → Top traders.'}</p>`}
-   <div class="tools" style="margin:12px 0 0"><select id="wh-win" aria-label="Ventana">${[[15,"Últimos 15 min"],[30,"Últimos 30 min"],[60,"Última hora"]].map(([v,l])=>`<option value="${v}" ${S.whWin===v?"selected":""}>${l}</option>`).join("")}</select><button class="btn" id="wh-go" ${S.top?.list?.length?'':'disabled'}>¿Dónde entraron?</button><span class="tag" id="wh-st">${S.whBusy?'Buscando…':'—'}</span></div>${rec}
-   <p class="note">Posiciones del último escaneo del top 300 (${S.top?.t?ageSpan():'sin escaneo'}), entrada promedio ponderada por tamaño. “¿Dónde entraron?” revisa las operaciones ejecutadas (fills) de hasta 40 cuentas: primero las que tienen esta moneda y luego las más grandes. Tarda ~30 s por el límite de la API de Hyperliquid. Las entradas salen como triángulos en la gráfica.</p>`}
+   <div class="tools" style="margin:12px 0 0"><select id="wh-win" aria-label="Ventana">${[[15,"Últimos 15 min"],[30,"Últimos 30 min"],[60,"Última hora"]].map(([v,l])=>`<option value="${v}" ${S.whWin===v?"selected":""}>${l}</option>`).join("")}</select><button class="btn" id="wh-go" ${S.top?.list?.length&&!S.whBusy?'':'disabled'}>¿Dónde entraron?</button><span class="tag" id="wh-st">${S.whBusy?esc(S.whProg||'Buscando…'):'—'}</span></div>${S.whBusy?`<div class="whbar"><i style="width:${(S.whPct||0).toFixed(0)}%"></i></div>`:''}${S.top?.t&&Date.now()-S.top.t>18e5?`<div class="whold">⚠ Las posiciones de arriba son de hace ${esc(ageSpan())}. ${S.scanning?'Re-escaneando el top 300 ahora…':'Se re-escanean solas al abrir Moneda.'}</div>`:''}${rec}
+   <p class="note">Posiciones del último escaneo del top 300 (${S.top?.t?ageSpan():'sin escaneo'}), entrada promedio ponderada por tamaño. “¿Dónde entraron?” revisa las operaciones ejecutadas (fills) de hasta 20 cuentas: las que tienen esta moneda (o las más grandes si son pocas). Los resultados van saliendo mientras busca y se guardan aunque cambies de pantalla. Las entradas salen como triángulos en la gráfica.</p>`}
 document.addEventListener('click',e=>{if(e.target.id==='wh-go')whaleFills();const w=e.target.closest('[data-wa]');if(w)goWallet(w.dataset.wa)});
 async function whaleFills(){if(S.whBusy)return;const b=S.coin,name=S.hlName.get(b);if(!name||!S.top?.list?.length)return;S.whBusy=true;
   const win=+($('#wh-win')?.value||S.whWin||30),now=Date.now(),st0=now-win*6e4,mv=t=>Math.max(0,...t.ps.filter(p=>p.c===name).map(p=>p.v));
   const hold=S.top.list.filter(t=>mv(t)>0).sort((x,y)=>mv(y)-mv(x)),big=[...S.top.list].filter(t=>!hold.includes(t)).sort((x,y)=>(y.av||0)-(x.av||0));
-  const L=[...hold,...big].slice(0,40),raw=[];let i=0,done=0,fail=0;
+  const L=(hold.length>=5?hold:[...hold,...big]).slice(0,20),raw=[];let i=0,done=0,fail=0;const t0=Date.now();
+  const part=()=>{const g=new Map();for(const e of raw){const k=`${e.a}|${e.k}|${e.s}|${Math.floor(e.t/6e4)}`,o=g.get(k)||{...e,u:0,q:0};o.u+=e.u;o.q+=e.u/e.p;o.t=Math.max(o.t,e.t);g.set(k,o)}return [...g.values()].map(o=>({...o,p:o.u/o.q})).filter(o=>o.u>=1e3).sort((a,c)=>c.t-a.t)};
   const one=async t=>{for(let k=0;k<2;k++){try{return await hl({type:'userFillsByTime',user:t.a,startTime:st0,endTime:now},{lo:true})}catch(e){await sleep(2500)}}throw new Error('x')};
   const work=async()=>{while(i<L.length){const t=L[i++];try{const f=await one(t);for(const x of f||[]){if(x.coin!==name)continue;const p=+x.px;for(const [k,sd,sz] of fillParts(x))raw.push({t:+x.time,p,u:sz*p,k,s:sd,a:t.a})}}catch(e){fail++}
-     done++;const el=$('#wh-st');if(el)el.textContent=`Revisadas ${done}/${L.length}`;await sleep(1100)}};
+     done++;const sec=(Date.now()-t0)/1e3/done*(L.length-done);S.whPct=done/L.length*100;S.whProg=`Revisadas ${done}/${L.length}${done<L.length?` · faltan ~${sec<60?Math.max(1,Math.round(sec))+' s':Math.round(sec/60)+' min'}`:''}`;S.wfC.set(b,{b,win,t:Date.now(),n:L.length,done,fail,ev:part(),run:done<L.length});if(S.coin===b&&location.hash==='#moneda'){renderWh();drawChart()}await sleep(700)}};
   try{await Promise.all([work(),work()])}finally{S.whBusy=false}
-  const g=new Map();for(const e of raw){const k=`${e.a}|${e.k}|${e.s}|${Math.floor(e.t/6e4)}`,o=g.get(k)||{...e,u:0,q:0};o.u+=e.u;o.q+=e.u/e.p;o.t=Math.max(o.t,e.t);g.set(k,o)}
-  const ev=[...g.values()].map(o=>({...o,p:o.u/o.q})).filter(o=>o.u>=1e3).sort((a,b)=>b.t-a.t);
-  S.wf={b,win,t:Date.now(),n:L.length,fail,ev};if(S.coin===b){renderWh();drawChart()}}
+  const ev=part();S.wf={b,win,t:Date.now(),n:L.length,done,fail,ev};S.wfC.set(b,S.wf);trimSet(S.wfC,20,15);S.whProg='';S.whPct=0;if(S.coin===b){renderWh();drawChart()}}
 
 /* ---------- #12 #14 funding por exchange: intervalo, % por cobro, próximo cobro ---------- */
 S.fxX=new Map();
@@ -3885,7 +3886,7 @@ function tzRender(b){let el=$('#c-tz');if(!el){const h=$('#c-head');if(!h)return
    <div class="mut">En ${r.n} pumps parecidos (${esc(r.src)}, +${Math.round(r.thr*100)}% o más en 24 h) el techo llegó en promedio ${r.med>=0?'+':''}${r.med.toFixed(1)}% más arriba de donde estaba; la mitad de los casos cayó dentro de esta zona.</div>
    ${r.mag?`<div>🧲 Liquidaciones de shorts amontonadas cerca de <b>${esc(strip(px(r.mag)))}</b> (estimado)</div>`:''}${r.wall?`<div>🧱 Muro de venta de ${esc(strip(usd(r.wall.u)))} en <b>${esc(strip(px(r.wall.p)))}</b></div>`:''}
    <div class="tzw">⚠ Espera rechazo dentro de la zona. No shortees solo por llegar.</div></div>`}
-const _lc2=loadCoin;loadCoin=async function(){const r=await _lc2.apply(this,arguments);try{tzRun(S.coin)}catch(e){}return r};
+const _lc2=loadCoin;loadCoin=async function(){const r=await _lc2.apply(this,arguments);try{tzRun(S.coin)}catch(e){}try{if((!S.top?.t||Date.now()-S.top.t>18e5)&&!S.scanning)scanTop()}catch(e){}return r};
 setInterval(()=>{if(!document.hidden&&location.hash==='#moneda'&&S.coin)tzRun(S.coin)},12e4);
 
 /* ---------- #44 contador semanal alcistas / bajistas ---------- */
