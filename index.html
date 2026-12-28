@@ -4011,7 +4011,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;for
 /* =====================================================================
    #58 modo prueba automática (shorts simulados en oportunidades excepcionales) + exportar/importar
    ===================================================================== */
-S.auto=Object.assign({on:false,longs:false,wake:false},store.get('dr.auto',{}));const autoSave=()=>store.set('dr.auto',S.auto);
+S.auto=Object.assign({on:true,longs:true,wake:false},store.get('dr.auto',{}));if(S.auto.v!==2){S.auto.on=true;S.auto.longs=true;S.auto.v=2;store.set('dr.auto',S.auto)}const autoSave=()=>store.set('dr.auto',S.auto);
 const fxKey=t=>String(t).replace(/[−+-]?\$?\d[\d.,]*\s*[%xKMB]?/g,'#').replace(/\s+/g,' ').trim().slice(0,60);
 function autoStats(){const H=S.sim.hist.filter(h=>h.auto),N=H.length,W=H.filter(h=>h.total>0).length,pnl=H.reduce((a,h)=>a+(h.total||0),0),F=new Map();
   for(const h of H)for(const k of h.fx||[]){const o=F.get(k)||{k,n:0,w:0};o.n++;if(h.total>0)o.w++;F.set(k,o)}
@@ -4040,7 +4040,7 @@ setInterval(()=>{if(S.auto.on&&!document.hidden&&!S.puRun)pumpScan()},10*6e4);
 /* panel */
 function autoHTML(){const st=autoStats(),best=st.fx.filter(o=>o.n>=5).sort((a,b)=>b.wr-a.wr),open=S.sim.open.filter(x=>x.auto).length;
   return `<div class="card auto" id="auto-box"><h3>🤖 Modo prueba automática</h3>
-   <label class="simtest"><input type="checkbox" id="auto-on" ${S.auto.on?'checked':''}> <span><b>Abrir shorts simulados solo</b> cuando salga una entrada excepcional (las reglas del banner de emergencia) o cuando el escáner de pump agotado marque <b>4 de 4</b> (se escanea solo cada 10 min). Sin dinero real · cuenta virtual $1,000 · 10% de margen · 5x.</span></label>
+   <label class="simtest"><input type="checkbox" id="auto-on" ${S.auto.on?'checked':''}> <span><b>Abrir trades simulados solo</b> (short y long) cuando salga una entrada excepcional (las reglas del banner de emergencia) o cuando el escáner de pump agotado marque <b>4 de 4</b> (se escanea solo cada 10 min). Sin dinero real · cuenta virtual $1,000 · 10% de margen · 5x.</span></label>
    <label class="simtest"><input type="checkbox" id="auto-l" ${S.auto.longs?'checked':''}> <span>También longs</span></label>
    <label class="simtest"><input type="checkbox" id="auto-wk" ${S.auto.wake?'checked':''}> <span>Mantener la pantalla encendida (para dejarlo corriendo en el iPad)</span></label>
    <p class="note keep">${st.N?`Récord: <b>ganó ${st.W} de ${st.N} (${Math.round(st.W/st.N*100)}%)</b> · resultado <b class="${st.pnl>=0?'up':'dn'}">${st.pnl>=0?'+':''}${strip(usd(st.pnl))}</b> · ${open} abiertos ahora`:`Todavía no abre ninguno. Solo abre en señales excepcionales, así que puede tardar días.`}<br>
