@@ -4019,22 +4019,24 @@ function autoStats(){const H=S.sim.hist.filter(h=>h.auto),N=H.length,W=H.filter(
 function autoBlock(keys,h){const st=autoStats();if(!st.learn)return null;
   const bad=st.fx.filter(o=>o.n>=8&&o.wr<.35&&keys.includes(o.k));if(bad.length)return `aprendió que "${bad[0].k}" pierde seguido (${bad[0].w} de ${bad[0].n})`;
   if(st.W/st.N<.45&&h&&h.w/h.n<.65)return `su récord va bajo (${Math.round(st.W/st.N*100)}%): ahora exige historial de 65% o más`;return null}
-function autoOpen(r,s,t,h){if(!S.auto.on||(s==='L'&&!S.auto.longs))return;const A=S.sim.open.filter(x=>x.auto);if(A.length>=3||A.some(x=>x.b===r.b))return;
+S.autoLog=store.get('dr.autolog',[]);function aLog(b,s,src,ok,why){S.autoLog.unshift({t:Date.now(),b,s,src,ok,why});S.autoLog=S.autoLog.slice(0,15);store.set('dr.autolog',S.autoLog);try{autoPaint()}catch(e){}return ok}
+function autoOpen(r,s,t,h){const src=r.src==='pump'?'pump 4/4':'banner';if(!S.auto.on)return aLog(r.b,s,src,false,'el modo automático está apagado');if(s==='L'&&!S.auto.longs)return aLog(r.b,s,src,false,'longs apagados');const A=S.sim.open.filter(x=>x.auto);if(A.length>=3)return aLog(r.b,s,src,false,'ya hay 3 automáticos abiertos');if(A.some(x=>x.b===r.b))return aLog(r.b,s,src,false,'ya hay uno abierto en esta moneda');
   const o=r[s],keys=(o.why||[]).filter(([p])=>p>0).map(([,l])=>fxKey(l)),blk=autoBlock(keys,h);
-  if(blk){fire('autoskip|'+r.b+s,36e5,{t:`🤖 No abrió ${r.b} ${s==='S'?'short':'long'}`,d:'Señal fuerte, pero '+blk+'.',c:r.b,lvl:'info'},true);return}
+  if(blk){fire('autoskip|'+r.b+s,36e5,{t:`🤖 No abrió ${r.b} ${s==='S'?'short':'long'}`,d:'Señal fuerte, pero '+blk+'.',c:r.b,lvl:'info'},true);return aLog(r.b,s,src,false,blk)}
   const keep=JSON.parse(JSON.stringify(S.pl)),red=S.plRed,tst=S.simTest,ids=new Set(S.sim.open.map(x=>x.id)),tp=t.tp[1]||t.tp[0];
   try{Object.assign(S.pl,{coin:r.b,side:s,entry:'',sl:+t.sl.toPrecision(6),tp:+tp.p.toPrecision(6),tpsl:true,acct:1000,mPct:10,lev:5,why:'🤖 automático: '+(r.src==='pump'?'pump agotado 4/4':'puntaje '+o.v+'/10')});S.plRed=null;S.simTest=false;simOpen0()}
   catch(e){console.error(e)}finally{Object.assign(S.pl,keep);S.plRed=red;S.simTest=tst}
-  const n=S.sim.open.find(x=>!ids.has(x.id));if(!n)return;n.auto=true;n.fx=keys;n.autoV=o.v;n.autoSrc=r.src||'banner';n.autoH=h?`${h.w}/${h.n}`:'';simSave();try{simRender()}catch(e){}
-  ping(`🤖 Abrió short simulado: ${r.b}`.replace('short',s==='S'?'short':'long'),`Entrada ${strip(px(n.entry))} · SL ${strip(px(t.sl))} · TP ${strip(px(tp.p))} · ${r.src==='pump'?'pump agotado 4/4':'puntaje '+o.v+'/10'}. Sin dinero real.`,'auto',r.b)}
+  const n=S.sim.open.find(x=>!ids.has(x.id));if(!n)return aLog(r.b,s,src,false,'el simulador no pudo abrir (sin precio o datos incompletos)');n.auto=true;n.fx=keys;n.autoV=o.v;n.autoSrc=r.src||'banner';n.autoH=h?`${h.w}/${h.n}`:'';simSave();try{simRender()}catch(e){}
+  fire('auto|abrio|'+n.id,0,{t:`🤖 Abrió ${s==='S'?'short':'long'} simulado: ${r.b}`,d:`Entrada ${strip(px(n.entry))} · SL ${strip(px(t.sl))} · TP ${strip(px(tp.p))} · ${r.src==='pump'?'pump agotado 4/4':'puntaje '+o.v+'/10'}. Sin dinero real.`,c:r.b,lvl:'warn'});return aLog(r.b,s,src,true,'abierto')}
 const _ems2=emShow;emShow=function(r,s,t,h){_ems2.apply(this,arguments);try{autoOpen(r,s,t,h)}catch(e){console.error(e)}};
 const _scl=simClose;simClose=function(s,p,why){const a=s.auto;const r=_scl.apply(this,arguments);if(a){const h=S.sim.hist[0];if(h&&h.b===s.b){h.auto=true;h.fx=s.fx||[];h.autoV=s.autoV;simSave();try{simRender()}catch(e){}
-  ping(`🤖 Cerró ${s.b} ${s.side==='S'?'short':'long'} simulado: ${h.total>=0?'ganó':'perdió'} ${strip(usd(Math.abs(h.total)))}`,`${why} · ${h.roe>=0?'+':''}${h.roe.toFixed(1)}% · récord automático: ${autoStats().W} de ${autoStats().N}`,'auto',s.b)}}return r};
+  fire('auto|cerro|'+s.id,0,{t:`🤖 Cerró ${s.b} ${s.side==='S'?'short':'long'} simulado: ${h.total>=0?'ganó':'perdió'} ${strip(usd(Math.abs(h.total)))}`,d:`${why} · ${h.roe>=0?'+':''}${h.roe.toFixed(1)}% · récord automático: ${autoStats().W} de ${autoStats().N}`,c:s.b,lvl:'info'})}}return r};
 /* ---------- pump agotado 4/4 → short simulado automático ---------- */
 function autoPump(){if(!S.auto.on||!Array.isArray(S.pu)||S.puAutoDone===S.pu)return;S.puAutoDone=S.pu;
-  for(const o of S.pu){if(o.sc<4||o.av<4||!o.tg?.tp?.length||!o.tg.sl)continue;const F=pzFund(o.b);if(F&&F.main<-0.01)continue;
-   const key='pump|'+o.b;if(S.emSeen[key])continue;S.emSeen[key]=Date.now();store.set('dr.emseen',S.emSeen);
-   try{autoOpen({b:o.b,src:'pump',S:{v:'4/4',caps:[],why:[[1,'Fuente: pump agotado 4/4'],[1,'Rechazo arriba'],[1,'Momentum bajista'],[1,'CVD negativo'],[1,'OI bajando']]},L:{v:0,caps:[],why:[]}},'S',o.tg,null)}catch(e){console.error(e)}}}
+  for(const o of S.pu){if(o.sc<4||o.av<4)continue;const key='pump|'+o.b;if(S.emSeen[key]&&Date.now()-S.emSeen[key]<2*36e5)continue;
+   if(!o.tg?.tp?.length||!o.tg.sl){aLog(o.b,'S','pump 4/4',false,'sin targets (faltan velas de 1 h)');continue}
+   const F=pzFund(o.b);if(F&&F.main<-0.01){aLog(o.b,'S','pump 4/4',false,`funding muy negativo (${(F.main*1).toFixed(3)}% por cobro): shorts amontonados`);continue}
+   try{if(autoOpen({b:o.b,src:'pump',S:{v:'4/4',caps:[],why:[[1,'Fuente: pump agotado 4/4'],[1,'Rechazo arriba'],[1,'Momentum bajista'],[1,'CVD negativo'],[1,'OI bajando']]},L:{v:0,caps:[],why:[]}},'S',o.tg,null)){S.emSeen[key]=Date.now();store.set('dr.emseen',S.emSeen)}}catch(e){console.error(e)}}}
 const _rpu=renderPump;renderPump=function(){_rpu.apply(this,arguments);if(!S.puRun)try{autoPump()}catch(e){}};
 setInterval(()=>{if(S.auto.on&&!document.hidden&&!S.puRun)pumpScan()},10*6e4);
 /* panel */
@@ -4045,7 +4047,7 @@ function autoHTML(){const st=autoStats(),best=st.fx.filter(o=>o.n>=5).sort((a,b)
    <label class="simtest"><input type="checkbox" id="auto-wk" ${S.auto.wake?'checked':''}> <span>Mantener la pantalla encendida (para dejarlo corriendo en el iPad)</span></label>
    <p class="note keep">${st.N?`Récord: <b>ganó ${st.W} de ${st.N} (${Math.round(st.W/st.N*100)}%)</b> · resultado <b class="${st.pnl>=0?'up':'dn'}">${st.pnl>=0?'+':''}${strip(usd(st.pnl))}</b> · ${open} abiertos ahora`:`Todavía no abre ninguno. Solo abre en señales excepcionales, así que puede tardar días.`}<br>
    ${st.learn?'<b>Aprendiendo:</b> ya tiene 30+ trades: se salta señales con factores que pierden seguido.':`Aprende a partir de 30 trades cerrados (lleva ${st.N}). Antes no cambia nada, para no aprender pura suerte.`}<br>
-   <span class="mut">Solo corre con la app abierta y en pantalla. Máximo 3 abiertos a la vez y 1 por moneda.</span></p>
+   <span class="mut">Solo corre con la app abierta y en pantalla. Máximo 3 abiertos a la vez y 1 por moneda.</span></p>${(S.autoLog||[]).length?`<details class="exp" open><summary>Últimas decisiones</summary>${S.autoLog.slice(0,8).map(x=>`<div class="wl"><span>${x.ok?'✅':'⏸'} <b>${esc(x.b)}</b> ${x.s==='S'?'short':'long'} · ${esc(x.src)}</span><span class="mut" style="font-size:12px">${esc(x.why)} · ${localT(x.t)}</span></div>`).join('')}</details>`:''}
    ${best.length?`<details class="exp"><summary>Qué ha aprendido (factores con 5+ trades)</summary>${best.slice(0,8).map(o=>`<div class="wl"><span>${esc(o.k)}</span><span class="num ${o.wr>=st.base?'up':'dn'}">${o.w}/${o.n}</span></div>`).join('')}</details>`:''}</div>`}
 function autoPaint(){const h=$('#sim-hist');if(!h)return;const det=h.closest('details');let el=$('#auto-box');const html=autoHTML();if(el)el.outerHTML=html;else det?.insertAdjacentHTML('afterend',html)}
 const _sr=simRender;simRender=function(){_sr.apply(this,arguments);try{autoPaint()}catch(e){}};
