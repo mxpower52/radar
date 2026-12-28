@@ -4023,17 +4023,24 @@ function autoOpen(r,s,t,h){if(!S.auto.on||(s==='L'&&!S.auto.longs))return;const 
   const o=r[s],keys=(o.why||[]).filter(([p])=>p>0).map(([,l])=>fxKey(l)),blk=autoBlock(keys,h);
   if(blk){fire('autoskip|'+r.b+s,36e5,{t:`🤖 No abrió ${r.b} ${s==='S'?'short':'long'}`,d:'Señal fuerte, pero '+blk+'.',c:r.b,lvl:'info'},true);return}
   const keep=JSON.parse(JSON.stringify(S.pl)),red=S.plRed,tst=S.simTest,ids=new Set(S.sim.open.map(x=>x.id)),tp=t.tp[1]||t.tp[0];
-  try{Object.assign(S.pl,{coin:r.b,side:s,entry:'',sl:+t.sl.toPrecision(6),tp:+tp.p.toPrecision(6),tpsl:true,acct:1000,mPct:10,lev:5,why:'🤖 automático: puntaje '+o.v+'/10'});S.plRed=null;S.simTest=false;simOpen0()}
+  try{Object.assign(S.pl,{coin:r.b,side:s,entry:'',sl:+t.sl.toPrecision(6),tp:+tp.p.toPrecision(6),tpsl:true,acct:1000,mPct:10,lev:5,why:'🤖 automático: '+(r.src==='pump'?'pump agotado 4/4':'puntaje '+o.v+'/10')});S.plRed=null;S.simTest=false;simOpen0()}
   catch(e){console.error(e)}finally{Object.assign(S.pl,keep);S.plRed=red;S.simTest=tst}
-  const n=S.sim.open.find(x=>!ids.has(x.id));if(!n)return;n.auto=true;n.fx=keys;n.autoV=o.v;n.autoH=h?`${h.w}/${h.n}`:'';simSave();try{simRender()}catch(e){}
-  ping(`🤖 Abrió short simulado: ${r.b}`.replace('short',s==='S'?'short':'long'),`Entrada ${strip(px(n.entry))} · SL ${strip(px(t.sl))} · TP ${strip(px(tp.p))} · puntaje ${o.v}/10. Sin dinero real.`,'auto',r.b)}
+  const n=S.sim.open.find(x=>!ids.has(x.id));if(!n)return;n.auto=true;n.fx=keys;n.autoV=o.v;n.autoSrc=r.src||'banner';n.autoH=h?`${h.w}/${h.n}`:'';simSave();try{simRender()}catch(e){}
+  ping(`🤖 Abrió short simulado: ${r.b}`.replace('short',s==='S'?'short':'long'),`Entrada ${strip(px(n.entry))} · SL ${strip(px(t.sl))} · TP ${strip(px(tp.p))} · ${r.src==='pump'?'pump agotado 4/4':'puntaje '+o.v+'/10'}. Sin dinero real.`,'auto',r.b)}
 const _ems2=emShow;emShow=function(r,s,t,h){_ems2.apply(this,arguments);try{autoOpen(r,s,t,h)}catch(e){console.error(e)}};
 const _scl=simClose;simClose=function(s,p,why){const a=s.auto;const r=_scl.apply(this,arguments);if(a){const h=S.sim.hist[0];if(h&&h.b===s.b){h.auto=true;h.fx=s.fx||[];h.autoV=s.autoV;simSave();try{simRender()}catch(e){}
   ping(`🤖 Cerró ${s.b} ${s.side==='S'?'short':'long'} simulado: ${h.total>=0?'ganó':'perdió'} ${strip(usd(Math.abs(h.total)))}`,`${why} · ${h.roe>=0?'+':''}${h.roe.toFixed(1)}% · récord automático: ${autoStats().W} de ${autoStats().N}`,'auto',s.b)}}return r};
+/* ---------- pump agotado 4/4 → short simulado automático ---------- */
+function autoPump(){if(!S.auto.on||!Array.isArray(S.pu)||S.puAutoDone===S.pu)return;S.puAutoDone=S.pu;
+  for(const o of S.pu){if(o.sc<4||o.av<4||!o.tg?.tp?.length||!o.tg.sl)continue;const F=pzFund(o.b);if(F&&F.main<-0.01)continue;
+   const key='pump|'+o.b;if(S.emSeen[key])continue;S.emSeen[key]=Date.now();store.set('dr.emseen',S.emSeen);
+   try{autoOpen({b:o.b,src:'pump',S:{v:'4/4',caps:[],why:[[1,'Fuente: pump agotado 4/4'],[1,'Rechazo arriba'],[1,'Momentum bajista'],[1,'CVD negativo'],[1,'OI bajando']]},L:{v:0,caps:[],why:[]}},'S',o.tg,null)}catch(e){console.error(e)}}}
+const _rpu=renderPump;renderPump=function(){_rpu.apply(this,arguments);if(!S.puRun)try{autoPump()}catch(e){}};
+setInterval(()=>{if(S.auto.on&&!document.hidden&&!S.puRun)pumpScan()},10*6e4);
 /* panel */
 function autoHTML(){const st=autoStats(),best=st.fx.filter(o=>o.n>=5).sort((a,b)=>b.wr-a.wr),open=S.sim.open.filter(x=>x.auto).length;
   return `<div class="card auto" id="auto-box"><h3>🤖 Modo prueba automática</h3>
-   <label class="simtest"><input type="checkbox" id="auto-on" ${S.auto.on?'checked':''}> <span><b>Abrir shorts simulados solo</b> cuando salga una entrada excepcional (las mismas reglas del banner de emergencia). Sin dinero real · cuenta virtual $1,000 · 10% de margen · 5x.</span></label>
+   <label class="simtest"><input type="checkbox" id="auto-on" ${S.auto.on?'checked':''}> <span><b>Abrir shorts simulados solo</b> cuando salga una entrada excepcional (las reglas del banner de emergencia) o cuando el escáner de pump agotado marque <b>4 de 4</b> (se escanea solo cada 10 min). Sin dinero real · cuenta virtual $1,000 · 10% de margen · 5x.</span></label>
    <label class="simtest"><input type="checkbox" id="auto-l" ${S.auto.longs?'checked':''}> <span>También longs</span></label>
    <label class="simtest"><input type="checkbox" id="auto-wk" ${S.auto.wake?'checked':''}> <span>Mantener la pantalla encendida (para dejarlo corriendo en el iPad)</span></label>
    <p class="note keep">${st.N?`Récord: <b>ganó ${st.W} de ${st.N} (${Math.round(st.W/st.N*100)}%)</b> · resultado <b class="${st.pnl>=0?'up':'dn'}">${st.pnl>=0?'+':''}${strip(usd(st.pnl))}</b> · ${open} abiertos ahora`:`Todavía no abre ninguno. Solo abre en señales excepcionales, así que puede tardar días.`}<br>
