@@ -38,6 +38,36 @@ details.exp>summary,details>summary{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>.simtest input[type=checkbox]{flex:none;width:20px;height:20px;margin:2px 0 0}</style>
+<style>
+/* #66 gráfica profesional */
+.c-lwc{margin:6px 0 4px}.lw-tools{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.lw-tools::-webkit-scrollbar{display:none}.lw-tools .btn{flex:none;min-height:30px;padding:3px 11px;font-size:12px}
+.lw-main{height:330px;width:100%}@media(min-width:900px){.lw-main{height:440px}}
+.lw-leg{font-family:"Geist Mono",monospace;font-size:11px;color:var(--mut);padding:6px 2px 8px;line-height:1.5;min-height:34px}
+.lw-pane{position:relative;border-top:1px solid rgba(255,255,255,.06);padding-top:2px}.lw-c{height:72px;width:100%}.lw-t{position:absolute;left:4px;top:3px;z-index:3;font-size:10.5px;color:var(--mut);pointer-events:none}.lw-v{position:absolute;left:4px;top:17px;z-index:3;font-size:10px;color:var(--mut);opacity:.8;pointer-events:none}
+.alg{font-size:12.5px;line-height:1.45;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+</style>
+<style>
+/* #70 tarjetas · #72 buscador · #73 panel */
+.op-sum.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;border:0}.op-sum.g3>div{display:flex;flex-direction:column;gap:2px;border:0;padding:0}.op-sum.g3>div:nth-child(3n){text-align:right}.op-sum.g3>div:nth-child(3n+2){text-align:center}
+.op-sum.g3 span{font-size:11px;color:var(--mut)}.op-sum.g3 b{font-family:"Geist Mono",monospace;font-size:13.5px;font-weight:600}.op-sum.g3 small{font-size:10.5px}
+.sacts.s4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}.sacts.s2{display:flex;gap:6px;margin-top:6px}.sacts .btn{min-height:36px;padding:4px 6px;font-size:12.5px}.sacts .sclose{background:rgba(255,92,124,.12)}
+.simc.dup{box-shadow:0 0 0 2px rgba(124,196,255,.55)}.sdup{margin:6px 0 2px;padding:6px 10px;border-radius:10px;background:rgba(124,196,255,.12);color:#9fd2ff;font-size:12.5px}
+.sed{margin-top:10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.04)}
+.sxtabs{display:flex;gap:18px;padding:6px 4px 10px;font-size:15px}.sxtabs button{background:none;border:0;color:var(--mut);font-weight:600;padding:4px 0;cursor:pointer}.sxtabs button.on{color:var(--ink)}
+.sxr{display:grid;grid-template-columns:34px minmax(0,1fr) auto 34px;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer}
+.sxbg{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:10.5px;font-weight:800;color:#0b0d12;background:var(--c)}
+.sxn b{font-size:14.5px}.sxn small,.sxp small{display:block;font-size:12px;color:var(--mut)}.sxp{text-align:right}.sxp b{font-family:"Geist Mono",monospace;font-size:14px}.sxp small.up{color:var(--up)}.sxp small.dn{color:var(--dn)}
+.sxst{background:none;border:0;font-size:20px;color:var(--mut);cursor:pointer}.sxst.on{color:#facc15}
+.opg{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px;align-items:start}@media(min-width:700px){.opg{grid-template-columns:minmax(0,1fr) 220px}}
+.opl .op-2{grid-template-columns:1fr}.opl .op-row{flex-wrap:wrap}.opl #pl-px{flex-basis:100%;order:3;margin-top:2px}.opl .op-coin{min-width:0;flex:1}.opfind{min-height:36px;padding:2px 10px}
+.plb{font-family:"Geist Mono",monospace;font-size:10.5px}.plb-f{display:flex;flex-direction:column;align-items:flex-end;margin-bottom:6px}.plb-f span{font-size:9.5px}.plb-f b{font-size:10.5px}
+.plb-h{display:flex;justify-content:space-between;color:var(--mut);font-size:9.5px;margin-bottom:2px}.plb-r{position:relative;display:flex;justify-content:space-between;padding:2px 1px;isolation:isolate}.plb-r::before{content:'';position:absolute;right:0;top:1px;bottom:1px;width:var(--w);z-index:-1;border-radius:2px}
+.plb-r.a span:first-child{color:var(--dn)}.plb-r.a::before{background:rgba(255,92,124,.16)}.plb-r.b span:first-child{color:var(--up)}.plb-r.b::before{background:rgba(62,240,176,.14)}
+.plb-m{text-align:center;font-size:15px;font-weight:700;padding:5px 0}.plb-bs{height:4px;border-radius:4px;background:var(--dn);margin-top:8px;overflow:hidden}.plb-bs i{display:block;height:100%;background:var(--up)}.plb-bsl{display:flex;justify-content:space-between;font-size:9.5px;margin-top:2px}
+.opbig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 8px}.opmx{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}.opmx b{color:var(--ink);font-family:"Geist Mono",monospace;font-size:12px}
+.op-big{width:100%;min-height:48px;border:0;border-radius:999px;font-size:16px;font-weight:700;color:#06130e;margin-top:6px;cursor:pointer;transition:transform .12s}.op-big:active{transform:scale(.97)}.op-big.L{background:#16c784}.op-big.S{background:#f6465d;color:#fff}
+.op-go.sm{min-height:38px;font-size:13px;opacity:.85}
+</style>
 </head>
 <body>
 <style>
@@ -217,7 +247,7 @@ details.exp p{margin:0 0 12px;font-size:14.5px;line-height:1.55}
   <div class="perf nf" id="c-perf"></div>
   <div class="tools" style="margin-bottom:8px"><div id="c-ov"></div><span class="mut" style="font-size:12px">Panel:</span><div id="c-sub"></div></div>
   <div class="note keep" id="c-src" style="margin:0 0 6px;font-size:13px"></div>
-  <div class="fig" id="c-fig" style="min-height:min(560px,72vh)"><svg id="c-svg"></svg></div>
+  <div class="fig" id="c-fig" style="min-height:min(560px,72vh)"><div id="c-lwc" class="c-lwc" hidden></div><svg id="c-svg"></svg></div>
   <div class="card" id="c-sig" style="margin-top:12px"></div>
   <p class="note">Velas reales (el exchange sale arriba de la gráfica). Barras a la derecha: <b>precios de liquidación reales</b> de las posiciones abiertas del top 300 (de tu último escaneo en Top traders), tamaño = valor de la posición. <span class="dn">Rojo</span> = liquidaciones de shorts arriba, <span class="up">verde</span> = de longs abajo. Triángulos = entradas de ballenas (si las buscas abajo). Rombos amarillos = liquidaciones grandes desde que abriste la página.</p>
   <div class="two">
@@ -1304,7 +1334,7 @@ function renderMercados(){
   const q=$('#m-q').value.trim().toUpperCase(),min=+$('#m-min').value,V=SRCV();
   $('#m-title').textContent=`Todas las monedas · ${srcName()}`;
   $('#m-lead').textContent=`${S.src==='dex'?'OI y volumen sumados entre los DEX.':S.src==='cex'?'OI y volumen sumados entre los CEX activos.':'OI y volumen sumados entre DEX y CEX.'} Una columna de funding por exchange. Toca una fila para ver el detalle.`;
-  let rows=uRows().filter(r=>(!q||r.b.includes(q))&&(q||r.oi>=min||(!r.oi&&r.vol>=min*5)));
+  let rows=uRowsT().filter(r=>(!q||r.b.includes(q))&&(q||r.oi>=min||(!r.oi&&r.vol>=min*5)));
   const pred=S.src==='dex'?CEX:[];
   const k=S.sort,val=r=>k==='b'?r.b:k==='f'?r.f:k.startsWith('f:')?(()=>{const id=k.slice(2);const f=pred.some(c=>c.id===id)?r.cex[id]:vd(r.b,id)?.f;return ok(f)?f:null})():r[k];
   rows.sort((a,b)=>{const x=val(a),y=val(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (x>y?1:x<y?-1:0)*S.dir});
@@ -2554,7 +2584,7 @@ $('#r-oij').addEventListener('click',e=>{const t=e.target.closest('[data-c]');if
 /* ---------- #9 mapa de calor ---------- */
 S.hmBy=store.get('dr.hmby','chg');
 function renderHM(){$('#hm-by').innerHTML=[['chg','Cambio 24h'],['f','Funding']].map(([k,l])=>`<button class="btn ${S.hmBy===k?'on':''}" data-k="${k}">${l}</button>`).join('');
-  const N=+$('#hm-n').value,U=uRows().map(r=>({...r,sz:r.oi||(r.vol||0)/5})).filter(r=>r.sz>0).sort((a,b)=>b.sz-a.sz).slice(0,N);
+  const N=+$('#hm-n').value,U=uRowsT().map(r=>({...r,sz:r.oi||(r.vol||0)/5})).filter(r=>r.sz>0).sort((a,b)=>b.sz-a.sz).slice(0,N);
   const col=v=>{if(!ok(v))return 'rgba(255,255,255,.06)';const k=S.hmBy==='chg'?clamp(Math.abs(v)/10,0,1):clamp(Math.abs(apr(v))/80,0,1),pos=S.hmBy==='chg'?v>=0:v<0;return `hsl(${pos?158:348} ${45+40*k}% ${15+22*k}% / ${.5+.45*k})`};
   const up=U.filter(r=>ok(r.chg)&&r.chg>=0).length;
   $('#hm-st').textContent=`${U.length} monedas · ${U.length?Math.round(up/U.length*100):0}% en verde (24 h) · ${srcName()}`;
@@ -2566,7 +2596,7 @@ $('#hm-n').addEventListener('change',renderHM);$('#hm').addEventListener('click'
 /* ---------- #10 escáner de pump agotado ---------- */
 S.pu=[];
 async function pumpScan(){if(S.puRun)return;S.puRun=true;const min=+$('#pu-min').value,vmin=+$('#pu-vol').value;$('#pu-go').disabled=true;$('#pu-bar').style.width='0';
-  const C=uRows().filter(r=>ok(r.chg)&&r.chg>=min&&(r.vol||0)>=vmin).sort((a,b)=>b.chg-a.chg).slice(0,30);S.pu=[];
+  const C=uRowsT().filter(r=>ok(r.chg)&&r.chg>=min&&(r.vol||0)>=vmin).sort((a,b)=>b.chg-a.chg).slice(0,30);S.pu=[];
   if(!C.length){$('#pu-st').textContent=`Ninguna moneda subió más de ${min}% en 24 h (${srcName()})`;S.puRun=false;$('#pu-go').disabled=false;renderPump();return}
   let i=0,done=0;
   const work=async()=>{while(i<C.length){const r=C[i++],o={b:r.b,chg:r.chg,f:r.f,vol:r.vol,cvd:null,doi:null};
@@ -2618,8 +2648,8 @@ function plCalc(){const P=S.pl,e=+P.entry,sl=P.tpsl===false?0:+P.sl,tp=P.tpsl===
   if(tp>0){o.tpOk=isS?tp<e:tp>e;o.gain=Math.abs(e-tp)*o.qty-o.feeRT;o.rr=sl>0?Math.abs(e-tp)/Math.abs(sl-e):null}
   return o}
 function renderPlanForm(){const P=S.pl;if(!P.otype)P.otype='mkt';if(P.tpsl===undefined)P.tpsl=true;const isS=P.side==='S',mkt=P.otype==='mkt',A=+P.acct||0,mg=A*(+P.mPct||0)/100;
-  $('#pl-calc').innerHTML=`<div class="op-side" id="pl-side"><button class="L ${!isS?'on':''}" data-s="L">Long</button><button class="S ${isS?'on':''}" data-s="S">Short</button></div>
-   <div class="op-row"><input class="op-coin" data-k="coin" list="c-list" value="${esc(P.coin)}" autocomplete="off" spellcheck="false" aria-label="Moneda"><span class="mut" id="pl-px" style="font-size:13px"></span></div>
+  $('#pl-calc').innerHTML=`<div class="opg"><div class="opl"><div class="op-side" id="pl-side"><button class="L ${!isS?'on':''}" data-s="L">Long</button><button class="S ${isS?'on':''}" data-s="S">Short</button></div>
+   <div class="op-row"><input class="op-coin" data-k="coin" list="c-list" value="${esc(P.coin)}" autocomplete="off" spellcheck="false" aria-label="Moneda"><button class="btn opfind" id="pl-find" type="button" aria-label="Buscar par">🔍</button><span class="mut" id="pl-px" style="font-size:12px"></span></div>
    <div class="op-chips"><span class="op-chip" title="Margen aislado: solo arriesgas el margen de esta posición">Aislado</span><button class="op-chip lv" id="pl-levbtn">${esc(P.lev)}x ▾</button><span class="mut" id="pl-maxlev" style="font-size:12px"></span></div>
    <div class="op-lev" id="pl-lev" hidden><div class="big" id="pl-levbig">${esc(P.lev)}x</div><input type="range" id="pl-levr" min="1" max="125" step="1" value="${esc(P.lev)}" aria-label="Apalancamiento"><div class="op-marks" id="pl-levch"></div><p class="note" id="pl-levnote" style="margin:6px 0 0"></p></div>
    <div class="fx-per op-ot" id="pl-ot"><button data-k="mkt" class="${mkt?'on':''}">Mercado</button><button data-k="lim" class="${mkt?'':'on'}">Límite</button></div>
@@ -2628,13 +2658,16 @@ function renderPlanForm(){const P=S.pl;if(!P.otype)P.otype='mkt';if(P.tpsl===und
    <div class="op-pct"><input type="range" id="pl-rng" min="0" max="100" step="1" value="${esc(Math.min(100,+P.mPct||0))}" aria-label="% de la cuenta"><div class="op-marks" id="pl-pcs">${[10,15,20,25,50,100].map(v=>`<button data-pc="${v}" class="${+P.mPct===v?'on':''}">${v}%</button>`).join('')}</div><div class="op-pinfo" id="pl-pinfo"></div></div>
    <label class="op-tpsl"><input type="checkbox" id="pl-tpsl" ${P.tpsl?'checked':''}> TP/SL</label>
    <div id="pl-tpslbox" ${P.tpsl?'':'hidden'}><div class="op-2"><label class="op-f"><span>TP</span><input data-k="tp" type="number" step="any" inputmode="decimal" value="${esc(P.tp)}" placeholder="take profit"></label><label class="op-f"><span>SL</span><input data-k="sl" type="number" step="any" inputmode="decimal" value="${esc(P.sl)}" placeholder="stop"></label></div>
-    <div class="qb"><button class="btn" data-q="slsig">SL arriba del rechazo</button><button class="btn" data-q="slatr">SL a 1.5×ATR</button><button class="btn" data-q="wall">SL y TP por muros</button><button class="btn" data-q="tp2">TP a 2R</button>${mkt?'':'<button class="btn" data-q="px">Precio actual</button>'}</div></div>
+    <label class="op-f"><span>Avanzado: stop móvil (trailing) %</span><input data-k="trail" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(P.trail||'')}" placeholder="0 = apagado"></label>
+    <div class="qb"><button class="btn" data-q="slsig">SL arriba del rechazo</button><button class="btn" data-q="slatr">SL a 1.5×ATR</button><button class="btn" data-q="wall">SL y TP por muros</button><button class="btn" data-q="tp2">TP a 2R</button>${mkt?'':'<button class="btn" data-q="px">Precio actual</button>'}</div></div></div>
+   <div class="opr"><div id="pl-book" class="plb"><span class="mut" style="font-size:11px">Libro: cargando…</span></div></div></div>
    <input class="op-why" data-k="why" value="${esc(P.why)}" placeholder="Nota: ¿por qué entras? (va al diario)" autocomplete="off">
    <div id="pl-out"></div>
    <label class="op-m"><input type="checkbox" data-m="m1" ${P.m1?'checked':''}> Ya puse el SL en la app del exchange</label>
    <label class="op-m"><input type="checkbox" data-m="m2" ${P.m2?'checked':''}> No voy a promediar hacia arriba ni meter margen para salvarla</label>
-   <button class="op-go ${isS?'S':'L'}" id="pl-save">Guardar plan ${isS?'Short':'Long'} y copiar</button>
-   <button class="op-sim" id="pl-sim">🧪 Abrir simulación ${isS?'Short':'Long'} (sin dinero real)</button><label class="simtest"><input type="checkbox" id="sim-test" ${S.simTest?'checked':''}> Es de prueba (no se guarda en el historial)</label>
+   <div class="opbig"><div><div class="opmx"><span>Máx. Long</span><b>${esc(strip(usd(mg*(+P.lev||0))))}</b></div><div class="opmx"><span>Margen</span><b>${esc(strip(usd(mg)))}</b></div><button class="op-big L" data-open="L" ${!isS?'id="pl-sim"':''}>🧪 Abrir Long</button></div>
+    <div><div class="opmx"><span>Máx. Short</span><b>${esc(strip(usd(mg*(+P.lev||0))))}</b></div><div class="opmx"><span>Margen</span><b>${esc(strip(usd(mg)))}</b></div><button class="op-big S" data-open="S" ${isS?'id="pl-sim"':''}>🧪 Abrir Short</button></div></div>
+   <button class="op-go sm ${isS?'S':'L'}" id="pl-save">Guardar plan ${isS?'Short':'Long'} en el diario y copiar</button><label class="simtest"><input type="checkbox" id="sim-test" ${S.simTest?'checked':''}> Es de prueba (no se guarda en el historial)</label>
    <div class="op-foot"><span class="tag" id="pl-msg"></span><span class="mut">Cuenta ${esc(strip(usd(A)))} · comisión ${esc(P.fee)}% · <a href="#" data-aj="tr">⚙ Ajustes</a></span></div>
    <details class="exp" style="margin-top:10px"><summary>¿Cómo se calcula?</summary><p>Este panel no abre la orden en el exchange (eso necesitaría tu API key): guarda el plan en tu Diario y copia entrada, SL y TP para que los pongas en MEXC. Liquidación aproximada para margen aislado: usa el margen de mantenimiento de Hyperliquid (la mitad del inicial al apalancamiento máximo; si no está ahí, la del máximo de MEXC o 20x). No incluye funding. Revisa siempre la liquidación en tu exchange antes de entrar.</p></details>`;
   plUpd()}
@@ -2754,7 +2787,7 @@ addEventListener('pointerdown',()=>{try{actx=actx||new (window.AudioContext||win
 function fire(key,cool,{t,d,c,lvl},quiet){const now=Date.now(),last=S.alFired.get(key);if(last&&now-last<cool)return false;S.alFired.set(key,now);
   S.alerts.unshift({id:now+Math.random(),ts:now,t,d,c,k:String(key).split('|')[0],lvl:lvl||'info',read:location.hash==='#alertas'});S.alerts=S.alerts.slice(0,200);store.set('dr.alerts',S.alerts);
   const o={};for(const [k,v] of S.alFired)if(now-v<864e5)o[k]=v;store.set('dr.alfired',o);
-  if(!quiet)ping(t,d,key,c);
+  if(!quiet&&!(c&&S.topN&&!inTop(c)))ping(t,d,key,c);
   renderNow();if(location.hash==='#alertas')renderAlerts();return true}
 function ping(t,d,tag,coin){beep();try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification(t,{body:d,tag});n.onclick=()=>{try{window.focus()}catch(e){}if(coin)openCoin(coin);else location.hash='alertas';try{n.close()}catch(e){}}}}catch(e){}}
 function checkAlerts(){const c=S.alc,M=6e4;
@@ -3519,11 +3552,11 @@ function simOpen0(){const P=S.pl,b=plCoin(),msg=$('#pl-msg');if(!(+P.entry>0)){c
   let bad='';{const e=+P.entry,L=P.side==='L';if(P.tpsl&&+P.tp>0&&(L?+P.tp<=e:+P.tp>=e)){bad+=`TP del lado equivocado (${L?'en long va arriba':'en short va abajo'} de la entrada): no lo usé. `}if(P.tpsl&&+P.sl>0&&(L?+P.sl>=e:+P.sl<=e)){bad+=`SL del lado equivocado (${L?'en long va abajo':'en short va arriba'} de la entrada): no lo usé. `}}
   const ml=plMaxLev(),lev=+P.lev,mm=Math.min(1/(2*(ml?.v||20)),0.5/lev),m=simMkt(b);
   const s={id:Date.now(),b,side:P.side,lev,entry:+P.entry,qty:o.size/+P.entry,qty0:o.size/+P.entry,margin:o.margin,margin0:o.margin,sl:P.tpsl&&+P.sl>0&&(P.side==='L'?+P.sl<+P.entry:+P.sl>+P.entry)?+P.sl:null,tp:P.tpsl&&+P.tp>0&&(P.side==='L'?+P.tp>+P.entry:+P.tp<+P.entry)?+P.tp:null,
-   fee:+P.fee||0,mm,t0:Date.now(),fund:0,fundN:0,nft:m?.nft>Date.now()?m.nft:null,adds:[],realized:0,parts:[],last:+P.entry,lt:Date.now(),adv:+P.entry,src:'',mxSrc:ml?.src||null,red:S.plRed?.n||0,redN:S.plRed?.names||[],test:!!S.simTest};
+   fee:+P.fee||0,mm,t0:Date.now(),fund:0,fundN:0,nft:m?.nft>Date.now()?m.nft:null,adds:[],realized:0,parts:[],last:+P.entry,lt:Date.now(),adv:+P.entry,src:'',mxSrc:ml?.src||null,red:S.plRed?.n||0,redN:S.plRed?.names||[],test:!!S.simTest,trail:+P.trail>0?+P.trail:0};
   s.feeOpen=o.size*s.fee/100;S.sim.open.unshift(s);simSave();if(msg)msg.textContent=`🧪 Simulación abierta${s.test?' de prueba':''}${s.red?` (con ${s.red} regla${s.red>1?'s':''} en rojo)`:''}${bad?' · ⚠ '+bad:''}`;simRender();simTick();setTimeout(()=>$('#sim-box')?.scrollIntoView({behavior:'smooth',block:'start'}),100)}
 function simStep(s,p,t){const L=s.side==='L';if(s.tp&&(L?s.tp<=s.entry:s.tp>=s.entry))s.tp=null;
   if(s.nft&&t>=s.nft){const m=simMkt(s.b),rate=m&&ok(m.f)?m.f*(m.ih>0?m.ih:8):null;if(ok(rate)){s.fund+=-simDir(s)*rate*s.qty*p;s.fundN++}s.nft=m?.nft>t?m.nft:null}
-  s.last=p;s.lt=t;s.adv=L?Math.min(s.adv,p):Math.max(s.adv,p);const liq=simLiq(s);
+  s.last=p;s.lt=t;s.adv=L?Math.min(s.adv,p):Math.max(s.adv,p);simTrail(s,p);const liq=simLiq(s);
   const slFirst=s.sl&&(L?s.sl>liq:s.sl<liq);
   if(slFirst&&(L?p<=s.sl:p>=s.sl))return simClose(s,s.sl,'tocó el stop'),true;
   if(L?p<=liq:p>=liq)return simClose(s,liq,'liquidada'),true;
@@ -3554,18 +3587,24 @@ document.addEventListener('change',e=>{if(e.target.id==='sim-test')S.simTest=e.t
 document.addEventListener('click',e=>{const x=e.target.closest('[data-shx]');if(x){S.sim.hist.splice(+x.dataset.shx,1);simSave();simRender();return}
   if(e.target.closest('[data-shclr]')){if(!S.shClr){S.shClr=true;simRender();setTimeout(()=>{S.shClr=false;if(location.hash==='#plan')simRender()},4000);return}S.shClr=false;S.sim.hist=[];simSave();simRender()}});
 const simD=(v,p)=>ok(v)&&ok(p)&&p>0?`${(Math.abs(v-p)/p*100).toFixed(2)}%`:'—';
-function simCard(s){const p=s.last,pnl=simPnl(s,p),roe=pnl/s.margin*100,liq=simLiq(s),L=s.side==='L',lev=s.qty*s.entry/s.margin,op=S.simMg===s.id;
+function simCard(s){const p=s.last,pnl=simPnl(s,p),roe=pnl/s.margin*100,liq=simLiq(s),L=s.side==='L',lev=s.qty*s.entry/s.margin,op=S.simMg===s.id,dup=S.sim.open.some(x=>x.b===s.b&&x.id!==s.id&&!!x.auto!==!!s.auto);
   const kv=(k,v,c='')=>`<div><span>${k}</span><b class="${c}">${v}</b></div>`;
-  return `<div class="simc" data-id="${s.id}"><div class="sh"><b>${esc(s.b)}</b>${s.test?'<span class="tag">prueba</span>':''}${s.auto?'<span class="tag">🤖 automático</span>':''}<span class="lt ${s.side}">${L?'Long':'Short'}</span><span class="tag">Aislado ${lev>=10?Math.round(lev):lev.toFixed(1)}x</span><span class="mut sm">${esc(s.src||'…')} · ${agoMin(s.lt)}</span></div>
+  return `<div class="simc ${dup?'dup':''}" data-id="${s.id}"><div class="sh"><b>${esc(s.b)}</b>${s.test?'<span class="tag">prueba</span>':''}${s.auto?'<span class="tag">🤖 automático</span>':''}<span class="lt ${s.side}">${L?'Long':'Short'}</span><span class="tag">Aislado ${lev>=10?Math.round(lev):lev.toFixed(1)}x</span><span class="mut sm">${esc(s.src||'…')} · ${agoMin(s.lt)}</span></div>
    <div class="spn"><div><span class="mut">PNL (USDT)</span><b class="${pnl>=0?'up':'dn'}">${pnl>=0?'+':''}${pnl.toFixed(2)}</b></div><div style="text-align:right"><span class="mut">ROE</span><b class="${roe>=0?'up':'dn'}">${roe>=0?'+':''}${roe.toFixed(2)}%</b></div></div>
-   <div class="op-sum">${kv('Tamaño',esc(strip(usd2(s.qty*p))))}${kv('Margen',esc(strip(usd2(s.margin)))+(s.adds.length?` <small class="mut">(+${esc(strip(usd2(s.adds.reduce((a,x)=>a+x.a,0))))})</small>`:''))}${kv('Entrada',esc(strip(px(s.entry))))}${kv('Precio de marca',esc(strip(px(p))))}
-    ${kv('Liquidación aprox.',`${esc(strip(px(liq)))} · a ${simD(liq,p)}`,'dn')}${kv('Stop',s.sl?`${esc(strip(px(s.sl)))} · a ${simD(s.sl,p)}`:'sin stop',s.sl?'':'dn')}${kv('Take profit',s.tp?`${esc(strip(px(s.tp)))} · a ${simD(s.tp,p)}`:'—')}
-    ${kv('Funding',s.fundN||s.nft?`${s.fund>=0?'+':'−'}${esc(strip(usd2(Math.abs(s.fund))))} · ${s.fundN} cobro${s.fundN===1?'':'s'}`:'N/D')}${s.realized?kv('Ya cerrado',esc(strip(usd2(s.realized))),s.realized>=0?'up':'dn'):''}</div>
-   <div class="sacts"><button class="btn" data-sa="close">Cerrar</button><button class="btn" data-sa="third">Cerrar 1/3</button><button class="btn" data-sa="be">SL a entrada</button><button class="btn" data-sa="mg">± Margen</button></div>
+   ${dup?`<div class="sdup">${s.auto?'👤 Tú también tienes un trade abierto en esta moneda':'🤖 El automático también tiene este trade'}</div>`:''}
+   <div class="op-sum g3">${kv('Tamaño (USDT)',esc(strip(usd2(s.qty*p))))}${kv('Margen (USDT)',esc(strip(usd2(s.margin)))+(s.adds.length?` <small class="mut">(+${esc(strip(usd2(s.adds.reduce((a,x)=>a+x.a,0))))})</small>`:''))}${kv('Liq. precio',esc(strip(px(liq))),'dn')}
+    ${kv('Precio medio',esc(strip(px(s.entry))))}${kv('Precio de marca',esc(strip(px(p))))}${kv('Liq. a',simD(liq,p),'dn')}
+    ${kv('Stop'+(s.trail>0?` · móvil ${s.trail}%`:''),s.sl?`${esc(strip(px(s.sl)))} <small class="mut">${simD(s.sl,p)}</small>`:'sin stop',s.sl?'':'dn')}${kv('Take profit',s.tp?`${esc(strip(px(s.tp)))} <small class="mut">${simD(s.tp,p)}</small>`:'—')}${kv('Funding',s.fundN||s.nft?`${s.fund>=0?'+':'−'}${esc(strip(usd2(Math.abs(s.fund))))} · ${s.fundN}`:'N/D')}
+    ${s.realized?kv('Ya cerrado',esc(strip(usd2(s.realized))),s.realized>=0?'up':'dn'):''}</div>
+   <div class="sacts s4"><button class="btn" data-sa="tpsl">TP/SL</button><button class="btn" data-sa="third">Cerrar 1/3</button><button class="btn" data-sa="be">SL a entrada</button><button class="btn sclose" data-sa="close">Cerrar</button></div>
+   <div class="sacts s2"><button class="btn" data-sa="mg">± Margen</button>${s.auto?'<button class="btn" data-sa="copy">Copiar a mis trades</button>':''}</div>
+   ${S.simEd===s.id?`<div class="sed"><div class="op-2"><label class="op-f"><span>Take profit</span><input id="se-tp" type="number" step="any" inputmode="decimal" value="${s.tp||''}" placeholder="sin TP"></label><label class="op-f"><span>Stop loss</span><input id="se-sl" type="number" step="any" inputmode="decimal" value="${s.sl||''}" placeholder="sin SL"></label></div>
+     <label class="op-f"><span>Stop móvil (trailing) %</span><input id="se-tr" type="number" min="0" step="0.1" inputmode="decimal" value="${s.trail||''}" placeholder="0 = apagado (ej. 2)"></label>
+     <div class="sacts s2"><button class="btn" data-sa="tpsave">Guardar</button><button class="btn" data-sa="tpsl">Cancelar</button></div><p class="mut" id="se-msg" style="font-size:12px;margin:4px 0 0">El stop móvil sigue al precio a tu favor y nunca regresa. Deja vacío para quitar TP o SL.</p></div>`:''}
    ${op?`<div class="smg"><input type="number" min="0" step="any" inputmode="decimal" id="sim-mg" placeholder="$ margen"><button class="btn" data-sa="add">Agregar</button><button class="btn" data-sa="rem">Quitar</button><span class="mut" id="sim-mgi" style="font-size:12px"></span></div>`:''}</div>`}
 function simRender(){const el=$('#sim-open');if(!el)return;const O=S.sim.open;
   $('#sim-st').textContent=O.length?`${O.length} abierta${O.length>1?'s':''} · se mueve cada 3 s`:'Sin simulaciones abiertas';
-  if(S.simMg&&document.activeElement?.id==='sim-mg'){O.forEach(s=>{const c=el.querySelector(`.simc[data-id="${s.id}"]`);if(c&&s.id!==S.simMg){const t=document.createElement('div');t.innerHTML=simCard(s);c.replaceWith(t.firstElementChild)}});return}
+  const ae=document.activeElement,fc=ae&&ae.tagName==='INPUT'&&ae.closest?ae.closest('.simc'):null;if(fc){const fid=+fc.dataset.id;O.forEach(s=>{const c=el.querySelector(`.simc[data-id="${s.id}"]`);if(c&&s.id!==fid){const t=document.createElement('div');t.innerHTML=simCard(s);c.replaceWith(t.firstElementChild)}});return}
   el.innerHTML=O.map(simCard).join('')||'<p class="mut" style="margin:4px 0">Abre una desde el panel de arriba: “🧪 Abrir simulación”. Usa el precio en vivo y el apalancamiento que elijas, sin dinero real.</p>';
   $('#sim-hist').innerHTML=S.sim.hist.map((h,i)=>`<div class="simh ${simBad(h)?'bad':''}"><i class="shx" data-shx="${i}" title="Borrar esta">✕</i><div><b>${esc(h.b)}</b>${h.auto?' <span class="tag">🤖 automático</span>':''} <span class="${h.side==='L'?'up':'dn'}">${h.side==='L'?'Long':'Short'}</span> <span class="mut">${h.lev}x · ${esc(h.why)}${simBad(h)?' · <b class="dn">dato inválido (error viejo del cálculo)</b>':''} · ${agoMin(h.t1)}</span></div><b class="${h.total>=0?'up':'dn'}">${esc(strip(usd2(h.total)))} <small>(${h.roe>=0?'+':''}${h.roe.toFixed(1)}%)</small></b>${h.red?`<div class="simcf">Abriste con ${h.red} regla${h.red>1?'s':''} en rojo (${esc(h.redN.join(' · '))}) → resultado ${esc(strip(usd2(h.total)))}.</div>`:''}${h.addSum?`<div class="simcf">Agregaste ${esc(strip(usd2(h.addSum)))} de margen. ${h.cf!=null?`Sin agregar te liquidaba: perdías ${esc(strip(usd2(-h.cf)))}. Con margen: ${esc(strip(usd2(h.total)))}.`:`Sin agregar no te liquidaba: el margen extra solo arriesgó más dinero.`}</div>`:''}</div>`).join('')+(S.sim.hist.length?`<button class="btn shclr" data-shclr="1">${S.shClr?'¿Seguro? Toca otra vez para borrar todo':'Borrar todo el historial'}</button>`:'')||'<p class="mut">Todavía no cierras ninguna.</p>'}
 $('#v-plan').addEventListener('click',e=>{if(e.target.id==='pl-sim'){simOpen();return}
@@ -3574,6 +3613,13 @@ $('#v-plan').addEventListener('click',e=>{if(e.target.id==='pl-sim'){simOpen();r
   if(a==='third')simClose(s,s.last,'cerró 1/3',1/3);
   if(a==='be'){s.sl=+(s.entry*(1+simDir(s)*2*s.fee/100)).toPrecision(6);simSave()}
   if(a==='mg'){S.simMg=S.simMg===id?null:id}
+  if(a==='tpsl'){S.simEd=S.simEd===id?null:id}
+  if(a==='copy'){const ok2=simCopy(s);const m=$('#pl-msg');if(m)m.textContent=ok2?'📋 Copiado a tus trades':'No se pudo copiar'}
+  if(a==='tpsave'){const L=s.side==='L',p=s.last,tp=+$('#se-tp').value||null,sl=+$('#se-sl').value||null,tr=+$('#se-tr').value||0,msg=$('#se-msg');
+   if(tp&&(L?tp<=p:tp>=p)){msg.textContent=`El TP debe ir ${L?'arriba':'abajo'} del precio actual (${strip(px(p))}).`;msg.className='dn';return}
+   if(sl&&(L?sl>=p:sl<=p)){msg.textContent=`El SL debe ir ${L?'abajo':'arriba'} del precio actual (${strip(px(p))}).`;msg.className='dn';return}
+   if(tr<0||tr>50){msg.textContent='El stop móvil debe ser entre 0 y 50%.';msg.className='dn';return}
+   s.tp=tp;s.sl=sl;s.trail=tr;s.tBest=null;if(tr>0)simTrail(s,p);S.simEd=null;simSave()}
   if(a==='add'||a==='rem'){const v=+$('#sim-mg')?.value;if(!(v>0))return;if(a==='add'){s.adds.push({t:Date.now(),a:v,p:s.last,roe:simPnl(s,s.last)/s.margin*100});s.margin+=v}
    else{const nm=s.margin-v,nl=simLiqM(s,nm),L=s.side==='L';if(nm<=0||(L?s.last<=nl*1.001:s.last>=nl*.999)){$('#sim-mgi').textContent='No se puede: te liquidaría.';return}s.adds.push({t:Date.now(),a:-v,p:s.last,roe:simPnl(s,s.last)/s.margin*100});s.margin=nm}
    S.simMg=null;simSave()}
@@ -3838,16 +3884,19 @@ function tgCalc(cd,side,p){if(!cd||cd.length<30)return null;const n=cd.length,is
   if(fav(e20))C.push({p:e20,l:'EMA20 1h'});if(fav(vwap))C.push({p:vwap,l:'VWAP del día'});
   if(R>0){const a=isS?ext-.5*R:ext+.5*R,b=isS?ext-.618*R:ext+.618*R;if(fav(a))C.push({p:a,l:'50% del movimiento'});if(fav(b))C.push({p:b,l:'61.8% del movimiento'})}
   C.sort((x,y)=>Math.abs(x.p-p)-Math.abs(y.p-p));const tp=[];for(const c of C)if(!tp.some(t=>Math.abs(t.p/c.p-1)<.003))tp.push(c);
-  let sl=isS?ext+atr:ext-atr;if(isS?sl<=p*1.002:sl>=p*.998)sl=isS?p+atr:p-atr;
+  let sl=null,slL='';{const L=cd.slice(-30);for(let j=L.length-3;j>=2;j--){const k=L[j];if(isS?(k.h>L[j-1].h&&k.h>L[j-2].h&&k.h>=L[j+1].h&&k.h>=L[j+2].h&&k.h>p):(k.l<L[j-1].l&&k.l<L[j-2].l&&k.l<=L[j+1].l&&k.l<=L[j+2].l&&k.l<p)){const c=isS?k.h+atr*.25:k.l-atr*.25;if(Math.abs(c-p)>=atr*.5){sl=c;slL='último rechazo + ¼ ATR';break}}}}
+  if(sl==null||Math.abs(sl-p)<atr*.5){sl=isS?ext+atr:ext-atr;slL=`${isS?'máx':'mín'} 24 h ${isS?'+':'−'} 1 ATR`}
+  if(isS?sl<=p*1.002:sl>=p*.998){sl=isS?p+atr:p-atr;slL='precio '+(isS?'+':'−')+' 1 ATR'}
   const risk=Math.abs(sl-p);tp.splice(3);tp.forEach(t=>t.rr=Math.abs(t.p-p)/risk);
   let mag=null;try{const pts=liqMap(cd,50).filter(x=>x.s===(isS?'L':'S')&&(isS?x.p<p&&x.p>p*.8:x.p>p&&x.p<p*1.2)),B=new Map();
    for(const x of pts){const k=Math.round(Math.log(x.p)/.005);B.set(k,(B.get(k)||0)+x.n)}let bk=null,bv=0;for(const [k,v] of B)if(v>bv){bv=v;bk=k}if(bk!=null&&bv>0)mag={p:Math.exp(bk*.005),n:bv}}catch(e){}
-  return{side,p,tp,sl,atr,mag,t:Date.now()}}
+  if(mag&&fav(mag.p)&&!tp.some(t=>Math.abs(t.p/mag.p-1)<.003)){tp.push({p:mag.p,l:'imán de liquidaciones',rr:Math.abs(mag.p-p)/risk});tp.sort((x,y)=>Math.abs(x.p-p)-Math.abs(y.p-p));tp.splice(4)}
+  return{side,p,tp,sl,slL,atr,mag,t:Date.now()}}
 function tgBox(t,key,mini){if(!t)return `<div class="tgt mut">🎯 Targets: N/D (faltan velas de 1 h)</div>`;S.tgC.set(key,t);const isS=t.side==='S',d=x=>`${((x-t.p)/t.p*100).toFixed(2)}%`;
   const w=!t.tp.length?'Ningún target del lado correcto todavía: no hay a dónde ir.':t.tp[0].rr<1.5?`⚠ TP1 paga solo ${t.tp[0].rr.toFixed(1)}R (menos de 1.5): mejor espera un precio mejor.`:'';
   if(mini)return `<div class="tgm">${t.tp.length?t.tp.map((x,i)=>`TP${i+1} <b>${esc(strip(px(x.p)))}</b> <small>${x.rr.toFixed(1)}R</small>`).join(' · '):'TP N/D'}<br>SL <b class="dn">${esc(strip(px(t.sl)))}</b> <button class="btn tgb" data-tgp="${esc(key)}">Planear</button></div>`;
   return `<div class="tgt"><div class="tgh">🎯 Targets ${isS?'<span class="dn">short</span>':'<span class="up">long</span>'} <span class="mut">(estimado con velas de 1 h · desde ${esc(strip(px(t.p)))})</span></div>
-   <div class="tgg">${t.tp.map((x,i)=>`<div><span>TP${i+1} · ${esc(x.l)}</span><b>${esc(strip(px(x.p)))}</b><small>${d(x.p)} · R:R ${x.rr.toFixed(1)}</small></div>`).join('')}<div><span>SL sugerido</span><b class="dn">${esc(strip(px(t.sl)))}</b><small>${d(t.sl)} · ${isS?'máx':'mín'} 24 h ${isS?'+':'−'} 1 ATR</small></div></div>
+   <div class="tgg">${t.tp.map((x,i)=>`<div><span>TP${i+1} · ${esc(x.l)}</span><b>${esc(strip(px(x.p)))}</b><small>${d(x.p)} · R:R ${x.rr.toFixed(1)}</small></div>`).join('')}<div><span>SL sugerido</span><b class="dn">${esc(strip(px(t.sl)))}</b><small>${d(t.sl)} · ${esc(t.slL||'')}</small></div></div>
    ${t.mag?`<div class="tgx">🧲 Imán: liquidaciones de ${isS?'longs':'shorts'} amontonadas cerca de <b>${esc(strip(px(t.mag.p)))}</b> (${d(t.mag.p)}, Mapa liq. estimado)</div>`:''}${w?`<div class="tgx w">${esc(w)}</div>`:''}
    ${t.tp.length?`<button class="btn tgb" data-tgp="${esc(key)}">Planear con estos targets</button>`:''}</div>`}
 function tgPlan(key){const t=S.tgC.get(key);if(!t)return;const b=key.split('|')[0],tp=t.tp[1]||t.tp[0];S.pl.coin=b;S.pl.side=t.side;S.pl.entry='';S.pl.sl=+t.sl.toPrecision(6);S.pl.tp=tp?+tp.p.toPrecision(6):'';S.pl.tpsl=true;plSave();emHide();location.hash='plan'}
@@ -3972,7 +4021,7 @@ async function exEval(b){const c=S.exV.get(b);if(c&&Date.now()-c.t<3e5)return c;
 function exHTML(b){const o=S.exV.get(b);if(!o)return '<div class="exv mut">calculando…</div>';if(o.nd)return `<div class="exv mut">N/D · ${esc(o.nd)}</div>`;
   const z=o.z,s=z.S.v,l=z.L.v,best=s>=l?'S':'L',v=Math.max(s,l),w=v>=7?(best==='S'?'posible short':'posible long'):v>=4?'dudoso: espera señal':'no hay entrada clara',cap=(z[best].caps[0]||[])[1];
   return `<div class="exv"><span class="${s>=7?'dn':''}">Short <b>${s}</b>/10</span> · <span class="${l>=7?'up':''}">Long <b>${l}</b>/10</span> → <b class="${v>=7?(best==='S'?'dn':'up'):'mut'}">${w}</b>${cap?` <span class="mut">· ${esc(cap)}</span>`:''}</div>`}
-async function exRun(){const R=S.sc.res||[];if(!R.length)return;const srt=[...R].sort((a,z)=>a.chg-z.chg),L=[...srt.slice(0,5),...srt.slice(-5)].map(x=>x.b);
+async function exRun(){const R=(S.sc.res||[]).filter(x=>inTop(x.b));if(!R.length)return;const srt=[...R].sort((a,z)=>a.chg-z.chg),L=[...srt.slice(0,5),...srt.slice(-5)].map(x=>x.b);
   await pLim(L,3,async b=>{await exEval(b);exPaint()});exPaint()}
 function exPaint(){document.querySelectorAll('#sc-ext .mv[data-c]').forEach(el=>{let v=el.nextElementSibling;if(!v||!v.classList.contains('exv')){v=document.createElement('div');v.className='exv';el.after(v)}const t=document.createElement('div');t.innerHTML=exHTML(el.dataset.c);v.replaceWith(t.firstElementChild)})}
 const _rsc=renderScan;renderScan=function(){_rsc();try{exPaint();exRun()}catch(e){}};
@@ -4039,12 +4088,13 @@ function autoStats(){const H=S.sim.hist.filter(h=>h.auto),N=H.length,W=H.filter(
 function autoBlock(keys,h){const st=autoStats();if(!st.learn)return null;
   const bad=st.fx.filter(o=>o.n>=8&&o.wr<.35&&keys.includes(o.k));if(bad.length)return `aprendió que "${bad[0].k}" pierde seguido (${bad[0].w} de ${bad[0].n})`;
   if(st.W/st.N<.45&&h&&h.w/h.n<.65)return `su récord va bajo (${Math.round(st.W/st.N*100)}%): ahora exige historial de 65% o más`;return null}
-S.autoLog=store.get('dr.autolog',[]);function aLog(b,s,src,ok,why){S.autoLog.unshift({t:Date.now(),b,s,src,ok,why});S.autoLog=S.autoLog.slice(0,15);store.set('dr.autolog',S.autoLog);try{autoPaint()}catch(e){}return ok}
+S.autoLog=store.get('dr.autolog',[]);function aLog(b,s,src,ok,why){const j=S.autoLog.findIndex(x=>x.b===b&&x.s===s&&x.src===src&&x.why===why&&Date.now()-x.t<6*36e5);let nn=1;if(j>=0){nn=(S.autoLog[j].n||1)+1;S.autoLog.splice(j,1)}S.autoLog.unshift({t:Date.now(),b,s,src,ok,why,n:nn});S.autoLog=S.autoLog.slice(0,15);store.set('dr.autolog',S.autoLog);try{autoPaint()}catch(e){}return ok}
 function autoOpen(r,s,t,h){const src=r.src==='pump'?'pump 4/4':r.src==='score'?'puntaje 7+':'banner';if(!S.auto.on)return aLog(r.b,s,src,false,'el modo automático está apagado');if(s==='L'&&!S.auto.longs)return aLog(r.b,s,src,false,'longs apagados');const A=S.sim.open.filter(x=>x.auto);if(A.length>=20)return aLog(r.b,s,src,false,'ya hay 20 automáticos abiertos');if(A.some(x=>x.b===r.b))return aLog(r.b,s,src,false,'ya hay uno abierto en esta moneda');
   const o=r[s],keys=(o.why||[]).filter(([p])=>p>0).map(([,l])=>fxKey(l)),blk=autoBlock(keys,h);
   if(blk){fire('autoskip|'+r.b+s,36e5,{t:`🤖 No abrió ${r.b} ${s==='S'?'short':'long'}`,d:'Señal fuerte, pero '+blk+'.',c:r.b,lvl:'info'},true);return aLog(r.b,s,src,false,blk)}
+  const p0=uRows().find(x=>x.b===r.b)?.p||t.p,slD=Math.abs(t.sl-p0)/p0;if(!(slD>0)||slD>=.85)return aLog(r.b,s,src,false,'SL demasiado lejos para cualquier apalancamiento');const aLev=Math.max(1,Math.min(5,Math.floor(.85/slD)));
   const keep=JSON.parse(JSON.stringify(S.pl)),red=S.plRed,tst=S.simTest,ids=new Set(S.sim.open.map(x=>x.id)),tp=t.tp[1]||t.tp[0];
-  try{Object.assign(S.pl,{coin:r.b,side:s,entry:'',sl:+t.sl.toPrecision(6),tp:+tp.p.toPrecision(6),tpsl:true,acct:1000,mPct:10,lev:5,why:'🤖 automático: '+(r.src==='pump'?'pump agotado 4/4':'puntaje '+o.v+'/10')});S.plRed=null;S.simTest=false;simOpen0()}
+  try{Object.assign(S.pl,{coin:r.b,side:s,entry:'',sl:+t.sl.toPrecision(6),tp:+tp.p.toPrecision(6),tpsl:true,acct:1000,mPct:10,lev:aLev,why:'🤖 automático: '+(r.src==='pump'?'pump agotado 4/4':'puntaje '+o.v+'/10')});S.plRed=null;S.simTest=false;simOpen0()}
   catch(e){console.error(e)}finally{Object.assign(S.pl,keep);S.plRed=red;S.simTest=tst}
   const n=S.sim.open.find(x=>!ids.has(x.id));if(!n)return aLog(r.b,s,src,false,'el simulador no pudo abrir (sin precio o datos incompletos)');n.auto=true;n.fx=keys;n.autoV=o.v;n.autoSrc=r.src||'banner';n.autoH=h?`${h.w}/${h.n}`:'';simSave();try{simRender()}catch(e){}
   fire('auto|abrio|'+n.id,0,{t:`🤖 Abrió ${s==='S'?'short':'long'} simulado: ${r.b}`,d:`Entrada ${strip(px(n.entry))} · SL ${strip(px(t.sl))} · TP ${strip(px(tp.p))} · ${r.src==='pump'?'pump agotado 4/4':'puntaje '+o.v+'/10'}. Sin dinero real.`,c:r.b,lvl:'warn'});return aLog(r.b,s,src,true,'abierto')}
@@ -4069,12 +4119,12 @@ function autoScore(rows){if(!S.auto.on)return;for(const r of rows)for(const s of
 /* panel */
 function autoHTML(){const st=autoStats(),best=st.fx.filter(o=>o.n>=5).sort((a,b)=>b.wr-a.wr),open=S.sim.open.filter(x=>x.auto).length;
   return `<div class="card auto" id="auto-box"><h3>🤖 Modo prueba automática</h3>
-   <label class="simtest"><input type="checkbox" id="auto-on" ${S.auto.on?'checked':''}> <span><b>Abrir trades simulados solo</b> (short y long) cuando <b>Mejores entradas</b> marque <b>7 o más</b>, cuando salga el banner de emergencia o cuando el escáner de pump agotado marque <b>4 de 4</b>. Solo si algún target paga 1.5R o más. Sin dinero real · cuenta virtual $1,000 · 10% de margen · 5x.</span></label>
+   <label class="simtest"><input type="checkbox" id="auto-on" ${S.auto.on?'checked':''}> <span><b>Abrir trades simulados solo</b> (short y long) cuando <b>Mejores entradas</b> marque <b>7 o más</b>, cuando salga el banner de emergencia o cuando el escáner de pump agotado marque <b>4 de 4</b>. Solo si algún target paga 1.5R o más. Sin dinero real · cuenta virtual $1,000 · 10% de margen · hasta 5x (baja el apalancamiento si el SL está lejos, para que no lo liquide antes del SL).</span></label>
    <label class="simtest"><input type="checkbox" id="auto-l" ${S.auto.longs?'checked':''}> <span>También longs</span></label>
    <label class="simtest"><input type="checkbox" id="auto-wk" ${S.auto.wake?'checked':''}> <span>Mantener la pantalla encendida (para dejarlo corriendo en el iPad)</span></label>
    <p class="note keep">${st.N?`Récord: <b>ganó ${st.W} de ${st.N} (${Math.round(st.W/st.N*100)}%)</b> · resultado <b class="${st.pnl>=0?'up':'dn'}">${st.pnl>=0?'+':''}${strip(usd(st.pnl))}</b> · ${open} abiertos ahora`:`Todavía no abre ninguno. Solo abre en señales excepcionales, así que puede tardar días.`}<br>
    ${(()=>{const m=manStats();return m.N?`<span class="mut">Para comparar (no aprende de esto) · 👤 tú: ganaste ${m.W} de ${m.N} (${Math.round(m.W/m.N*100)}%) · ${m.pnl>=0?'+':''}${strip(usd(m.pnl))}</span><br>`:''})()}${st.learn?'<b>Aprendiendo:</b> ya tiene 30+ trades: se salta señales con factores que pierden seguido.':`Aprende a partir de 30 trades cerrados (lleva ${st.N}). Antes no cambia nada, para no aprender pura suerte.`}<br>
-   <span class="mut">Solo corre con la app abierta y en pantalla. Hasta 20 abiertos a la vez y 1 por moneda.</span></p>${(S.autoLog||[]).length?`<details class="exp" open><summary>Últimas decisiones</summary>${S.autoLog.slice(0,8).map(x=>`<div class="wl"><span>${x.ok?'✅':'⏸'} <b>${esc(x.b)}</b> ${x.s==='S'?'short':'long'} · ${esc(x.src)}</span><span class="mut" style="font-size:12px">${esc(x.why)} · ${localT(x.t)}</span></div>`).join('')}</details>`:''}
+   <span class="mut">Solo corre con la app abierta y en pantalla. Hasta 20 abiertos a la vez y 1 por moneda.</span></p>${(S.autoLog||[]).length?`<details class="exp" open><summary>Últimas decisiones</summary>${S.autoLog.slice(0,10).map(x=>`<div class="alg">${x.ok?'✅':'⏸'} <b>${esc(x.b)}</b> ${x.s==='S'?'short':'long'} · ${esc(x.src)} — <span class="mut">${esc(x.why)} · ${localT(x.t)}${x.n>1?` · visto ${x.n} veces`:''}</span></div>`).join('')}</details>`:''}
    ${best.length?`<details class="exp"><summary>Qué ha aprendido (factores con 5+ trades)</summary>${best.slice(0,8).map(o=>`<div class="wl"><span>${esc(o.k)}</span><span class="num ${o.wr>=st.base?'up':'dn'}">${o.w}/${o.n}</span></div>`).join('')}</details>`:''}</div>`}
 function autoPaint(){const h=$('#sim-hist');if(!h)return;const det=h.closest('details');let el=$('#auto-box');const html=autoHTML();if(el)el.outerHTML=html;else det?.insertAdjacentHTML('afterend',html)}
 const _sr=simRender;simRender=function(){_sr.apply(this,arguments);try{autoPaint()}catch(e){}};
@@ -4141,6 +4191,146 @@ document.addEventListener('change',e=>{if(e.target.id==='saver')setTimeout(()=>h
 /* ---------- #61 destello sutil cuando cambia un precio ---------- */
 function cellFlash(td,oldHTML){const o=parseFloat(String(oldHTML).replace(/<[^>]+>/g,'').replace(/[^\d.\-−]/g,'').replace('−','-')),n=parseFloat(td.textContent.replace(/[^\d.\-−]/g,'').replace('−','-'));
   if(!ok(o)||!ok(n)||o===n)return;td.classList.add(n>o?'fl-up':'fl-dn')}
+
+
+/* =====================================================================
+   #65 filtro Top 100 / Top 200 / Todas · #66 gráfica profesional (Lightweight Charts de TradingView)
+   ===================================================================== */
+/* ---------- #65 ---------- */
+S.topN=store.get('dr.topn',100);let topC={t:0,n:-1,set:null,rank:null};
+function topRank(){if(topC.set&&Date.now()-topC.t<6e4&&topC.n===S.topN)return topC;const R=uRows().filter(r=>(r.oi||0)>0).sort((a,b)=>(b.oi||0)-(a.oi||0)),rank=new Map(R.map((r,i)=>[r.b,i+1]));
+  topC={t:Date.now(),n:S.topN,rank,set:S.topN?new Set(R.slice(0,S.topN).map(r=>r.b)):null};return topC}
+function inTop(b){if(!S.topN)return true;const T=topRank();return !T.set.size||T.set.has(b)}
+function grpOf(b){const r=topRank().rank.get(b);return !r?'sin OI':r<=100?'Top 100':r<=200?'Top 200':'fuera del Top 200'}
+const uRowsT=()=>uRows().filter(r=>inTop(r.b));
+const _pzcT=pzCands;pzCands=function(){if(!S.topN)return _pzcT();return uRowsT().filter(r=>ok(r.p)&&(r.vol||0)>=2e6).sort((a,b)=>(b.oi||0)-(a.oi||0)).slice(0,40)};
+const _aoT=autoOpen;autoOpen=function(r,s){if(!inTop(r.b))return aLog(r.b,s,r.src==='pump'?'pump 4/4':r.src==='score'?'puntaje 7+':'banner',false,`fuera del Top ${S.topN} (filtro activo)`);
+  const why=r[s]?.why;if(why&&!why.some(([,l])=>String(l).startsWith('Grupo:')))r={...r,[s]:{...r[s],why:[...why,[1,'Grupo: '+grpOf(r.b)]]}};return _aoT.call(this,r,s,...[...arguments].slice(2))};
+function topUI(){const box=$('#aj-dt');if(!box||$('#top-box'))return;box.insertAdjacentHTML('afterbegin',`<div id="top-box" class="card" style="margin-bottom:14px"><h3>Qué monedas analizar</h3><div class="seg" id="top-seg">${[[100,'Top 100'],[200,'Top 200'],[0,'Todas']].map(([v,l])=>`<button class="btn ${S.topN===v?'on':''}" data-topn="${v}">${l}</button>`).join('')}</div>
+  <p class="note keep">Ranking por OI (dinero apostado en futuros). Aplica a Mejores entradas (las 40 más grandes del grupo), Pump agotado, Extremos, Todas las monedas, Mapa de calor, notificaciones de alertas y modo automático. La búsqueda y Moneda siguen mostrando cualquier moneda.</p></div>`)}
+setTimeout(topUI,1600);document.addEventListener('click',e=>{if(e.target.closest('#aj-open'))setTimeout(topUI,60);const b=e.target.closest('[data-topn]');if(!b)return;S.topN=+b.dataset.topn;store.set('dr.topn',S.topN);topC.set=null;
+  document.querySelectorAll('[data-topn]').forEach(x=>x.classList.toggle('on',+x.dataset.topn===S.topN));try{renderMercados()}catch(x){}try{renderHM()}catch(x){}setTimeout(()=>{try{pzRun()}catch(x){}},300)});
+
+/* ---------- #66 gráfica profesional ---------- */
+const LWC_URL='https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js';
+S.lwc={st:0};S.lwcOff=!!store.get('dr.lwcoff',false);S.pn=store.get('dr.pn',['VOL','LIQ','LG','SH','OI']);if(S.ov&&!store.get('dr.ov66',false)){S.ov.MA=false;S.ov.BOLL=false;S.ov.SAR=false;S.ov.EMA=true;store.set('dr.ov',S.ov);store.set('dr.ov66',true)}
+const LWPN=[['VOL','Volumen'],['LIQ','Liquidaciones'],['LG','Longs (estimado)'],['SH','Shorts (estimado)'],['OI','OI'],['FUND','Funding'],['RSI','RSI'],['MACD','MACD']];
+function lwcLoad(){if(S.lwc.st)return;S.lwc.st=1;const sc=document.createElement('script');sc.src=LWC_URL;sc.async=true;const to=setTimeout(()=>{if(S.lwc.st===1){S.lwc.st=3;try{drawChart()}catch(e){}}},9000);
+  sc.onload=()=>{clearTimeout(to);S.lwc.st=window.LightweightCharts?2:3;try{drawChart()}catch(e){}};sc.onerror=()=>{clearTimeout(to);S.lwc.st=3;try{drawChart()}catch(e){}};document.head.appendChild(sc)}
+const lwTime=t=>new Date(t*1000),lwFmtT=t=>lwTime(t).toLocaleString('es-MX',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+function lwOpt(showTime,pf){return{autoSize:true,layout:{background:{type:'solid',color:'transparent'},textColor:'#8b95a5',fontFamily:'"Geist Mono",ui-monospace,monospace',fontSize:10,attributionLogo:false},
+  grid:{vertLines:{color:'rgba(255,255,255,.04)'},horzLines:{color:'rgba(255,255,255,.04)'}},rightPriceScale:{borderVisible:false,minimumWidth:68},
+  timeScale:{borderVisible:false,visible:showTime,timeVisible:true,secondsVisible:false,rightOffset:3,tickMarkFormatter:(t,ty)=>{const d=lwTime(t);return ty<3?d.toLocaleDateString('es-MX',{month:'short',day:'numeric'}):d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}},
+  crosshair:{mode:0,vertLine:{color:'rgba(255,255,255,.25)',labelBackgroundColor:'#2a3140'},horzLine:{color:'rgba(255,255,255,.2)',labelBackgroundColor:'#2a3140'}},
+  handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},handleScale:{axisPressedMouseMove:{time:true,price:false},pinch:true,mouseWheel:true},
+  localization:{locale:'es-MX',timeFormatter:lwFmtT,priceFormatter:pf||(p=>strip(px(p)))}}}
+function lwDestroy(){const L=S.lw;if(!L)return;try{L.main?.remove()}catch(e){}for(const p of Object.values(L.panes||{}))try{p.ch.remove()}catch(e){}S.lw=null}
+function lwBuild(key){lwDestroy();const LC=window.LightweightCharts,box=$('#c-lwc');const act=LWPN.filter(([k])=>S.pn.includes(k));
+  box.innerHTML=`<div class="lw-tools">${LWPN.map(([k,l])=>`<button class="btn ${S.pn.includes(k)?'on':''}" data-lwp="${k}">${l}</button>`).join('')}<button class="btn" data-lwclassic="1">Gráfica clásica</button></div>
+   <div class="lw-main" id="lw-main"></div><div class="lw-leg" id="lw-leg"></div>${act.map(([k,l])=>`<div class="lw-pane"><span class="lw-t">${l}</span><span class="lw-v" id="lw-v-${k}"></span><div class="lw-c" id="lw-p-${k}"></div></div>`).join('')}<p class="note keep" id="lw-note"></p>`;
+  const usdF=v=>strip(usd(v)),L={key,main:LC.createChart($('#lw-main'),lwOpt(true)),panes:{},ov:[],syncing:false};L.cand=L.main.addCandlestickSeries({upColor:'#3ef0b0',downColor:'#ff5c7c',borderVisible:false,wickUpColor:'#3ef0b0',wickDownColor:'#ff5c7c',priceLineColor:'#7cc4ff',priceLineStyle:2});
+  for(const [k] of act){const pf=k==='FUND'?(v=>v.toFixed(4)+'%'):k==='RSI'?(v=>v.toFixed(0)):k==='MACD'?(v=>v.toPrecision(3)):usdF,ch=LC.createChart($('#lw-p-'+k),lwOpt(false,pf)),o={ch,s:[]};
+    const H=c=>ch.addHistogramSeries({color:c,priceLineVisible:false,lastValueVisible:false}),Ln=(c,w)=>ch.addLineSeries({color:c,lineWidth:w||1.5,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
+    if(k==='VOL')o.s=[H('#3ef0b0')];if(k==='LIQ')o.s=[H('#3ef0b0'),H('#ff5c7c')];if(k==='LG')o.s=[H('#3ef0b0'),H('rgba(62,240,176,.4)')];if(k==='SH')o.s=[H('#ff5c7c'),H('rgba(255,92,124,.4)')];
+    if(k==='OI')o.s=[Ln('#7cc4ff')];if(k==='FUND')o.s=[H('#3ef0b0')];if(k==='RSI'){o.s=[Ln('#c4b5fd')];o.s[0].createPriceLine({price:70,color:'rgba(255,255,255,.2)',lineStyle:2,axisLabelVisible:false});o.s[0].createPriceLine({price:30,color:'rgba(255,255,255,.2)',lineStyle:2,axisLabelVisible:false})}
+    if(k==='MACD')o.s=[H('#3ef0b0'),Ln('#e9d5ff',1.2),Ln('#fdba74',1.2)];L.panes[k]=o}
+  const all=[L.main,...Object.values(L.panes).map(p=>p.ch)];
+  for(const c of all)c.timeScale().subscribeVisibleLogicalRangeChange(r=>{if(L.syncing||!r)return;L.syncing=true;for(const o of all)if(o!==c)try{o.timeScale().setVisibleLogicalRange(r)}catch(e){}L.syncing=false});
+  for(const c of all)c.subscribeCrosshairMove(p=>{if(L.xs)return;L.xs=true;try{for(const o of all){if(o===c)continue;const ser=o===L.main?L.cand:Object.values(L.panes).find(q=>q.ch===o)?.s[0];if(!ser)continue;
+      if(!p.time)o.clearCrosshairPosition();else{const v=L.val?.get(ser)?.get(p.time);if(v!=null)o.setCrosshairPosition(v,p.time,ser);else o.clearCrosshairPosition()}}lwLegend(p.time)}finally{L.xs=false}});
+  S.lw=L;return L}
+function lwRender(){const box=$('#c-lwc'),svg=$('#c-svg');if(!box||!svg)return;const use=!S.lwcOff&&location.hash==='#moneda';let bk=$('#lw-back');if(S.lwcOff&&!bk){svg.insertAdjacentHTML('beforebegin','<button class="btn" id="lw-back" data-lwnew="1" style="margin:4px 0 6px;min-height:30px;font-size:12px">Ver gráfica nueva (tipo TradingView)</button>');bk=$('#lw-back')}if(bk)bk.hidden=!S.lwcOff;
+  if(!use){box.hidden=true;svg.style.display='';if($('#c-sub'))$('#c-sub').style.display='';if(S.lwcOff)lwDestroy();return}
+  if(S.lwc.st===0)lwcLoad();if(S.lwc.st!==2){box.hidden=true;svg.style.display='';return}const cd=S.cd;if(!cd||cd.length<5)return;
+  box.hidden=false;svg.style.display='none';if($('#c-sub'))$('#c-sub').style.display='none';
+  const key=S.coin+'|'+S.iv+'|'+S.pn.join(',');let L=S.lw;const fresh=!L||L.key!==key;if(fresh)L=lwBuild(key);
+  const n=cd.length,T=cd.map(k=>Math.floor(k.t/1000)),C=cd.map(k=>k.c),dt=n>1?cd[n-1].t-cd[n-2].t:36e5,val=new Map(),put=(ser,arr)=>{const m=new Map();arr.forEach(x=>{if(x.value!=null)m.set(x.time,x.value)});val.set(ser,m);ser.setData(arr)};
+  const cdD=cd.map((k,i)=>({time:T[i],open:k.o,high:k.h,low:k.l,close:k.c}));L.cand.setData(cdD);val.set(L.cand,new Map(cdD.map(x=>[x.time,x.close])));
+  for(const s of L.ov)try{L.main.removeSeries(s)}catch(e){}L.ov=[];const line=(vals,c,w,extra)=>{const s=L.main.addLineSeries({color:c,lineWidth:w||1.3,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,...(extra||{})});s.setData(vals.map((v,i)=>ok(v)?{time:T[i],value:v}:{time:T[i]}));L.ov.push(s)};
+  if(S.ov.EMA)for(const [p,c] of OVC.EMA)line(emaA(C,p),c,p===20?1.8:1.2);if(S.ov.MA)for(const [p,c] of OVC.MA)line(sma(C,p),c,1.1);
+  if(S.ov.BOLL){const m=sma(C,20),sd=C.map((_,i)=>i<19?null:Math.sqrt(C.slice(i-19,i+1).reduce((a,x)=>a+(x-m[i])**2,0)/20));line(m,'#facc15',1);line(m.map((x,i)=>ok(x)?x+2*sd[i]:null),'rgba(250,204,21,.5)',1);line(m.map((x,i)=>ok(x)?x-2*sd[i]:null),'rgba(250,204,21,.5)',1)}
+  if(S.ov.SAR){const sa=sarA(cd);line(sa.map(x=>x?x.v:null),'#a78bfa',1,{lineVisible:false,pointMarkersVisible:true,pointMarkersRadius:1.6})}
+  const mk=[];if(S.ov.SIG!==false){try{for(const g of sigCalc(cd))mk.push({time:T[g.i],position:g.side==='S'?'aboveBar':'belowBar',color:g.side==='S'?'#ff5c7c':'#3ef0b0',shape:g.side==='S'?'arrowDown':'arrowUp',text:g.side==='S'?'short':'long'})}catch(e){}}
+  const WF=S.wfC?.get(S.coin);if(WF)for(const e of WF.ev.slice(0,60)){if(e.k!=='open'||e.t<cd[0].t)continue;let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi+1)>>1;if(cd[m].t<=e.t)lo=m;else hi=m-1}mk.push({time:T[lo],position:e.s==='L'?'belowBar':'aboveBar',color:e.s==='L'?'#3ef0b0':'#ff5c7c',shape:'circle',text:'🐋'})}
+  mk.sort((a,b)=>a.time-b.time);try{L.cand.setMarkers(mk)}catch(e){}
+  for(const pl of L.pl||[])try{L.cand.removePriceLine(pl)}catch(e){}L.pl=[];const PL=(price,color,title,st)=>{if(ok(price)&&price>0)L.pl.push(L.cand.createPriceLine({price,color,lineWidth:1,lineStyle:st??2,axisLabelVisible:true,title}))};
+  for(const s of S.sim.open.filter(x=>x.b===S.coin)){const a=s.auto?'🤖 ':'';PL(s.entry,'#7cc4ff',a+'entrada',0);PL(s.sl,'#ff5c7c',a+'SL');PL(s.tp,'#3ef0b0',a+'TP')}
+  const tz=S.tz?.get(S.coin);if(tz&&!tz.skip&&!tz.run&&!tz.nd){PL(tz.lo,'#f59e0b','techo (zona)');PL(tz.hi,'#f59e0b','')}
+  const D=S.subD,okD=D&&D.k===S.coin+'|'+S.iv,at=(A,i)=>subAt(A,cd[i].t+dt-1),notes=[];if(!okD&&['LG','SH','OI','FUND'].some(k=>S.pn.includes(k)))subLoad();
+  const W=arr=>arr.map((v,i)=>v==null?{time:T[i]}:{time:T[i],value:v}),setV=(k,t)=>{const el=$('#lw-v-'+k);if(el)el.textContent=t};
+  for(const [k,o] of Object.entries(L.panes)){
+    if(k==='VOL'){put(o.s[0],cd.map((x,i)=>({time:T[i],value:x.v*x.c,color:x.c>=x.o?'rgba(62,240,176,.55)':'rgba(255,92,124,.55)'})));}
+    if(k==='LIQ'){const A=cd.map(()=>({l:0,s:0})),t0=cd[0].t;for(const x of S.liqs){if(x.b!==S.coin||x.t<t0)continue;let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi+1)>>1;if(cd[m].t<=x.t)lo=m;else hi=m-1}A[lo][x.s==='L'?'l':'s']+=x.u}
+      put(o.s[0],W(A.map(a=>a.l||null)));put(o.s[1],W(A.map(a=>a.s?-a.s:null)));notes.push('Liquidaciones: solo desde que abriste la app (verde = longs liquidados, rojo = shorts)')}
+    if(k==='LG'||k==='SH'){const ins=[],outs=[];for(let i=0;i<n;i++){let a=null,b=null;if(okD&&i&&D.oi&&D.tk){const o1=at(D.oi,i-1),o2=at(D.oi,i),x=at(D.tk,i);if(o1&&o2&&x&&x.t>cd[i].t-dt){const d=o2.v-o1.v,buy=x.b>=x.s;
+        if(k==='LG'){if(d>0&&buy)a=d;if(d<0&&!buy)b=d}else{if(d>0&&!buy)a=d;if(d<0&&buy)b=d}}}ins.push(a);outs.push(b)}
+      put(o.s[0],W(ins));put(o.s[1],W(outs));if(!okD||!D.oi)setV(k,D?.err?'N/D':'cargando…');else setV(k,'arriba = entraron · abajo = cerraron')}
+    if(k==='OI'){put(o.s[0],W(cd.map((_,i)=>okD?at(D.oi,i)?.v??null:null)));if(!okD||!D.oi?.length)setV(k,D?.err||'cargando…')}
+    if(k==='FUND'){put(o.s[0],cd.map((_,i)=>{const r=okD?at(D.fu,i)?.r:null;return r==null?{time:T[i]}:{time:T[i],value:r,color:r>=0?'rgba(62,240,176,.7)':'rgba(255,92,124,.7)'}}));if(!okD||!D.fu?.length)setV(k,D?.err||'cargando…')}
+    if(k==='RSI')put(o.s[0],W(rsiA(C)));
+    if(k==='MACD'){const m=macdA(C);put(o.s[0],m.map((x,i)=>ok(x.h)?{time:T[i],value:x.h,color:x.h>=0?'rgba(62,240,176,.6)':'rgba(255,92,124,.6)'}:{time:T[i]}));put(o.s[1],W(m.map(x=>ok(x.d)?x.d:null)));put(o.s[2],W(m.map(x=>ok(x.e)?x.e:null)))}}
+  if(S.pn.some(k=>k==='LG'||k==='SH'))notes.push('Longs/shorts que entraron o cerraron: ESTIMADO con cambio de OI y compra/venta agresiva de Binance');if(D?.err&&okD)notes.push(D.err);
+  $('#lw-note').textContent=notes.join(' · ');L.val=val;L.cdT=T;
+  if(fresh){const v=Math.min(innerWidth<600?45:90,n);for(const c of [L.main,...Object.values(L.panes).map(p=>p.ch)])try{c.timeScale().setVisibleLogicalRange({from:n-v,to:n+2})}catch(e){}}
+  lwLegend(null)}
+function lwLegend(t){const L=S.lw,cd=S.cd;if(!L||!cd)return;const T=L.cdT||[];let i=t==null?cd.length-1:T.indexOf(t);if(i<0)i=cd.length-1;const k=cd[i],g=(ser,tt)=>L.val?.get(ser)?.get(tt);
+  const parts=[`${lwFmtT(T[i])}`,`O ${strip(px(k.o))} H ${strip(px(k.h))} L ${strip(px(k.l))} C <b class="${k.c>=k.o?'up':'dn'}">${strip(px(k.c))}</b>`];
+  for(const [key,o] of Object.entries(L.panes)){const a=g(o.s[0],T[i]),b=o.s[1]?g(o.s[1],T[i]):null;
+    if(key==='VOL'&&a!=null)parts.push(`Vol ${strip(usd(a))}`);if(key==='LIQ'&&(a||b))parts.push(`Liq L ${strip(usd(a||0))} · S ${strip(usd(Math.abs(b||0)))}`);
+    if(key==='LG'&&(a||b))parts.push(`Longs ${a?'+'+strip(usd(a)):''}${b?' −'+strip(usd(Math.abs(b))):''}`);if(key==='SH'&&(a||b))parts.push(`Shorts ${a?'+'+strip(usd(a)):''}${b?' −'+strip(usd(Math.abs(b))):''}`);
+    if(key==='OI'&&a!=null)parts.push(`OI ${strip(usd(a))}`);if(key==='FUND'&&a!=null)parts.push(`Funding ${a.toFixed(4)}%`);if(key==='RSI'&&a!=null)parts.push(`RSI ${a.toFixed(0)}`)}
+  const el=$('#lw-leg');if(el)el.innerHTML=parts.join(' · ')}
+const _dcL=drawChart;drawChart=function(){const r=_dcL.apply(this,arguments);try{lwRender()}catch(e){console.error(e)}return r};
+window.addEventListener('hashchange',()=>{if(location.hash==='#moneda')setTimeout(()=>{try{lwRender()}catch(e){}},50)});
+document.addEventListener('click',e=>{const p=e.target.closest('[data-lwp]');if(p){const k=p.dataset.lwp;S.pn=S.pn.includes(k)?S.pn.filter(x=>x!==k):[...S.pn,k];store.set('dr.pn',S.pn);lwRender();return}
+  if(e.target.closest('[data-lwclassic]')){S.lwcOff=true;store.set('dr.lwcoff',true);lwRender();drawChart();return}if(e.target.closest('[data-lwnew]')){S.lwcOff=false;store.set('dr.lwcoff',false);drawChart()}});
+
+
+/* =====================================================================
+   #67 TP/SL editable · #68 trailing · #69 duplicados · #70 tarjetas · #72 buscador · #73 panel tipo exchange
+   ===================================================================== */
+/* ---------- #72 buscador: una fila por exchange ---------- */
+S.fav=store.get('dr.fav',[]);S.sxTab='all';S.sxMode='coin';
+const VNAME=Object.fromEntries([...VEN,...CEXV].map(v=>[v.id,v.n])),VCOL={hl:'#3ef0b0',dydx:'#6966ff',lighter:'#e5e7eb',aster:'#f0b90b',paradex:'#6ee7ff',gmx:'#418cf5',binance:'#f0b90b',bybit:'#f7a600',okx:'#e5e7eb',bitget:'#00f0ff',mexc:'#2f6bff',gate:'#2354e6',kucoin:'#24ae8f'};
+function sxRows(q){const out=[],fav=new Set(S.fav),U=uRows();let coins=q?U.filter(r=>r.b.includes(q)).sort((x,y)=>((y.b===q)-(x.b===q))||(y.b.startsWith(q)-x.b.startsWith(q))||((y.vol||0)-(x.vol||0))).slice(0,10):[...U].sort((x,y)=>(y.vol||0)-(x.vol||0)).slice(0,S.sxTab==='fav'?400:8);
+  for(const r of coins){const V=[];const dx=S.rows.get(r.b)?.v||{};for(const [id,m] of Object.entries(dx))if(m&&ok(m.p))V.push({id,m});const cx=S.crow.get(r.b)||{};for(const [id,m] of Object.entries(cx))if(m&&ok(m.p))V.push({id,m});
+   V.sort((a,b)=>(b.m.vol||0)-(a.m.vol||0));for(const {id,m} of V){const k=r.b+'|'+id;if(S.sxTab==='fav'&&!fav.has(k))continue;out.push({b:r.b,id,k,p:m.p/mulV(r.b,id,m),chg:m.chg,sym:(m.sym||'').replace(/[-_]/g,'')||r.b+(id==='hl'||id==='dydx'?'USD':'USDT'),fav:fav.has(k)})}}
+  return out}
+sxRender=function(){const q=$('#sx-q').value.trim().toUpperCase().replace(/[^A-Z0-9:.]/g,''),R=sxRows(q).slice(0,60);
+  let h=`<div class="sxtabs"><button class="${S.sxTab==='fav'?'on':''}" data-sxt="fav">Pares favoritos</button><button class="${S.sxTab==='all'?'on':''}" data-sxt="all">Todos los pares</button></div>`;
+  if(!q&&S.sxTab==='all'&&S.recent?.length)h+=`<div class="rc sxrc"><span class="mut rcl">Recientes:</span>${rcHTML()}</div>`;
+  h+=R.map(x=>`<div class="sxr" data-sxb="${esc(x.b)}" data-sxid="${esc(x.id)}"><span class="sxbg" style="--c:${VCOL[x.id]||'#8b95a5'}">${esc((VNAME[x.id]||x.id).slice(0,2).toUpperCase())}</span><div class="sxn"><b>${esc(x.sym)}</b> <span class="mut">Perpetuo</span><small>${esc(VNAME[x.id]||x.id)}</small></div><div class="sxp"><b>${esc(strip(px(x.p)))}</b><small class="${(x.chg||0)>=0?'up':'dn'}">${ok(x.chg)?((x.chg>=0?'+':'')+x.chg.toFixed(2)+'%'):'N/D'}</small></div><button class="sxst ${x.fav?'on':''}" data-sxf="${esc(x.k)}" aria-label="Favorito">${x.fav?'★':'☆'}</button></div>`).join('')||`<p class="mut" style="padding:14px 4px">${S.sxTab==='fav'?'Toca ☆ en cualquier par para guardarlo aquí.':'Sin resultados.'}</p>`;
+  $('#sx-res').innerHTML=h};
+document.addEventListener('input',e=>{if(e.target.id==='sx-q')sxRender()});document.addEventListener('click',e=>{if(e.target.closest('#sx-open'))setTimeout(()=>sxRender(),0)});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-sxt]');if(t){S.sxTab=t.dataset.sxt;sxRender();return}
+  const f=e.target.closest('[data-sxf]');if(f){e.stopPropagation();const k=f.dataset.sxf;S.fav=S.fav.includes(k)?S.fav.filter(x=>x!==k):[...S.fav,k];store.set('dr.fav',S.fav);sxRender();return}
+  const r=e.target.closest('[data-sxb]');if(r){e.stopPropagation();const b=r.dataset.sxb,id=r.dataset.sxid;sxClose();S.prefEx=id;
+    if(S.sxMode==='plan'){S.sxMode='coin';S.pl.coin=b;S.pl.ex=id;S.pl.entry='';plSave();try{renderPlanForm()}catch(x){}try{plUpd&&plUpd()}catch(x){}return}openCoin(b)}},true);
+document.addEventListener('click',e=>{if(e.target.closest('#pl-find')){S.sxMode='plan';$('#sx-dr').hidden=false;$('#sx-q').value='';sxRender();setTimeout(()=>$('#sx-q').focus(),50)}});
+
+/* ---------- #73 libro en vivo al lado del panel ---------- */
+S.plb={t:0,b:'',d:null};
+async function plBookLoad(){if(location.hash!=='#plan'||document.hidden)return;const b=plCoin();if(!b)return;let A=[],B=[],src='';
+  try{const nm=S.hlName.get(b);if(nm){const d=await hl({type:'l2Book',coin:nm},{lo:true}),M=mulOf(nm);if(d?.levels){B=d.levels[0].map(x=>({p:+x.px/M,q:+x.sz*M}));A=d.levels[1].map(x=>({p:+x.px/M,q:+x.sz*M}));src='Hyperliquid'}}
+   else{const sym=S.crow.get(b)?.binance?.sym;if(sym){const d=await getJ(`https://fapi.binance.com/fapi/v1/depth?symbol=${sym}&limit=20`),M=mulOf(sym);B=(d.bids||[]).map(x=>({p:+x[0]/M,q:+x[1]*M}));A=(d.asks||[]).map(x=>({p:+x[0]/M,q:+x[1]*M}));src='Binance'}}}catch(e){}
+  S.plb={t:Date.now(),b,d:A.length||B.length?{A,B,src}:null};plBookPaint()}
+function plBookPaint(){const el=$('#pl-book');if(!el)return;const b=plCoin(),D=S.plb.b===b?S.plb.d:null,u=uRows().find(x=>x.b===b);
+  let nft=null;for(const m of [...Object.values(S.rows.get(b)?.v||{}),...Object.values(S.crow.get(b)||{})])if(m?.nft>Date.now()&&(!nft||m.nft<nft))nft=m.nft;
+  const F=pzFund(b),cd=nft?(()=>{const s=Math.max(0,Math.round((nft-Date.now())/1e3));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')})():'N/D';
+  let h=`<div class="plb-f"><span class="mut">Funding / cobro en</span><b>${F&&ok(F.main)?(F.main>=0?'+':'')+F.main.toFixed(4)+'%':'N/D'} · ${cd}</b></div>`;
+  if(!D){el.innerHTML=h+`<p class="mut" style="font-size:11px;margin:8px 0">Libro: ${S.plb.b===b?'N/D para esta moneda':'cargando…'}</p>`;return}
+  const a=D.A.slice(0,7).reverse(),bb=D.B.slice(0,7),mx=Math.max(...[...a,...bb].map(x=>x.p*x.q),1),row=(x,c)=>`<div class="plb-r ${c}" style="--w:${(x.p*x.q/mx*100).toFixed(0)}%"><span>${esc(strip(px(x.p)))}</span><span>${esc(strip(usd(x.p*x.q)))}</span></div>`;
+  const sb=D.B.slice(0,20).reduce((s,x)=>s+x.p*x.q,0),sa=D.A.slice(0,20).reduce((s,x)=>s+x.p*x.q,0),pb=sb+sa?Math.round(sb/(sb+sa)*100):50;
+  el.innerHTML=h+`<div class="plb-h"><span>Precio</span><span>Monto</span></div>${a.map(x=>row(x,'a')).join('')}<div class="plb-m ${(u?.chg||0)>=0?'up':'dn'}">${esc(strip(px(u?.p??D.B[0]?.p)))}</div>${bb.map(x=>row(x,'b')).join('')}
+   <div class="plb-bs"><i style="width:${pb}%"></i></div><div class="plb-bsl"><span class="up">B ${pb}%</span><span class="dn">${100-pb}% S</span></div><div class="mut" style="font-size:10px;margin-top:2px">${esc(D.src)}</div>`}
+setInterval(()=>{if(location.hash==='#plan'&&!document.hidden){if(Date.now()-S.plb.t>3000)plBookLoad();else plBookPaint()}},1000);
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(!o||o.id==='pl-sim')return;S.pl.side=o.dataset.open;plSave();try{renderPlanForm()}catch(x){}simOpen();try{simRender()}catch(x){}});
+
+/* ---------- #68 trailing stop + #67/#69 acciones de la tarjeta ---------- */
+function simTrail(s,p){if(!(s.trail>0))return;const L=s.side==='L',best=L?Math.max(s.tBest||s.entry,p):Math.min(s.tBest||s.entry,p);s.tBest=best;const ns=+(L?best*(1-s.trail/100):best*(1+s.trail/100)).toPrecision(6);if(!s.sl||(L?ns>s.sl:ns<s.sl))s.sl=ns}
+function simCopy(s){const keep=JSON.parse(JSON.stringify(S.pl)),ids=new Set(S.sim.open.map(x=>x.id)),A=+S.pl.acct||1000;
+  try{Object.assign(S.pl,{coin:s.b,side:s.side,entry:'',sl:s.sl||'',tp:s.tp||'',tpsl:true,acct:A,mPct:Math.min(100,s.margin0/A*100),lev:Math.max(1,Math.round(s.qty0*s.entry/s.margin0)),why:'copiado del 🤖 automático'});simOpen0()}catch(e){}finally{Object.assign(S.pl,keep)}
+  const n=S.sim.open.find(x=>!ids.has(x.id));if(n){n.trail=s.trail||0;simSave()}return !!n}
 
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
