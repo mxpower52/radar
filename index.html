@@ -66,7 +66,7 @@ details.exp>summary,details>summary{cursor:pointer}
 .plb-m{text-align:center;font-size:15px;font-weight:700;padding:5px 0}.plb-bs{height:4px;border-radius:4px;background:var(--dn);margin-top:8px;overflow:hidden}.plb-bs i{display:block;height:100%;background:var(--up)}.plb-bsl{display:flex;justify-content:space-between;font-size:9.5px;margin-top:2px}
 .opbig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 8px}.opmx{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}.opmx b{color:var(--ink);font-family:"Geist Mono",monospace;font-size:12px}
 .op-big{width:100%;min-height:48px;border:0;border-radius:999px;font-size:16px;font-weight:700;color:#06130e;margin-top:6px;cursor:pointer;transition:transform .12s}.op-big:active{transform:scale(.97)}.op-big.L{background:#16c784}.op-big.S{background:#f6465d;color:#fff}
-.op-go.sm{min-height:38px;font-size:13px;opacity:.85}
+.pla{font-size:12.5px;margin:2px 0 8px}.op-go.sm{min-height:38px;font-size:13px;opacity:.85}
 </style>
 </head>
 <body>
@@ -2657,8 +2657,8 @@ function renderPlanForm(){const P=S.pl;if(!P.otype)P.otype='mkt';if(P.tpsl===und
    <label class="op-f"><span>Margen (USDT)</span><input id="pl-mg" type="number" min="0" step="any" inputmode="decimal" value="${mg?+mg.toFixed(2):''}" placeholder="0"></label>
    <div class="op-pct"><input type="range" id="pl-rng" min="0" max="100" step="1" value="${esc(Math.min(100,+P.mPct||0))}" aria-label="% de la cuenta"><div class="op-marks" id="pl-pcs">${[10,15,20,25,50,100].map(v=>`<button data-pc="${v}" class="${+P.mPct===v?'on':''}">${v}%</button>`).join('')}</div><div class="op-pinfo" id="pl-pinfo"></div></div>
    <label class="op-tpsl"><input type="checkbox" id="pl-tpsl" ${P.tpsl?'checked':''}> TP/SL</label>
-   <div id="pl-tpslbox" ${P.tpsl?'':'hidden'}><div class="op-2"><label class="op-f"><span>TP</span><input data-k="tp" type="number" step="any" inputmode="decimal" value="${esc(P.tp)}" placeholder="take profit"></label><label class="op-f"><span>SL</span><input data-k="sl" type="number" step="any" inputmode="decimal" value="${esc(P.sl)}" placeholder="stop"></label></div>
-    <label class="op-f"><span>Avanzado: stop móvil (trailing) %</span><input data-k="trail" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(P.trail||'')}" placeholder="0 = apagado"></label>
+   <div id="pl-tpslbox" ${P.tpsl?'':'hidden'}><label class="simtest pla"><input type="checkbox" id="pl-auto" ${P.auto!==false?'checked':''}> <span><b>SL y TP automáticos</b>: SL en el último rechazo (o arriba del bloque grande del libro), TP en el siguiente soporte/bloque con R:R 1.5 o más</span></label><div class="op-2"><label class="op-f"><span>TP</span><input data-k="tp" type="number" step="any" inputmode="decimal" value="${esc(P.tp)}" placeholder="take profit"></label><label class="op-f"><span>SL</span><input data-k="sl" type="number" step="any" inputmode="decimal" value="${esc(P.sl)}" placeholder="stop"></label></div>
+    <label class="op-f"><span>Stop móvil %</span><input data-k="trail" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(P.trail||'')}" placeholder="0"></label>
     <div class="qb"><button class="btn" data-q="slsig">SL arriba del rechazo</button><button class="btn" data-q="slatr">SL a 1.5×ATR</button><button class="btn" data-q="wall">SL y TP por muros</button><button class="btn" data-q="tp2">TP a 2R</button>${mkt?'':'<button class="btn" data-q="px">Precio actual</button>'}</div></div></div>
    <div class="opr"><div id="pl-book" class="plb"><span class="mut" style="font-size:11px">Libro: cargando…</span></div></div></div>
    <input class="op-why" data-k="why" value="${esc(P.why)}" placeholder="Nota: ¿por qué entras? (va al diario)" autocomplete="off">
@@ -4323,7 +4323,7 @@ function plBookPaint(){const el=$('#pl-book');if(!el)return;const b=plCoin(),D=S
   if(!D){el.innerHTML=h+`<p class="mut" style="font-size:11px;margin:8px 0">Libro: ${S.plb.b===b?'N/D para esta moneda':'cargando…'}</p>`;return}
   const a=D.A.slice(0,7).reverse(),bb=D.B.slice(0,7),mx=Math.max(...[...a,...bb].map(x=>x.p*x.q),1),row=(x,c)=>`<div class="plb-r ${c}" style="--w:${(x.p*x.q/mx*100).toFixed(0)}%"><span>${esc(strip(px(x.p)))}</span><span>${esc(strip(usd(x.p*x.q)))}</span></div>`;
   const sb=D.B.slice(0,20).reduce((s,x)=>s+x.p*x.q,0),sa=D.A.slice(0,20).reduce((s,x)=>s+x.p*x.q,0),pb=sb+sa?Math.round(sb/(sb+sa)*100):50;
-  el.innerHTML=h+`<div class="plb-h"><span>Precio</span><span>Monto</span></div>${a.map(x=>row(x,'a')).join('')}<div class="plb-m ${(u?.chg||0)>=0?'up':'dn'}">${esc(strip(px(u?.p??D.B[0]?.p)))}</div>${bb.map(x=>row(x,'b')).join('')}
+  el.innerHTML=h+`<div class="plb-h"><span>Precio</span><span>Monto</span></div>${a.map(x=>row(x,'a')).join('')}<div class="plb-m ${(u?.chg||0)>=0?'up':'dn'}">${esc(strip(px(D.A[0]&&D.B[0]?(D.A[0].p+D.B[0].p)/2:(u?.p??D.B[0]?.p))))}</div>${bb.map(x=>row(x,'b')).join('')}
    <div class="plb-bs"><i style="width:${pb}%"></i></div><div class="plb-bsl"><span class="up">B ${pb}%</span><span class="dn">${100-pb}% S</span></div><div class="mut" style="font-size:10px;margin-top:2px">${esc(D.src)}</div>`}
 setInterval(()=>{if(location.hash==='#plan'&&!document.hidden){if(Date.now()-S.plb.t>3000)plBookLoad();else plBookPaint()}},1000);
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(!o||o.id==='pl-sim')return;S.pl.side=o.dataset.open;plSave();try{renderPlanForm()}catch(x){}simOpen();try{simRender()}catch(x){}});
@@ -4333,6 +4333,28 @@ function simTrail(s,p){if(!(s.trail>0))return;const L=s.side==='L',best=L?Math.m
 function simCopy(s){const keep=JSON.parse(JSON.stringify(S.pl)),ids=new Set(S.sim.open.map(x=>x.id)),A=+S.pl.acct||1000;
   try{Object.assign(S.pl,{coin:s.b,side:s.side,entry:'',sl:s.sl||'',tp:s.tp||'',tpsl:true,acct:A,mPct:Math.min(100,s.margin0/A*100),lev:Math.max(1,Math.round(s.qty0*s.entry/s.margin0)),why:'copiado del 🤖 automático'});simOpen0()}catch(e){}finally{Object.assign(S.pl,keep)}
   const n=S.sim.open.find(x=>!ids.has(x.id));if(n){n.trail=s.trail||0;simSave()}return !!n}
+
+
+/* ---------- SL/TP automático: rechazo + bloques grandes del libro ---------- */
+if(S.pl.auto===undefined)S.pl.auto=true;S.plAK='';
+function plWalls(e,isS){const D=S.plb.b===plCoin()?S.plb.d:null;if(!D)return {};const all=[...D.A,...D.B].map(x=>x.p*x.q).sort((a,b)=>a-b),med=all[Math.floor(all.length/2)]||0;if(!(med>0))return {};
+  const big=L=>{const c=L.filter(x=>x.p*x.q>=med*3).sort((a,b)=>b.p*b.q-a.p*a.q);return c[0]||null};
+  const up=big(D.A.filter(x=>x.p>e)),dn=big(D.B.filter(x=>x.p<e));return isS?{st:up,pr:dn}:{st:dn,pr:up}}
+async function plAuto(force){const P=S.pl;if(!P.auto&&!force)return;if(P.tpsl===false)return;const b=plCoin(),isS=P.side==='S';if(!b)return;
+  const lp=uRows().find(x=>x.b===b)?.p,e=+P.entry||lp;if(!(e>0))return;const hasB=S.plb.b===b&&!!S.plb.d,key=[b,P.side,(+e).toPrecision(3),hasB].join('|');if(!force&&key===S.plAK)return;S.plAK=key;
+  let cd=null;try{cd=(await getCandles(b,'1h',80)).cd}catch(x){}const t=tgCalc(cd,P.side,e),msg=$('#pl-msg');if(!t){if(msg)msg.textContent='SL/TP automático: faltan velas de 1 h (N/D)';return}
+  if(plCoin()!==b||S.pl.side!==P.side)return;
+  const W=plWalls(e,isS);let sl=t.sl,slL=t.slL;const buf=t.atr*.1;
+  if(W.st){const ws=isS?W.st.p+buf:W.st.p-buf;if(isS?ws>sl:ws<sl){if(Math.abs(ws-sl)<=t.atr*1.5){sl=ws;slL='arriba del bloque grande de venta'.replace('arriba',isS?'arriba':'abajo').replace('venta',isS?'venta':'compra')}}}
+  const risk=Math.abs(sl-e),C=t.tp.map(x=>({...x}));if(W.pr){const wp=isS?W.pr.p*(1+.001):W.pr.p*(1-.001);if(isS?wp<e:wp>e)C.push({p:wp,l:`antes del bloque grande de ${isS?'compra':'venta'}`})}
+  C.forEach(x=>x.rr=Math.abs(x.p-e)/risk);C.sort((x,y)=>Math.abs(x.p-e)-Math.abs(y.p-e));const tp=C.find(x=>x.rr>=1.5)||C.sort((x,y)=>y.rr-x.rr)[0];
+  const set=(k,v)=>{S.pl[k]=+(+v).toPrecision(6);const i=$(`#v-plan [data-k="${k}"]`);if(i)i.value=S.pl[k]};set('sl',sl);if(tp)set('tp',tp.p);plSave();try{plOut();renderChk()}catch(x){}
+  if(msg)msg.textContent=`🤖 SL automático: ${slL}${tp?` · TP: ${tp.l} (R:R ${tp.rr.toFixed(2)})`:' · TP: N/D'}${hasB?'':' · libro aún cargando'}`}
+{const _pu=plUpd;plUpd=function(){_pu.apply(this,arguments);plAuto()}}
+{const _bp=plBookPaint;plBookPaint=function(){_bp.apply(this,arguments);if(location.hash==='#plan')plAuto()}}
+document.addEventListener('input',e=>{const k=e.target.dataset?.k;if((k==='sl'||k==='tp')&&e.target.closest('#v-plan')&&S.pl.auto){S.pl.auto=false;plSave();const c=$('#pl-auto');if(c)c.checked=false;const m=$('#pl-msg');if(m)m.textContent='Lo cambiaste a mano: SL/TP automático apagado (actívalo de nuevo cuando quieras)'}},true);
+document.addEventListener('change',e=>{if(e.target.id==='pl-auto'){S.pl.auto=e.target.checked;plSave();if(S.pl.auto)plAuto(true)}});
+document.addEventListener('click',e=>{if(e.target.closest('#pl-side [data-s]')){S.plAK='';setTimeout(()=>plAuto(),0)}});
 
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
