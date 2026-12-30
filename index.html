@@ -3548,7 +3548,7 @@ const simDir=s=>s.side==='L'?1:-1;
 const simPnl=(s,p,q=s.qty)=>(p-s.entry)*q*simDir(s);
 function simLiq(s){const q=s.qty,e=s.entry,mg=s.margin+s.fund,mm=s.mm;return s.side==='L'?(e*q-mg)/(q*(1-mm)):(mg+e*q)/(q*(1+mm))}
 function simLiqM(s,mg){return simLiq({...s,margin:mg,fund:s.fund})}
-function simOpen(){try{simOpen0()}catch(e){const m=$('#pl-msg');if(m)m.textContent='No se pudo abrir la simulación: '+(e.message||e)}}
+function simOpen(){const o=plCalc();if(o.liqFirst){const P=S.pl,e=+P.entry,sl=+P.sl,nl=e>0&&sl>0?Math.max(1,Math.floor(.85/(Math.abs(sl-e)/e))):null,m=$('#pl-msg');if(m){m.textContent=`⚠️ No se abrió: con ${P.lev}x te liquidan antes de tocar el SL.${nl?` Baja a ${nl}x o menos, o acerca el SL.`:''}`;m.className='dn'}return}try{simOpen0()}catch(e){const m=$('#pl-msg');if(m)m.textContent='No se pudo abrir la simulación: '+(e.message||e)}}
 function simOpen0(){const P=S.pl,b=plCoin(),msg=$('#pl-msg');if(!(+P.entry>0)){const lp=plLast();if(ok(lp))P.entry=+(+lp).toPrecision(6)}const o=plCalc();
   if(!o.size||!(+P.entry>0)){if(msg)msg.textContent=!(+P.acct>0)?'Falta tu cuenta ($) en ⚙ Ajustes › Trading':!(+P.mPct>0)?'Falta el margen':!(+P.entry>0)?'Falta el precio (todavía no carga el precio de '+b+')':'Falta el margen o el apalancamiento';return}
   let bad='';{const e=+P.entry,L=P.side==='L';if(P.tpsl&&+P.tp>0&&(L?+P.tp<=e:+P.tp>=e)){bad+=`TP del lado equivocado (${L?'en long va arriba':'en short va abajo'} de la entrada): no lo usé. `}if(P.tpsl&&+P.sl>0&&(L?+P.sl>=e:+P.sl<=e)){bad+=`SL del lado equivocado (${L?'en long va abajo':'en short va arriba'} de la entrada): no lo usé. `}}
@@ -4348,8 +4348,8 @@ async function plAuto(force){const P=S.pl;if(!P.auto&&!force)return;if(P.tpsl===
   if(W.st){const ws=isS?W.st.p+buf:W.st.p-buf;if(isS?ws>sl:ws<sl){if(Math.abs(ws-sl)<=t.atr*1.5){sl=ws;slL='arriba del bloque grande de venta'.replace('arriba',isS?'arriba':'abajo').replace('venta',isS?'venta':'compra')}}}
   const risk=Math.abs(sl-e),C=t.tp.map(x=>({...x}));if(W.pr){const wp=isS?W.pr.p*(1+.001):W.pr.p*(1-.001);if(isS?wp<e:wp>e)C.push({p:wp,l:`antes del bloque grande de ${isS?'compra':'venta'}`})}
   C.forEach(x=>x.rr=Math.abs(x.p-e)/risk);C.sort((x,y)=>Math.abs(x.p-e)-Math.abs(y.p-e));const tp=C.find(x=>x.rr>=1.5)||C.sort((x,y)=>y.rr-x.rr)[0];
-  const set=(k,v)=>{S.pl[k]=+(+v).toPrecision(6);const i=$(`#v-plan [data-k="${k}"]`);if(i)i.value=S.pl[k]};set('sl',sl);if(tp)set('tp',tp.p);plSave();try{plOut();renderChk()}catch(x){}
-  if(msg)msg.textContent=`🤖 SL automático: ${slL}${tp?` · TP: ${tp.l} (R:R ${tp.rr.toFixed(2)})`:' · TP: N/D'}${hasB?'':' · libro aún cargando'}`}
+  const set=(k,v)=>{S.pl[k]=+(+v).toPrecision(6);const i=$(`#v-plan [data-k="${k}"]`);if(i)i.value=S.pl[k]};set('sl',sl);if(tp)set('tp',tp.p);let levN='';{const o=plCalc();if(o.liqFirst){const slD=Math.abs(sl-e)/e,nl=Math.max(1,Math.floor(.85/slD));if(nl<+S.pl.lev){levN=` · bajé el apalancamiento de ${S.pl.lev}x a ${nl}x para que no te liquide antes del SL`;S.pl.lev=nl;const lb=$('#pl-levbtn');if(lb)lb.textContent=nl+'x ▾';const lr=$('#pl-lev');if(lr)lr.value=nl}}}plSave();try{plOut();renderChk();plLevUI()}catch(x){}
+  if(msg)msg.textContent=`🤖 SL automático: ${slL}${tp?` · TP: ${tp.l} (R:R ${tp.rr.toFixed(2)})`:' · TP: N/D'}${levN}${hasB?'':' · libro aún cargando'}`}
 {const _pu=plUpd;plUpd=function(){_pu.apply(this,arguments);plAuto()}}
 {const _bp=plBookPaint;plBookPaint=function(){_bp.apply(this,arguments);if(location.hash==='#plan')plAuto()}}
 document.addEventListener('input',e=>{const k=e.target.dataset?.k;if((k==='sl'||k==='tp')&&e.target.closest('#v-plan')&&S.pl.auto){S.pl.auto=false;plSave();const c=$('#pl-auto');if(c)c.checked=false;const m=$('#pl-msg');if(m)m.textContent='Lo cambiaste a mano: SL/TP automático apagado (actívalo de nuevo cuando quieras)'}},true);
