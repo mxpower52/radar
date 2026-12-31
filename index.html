@@ -4213,16 +4213,16 @@ function cellFlash(td,oldHTML){const o=parseFloat(String(oldHTML).replace(/<[^>]
    #65 filtro Top 100 / Top 200 / Todas · #66 gráfica profesional (Lightweight Charts de TradingView)
    ===================================================================== */
 /* ---------- #65 ---------- */
-S.topN=store.get('dr.topn',100);let topC={t:0,n:-1,set:null,rank:null};
+S.topN=store.get('dr.topn',50);if(!store.get('dr.top50',0)){S.topN=50;store.set('dr.topn',50);store.set('dr.top50',1)}let topC={t:0,n:-1,set:null,rank:null};
 function topRank(){if(topC.set&&Date.now()-topC.t<6e4&&topC.n===S.topN)return topC;const R=uRows().filter(r=>(r.oi||0)>0).sort((a,b)=>(b.oi||0)-(a.oi||0)),rank=new Map(R.map((r,i)=>[r.b,i+1]));
   topC={t:Date.now(),n:S.topN,rank,set:S.topN?new Set(R.slice(0,S.topN).map(r=>r.b)):null};return topC}
 function inTop(b){if(!S.topN)return true;const T=topRank();return !T.set.size||T.set.has(b)}
-function grpOf(b){const r=topRank().rank.get(b);return !r?'sin OI':r<=100?'Top 100':r<=200?'Top 200':'fuera del Top 200'}
+function grpOf(b){const r=topRank().rank.get(b);return !r?'sin OI':r<=50?'Top 50':r<=100?'Top 100':r<=200?'Top 200':r<=300?'Top 300':'fuera del Top 300'}
 const uRowsT=()=>uRows().filter(r=>inTop(r.b));
 const _pzcT=pzCands;pzCands=function(){if(!S.topN)return _pzcT();return uRowsT().filter(r=>ok(r.p)&&(r.vol||0)>=2e6).sort((a,b)=>(b.oi||0)-(a.oi||0)).slice(0,40)};
 const _aoT=autoOpen;autoOpen=function(r,s){if(!inTop(r.b))return aLog(r.b,s,r.src==='pump'?'pump 4/4':r.src==='score'?'puntaje 7+':'banner',false,`fuera del Top ${S.topN} (filtro activo)`);
   const why=r[s]?.why;if(why&&!why.some(([,l])=>String(l).startsWith('Grupo:')))r={...r,[s]:{...r[s],why:[...why,[1,'Grupo: '+grpOf(r.b)]]}};return _aoT.call(this,r,s,...[...arguments].slice(2))};
-function topUI(){const box=$('#aj-dt');if(!box||$('#top-box'))return;box.insertAdjacentHTML('afterbegin',`<div id="top-box" class="card" style="margin-bottom:14px"><h3>Qué monedas analizar</h3><div class="seg" id="top-seg">${[[100,'Top 100'],[200,'Top 200'],[0,'Todas']].map(([v,l])=>`<button class="btn ${S.topN===v?'on':''}" data-topn="${v}">${l}</button>`).join('')}</div>
+function topUI(){const box=$('#aj-dt');if(!box||$('#top-box'))return;box.insertAdjacentHTML('afterbegin',`<div id="top-box" class="card" style="margin-bottom:14px"><h3>Qué monedas analizar</h3><div class="seg" id="top-seg">${[[50,'Top 50'],[100,'Top 100'],[200,'Top 200'],[300,'Top 300'],[0,'Todas']].map(([v,l])=>`<button class="btn ${S.topN===v?'on':''}" data-topn="${v}">${l}</button>`).join('')}</div>
   <p class="note keep">Ranking por OI (dinero apostado en futuros). Aplica a Mejores entradas (las 40 más grandes del grupo), Pump agotado, Extremos, Todas las monedas, Mapa de calor, notificaciones de alertas y modo automático. La búsqueda y Moneda siguen mostrando cualquier moneda.</p></div>`)}
 setTimeout(topUI,1600);document.addEventListener('click',e=>{if(e.target.closest('#aj-open'))setTimeout(topUI,60);const b=e.target.closest('[data-topn]');if(!b)return;S.topN=+b.dataset.topn;store.set('dr.topn',S.topN);topC.set=null;
   document.querySelectorAll('[data-topn]').forEach(x=>x.classList.toggle('on',+x.dataset.topn===S.topN));try{renderMercados()}catch(x){}try{renderHM()}catch(x){}setTimeout(()=>{try{pzRun()}catch(x){}},300)});
