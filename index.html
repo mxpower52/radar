@@ -81,7 +81,7 @@ details.exp>summary,details>summary{cursor:pointer}
 .pc-n{font-size:12px;margin:6px 0}.pc-a{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pc-a .op-big{margin:0}
 body.pc-on{overflow:hidden}body.pc-on #nav{visibility:hidden}
 </style>
-</head>
+<style>.blk-l{margin-top:10px;font-size:10.5px;display:flex;flex-direction:column;gap:4px}.blk-l>b{font-size:11px;font-family:Geist,sans-serif}.blk-l>.mut{font-size:10px;font-family:Geist,sans-serif}.blk-r{display:grid;grid-template-columns:1fr;gap:2px;padding:5px;border-radius:8px;background:rgba(255,255,255,.04)}.blk-r.a span:first-child{color:var(--dn);font-weight:800}.blk-r.b span:first-child{color:var(--up);font-weight:800}.blk-b{display:flex;gap:4px}.blk-b .btn{min-height:28px;padding:1px 0;flex:1;font-size:11.5px}</style><style>.stbig{padding:14px;border-radius:14px;background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.5);color:#ffd98a;font-size:14px;line-height:1.45;grid-column:1/-1}.pxd{color:var(--warn,#ffb020);font-size:11px;font-weight:600}#pl-book .pxd{display:block;margin-bottom:6px;font-family:Geist,sans-serif}.flowc{margin:10px 0}.flw{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}.flw li{margin:4px 0}</style></head>
 <body>
 <style>
 header{position:sticky;top:0;z-index:20;background:rgba(10,14,19,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
@@ -3462,7 +3462,7 @@ async function pzGrade(){const now=Date.now(),H=36e5,by=new Map();
     if(x.r4==null&&now-x.t>=4*H)x.r4=res(4);if(x.r24==null&&now-x.t>=24*H)x.r24=res(24)}});
   store.set('dr.sig',S.sc12.sig)}
 async function pzRun(){if(S.sc12.run)return;const C=pzCands();if(!C.length)return;S.sc12.run=true;const out=[];let done=0;S.sc12.prog=`Calculando 0/${C.length}…`;if(location.hash==='#senales')pzRender();
-  await pLim(C,3,async r=>{try{const d=await mtf(r.b),cd=(await getCandles(r.b,'1h',80)).cd||[];if(cd.length>=30){const z=pzEval(r,d,cd);z.tg={S:tgCalc(cd,'S',z.p),L:tgCalc(cd,'L',z.p)};z.tf=d;out.push(z)}}catch(e){}done++;S.sc12.prog=`Calculando ${done}/${C.length}…`;if(done%6===0&&location.hash==='#senales'){S.sc12.rows=[...out];pzRender()}});
+  await pLim(C,3,async r=>{try{const d=await mtf(r.b),cd=(await getCandles(r.b,'1h',80)).cd||[];if(cd.length>=30){const z=pzEval({...r,tk:await takerOf(r.b)},d,cd);z.tg={S:tgCalc(cd,'S',z.p),L:tgCalc(cd,'L',z.p)};z.tf=d;out.push(z)}}catch(e){}done++;S.sc12.prog=`Calculando ${done}/${C.length}…`;if(done%6===0&&location.hash==='#senales'){S.sc12.rows=[...out];pzRender()}});
   S.sc12.rows=out;S.sc12.t=Date.now();S.sc12.prog='';S.sc12.run=false;frOk('sc12');pzLog(out);try{emCheck(out)}catch(e){}try{autoScore(out)}catch(e){console.error(e)}if(location.hash==='#senales')pzRender();try{await pzGrade()}catch(e){}if(location.hash==='#senales')pzRender()}
 const pzCol=v=>v>=7?'hi':v>=4?'md':'lo';
 function pzStats(){const B=[[7,7,'7'],[8,8,'8'],[9,10,'9–10']];return B.map(([a,z,l])=>{const X=S.sc12.sig.filter(x=>x.v>=a&&x.v<=z),g=k=>X.filter(x=>typeof x[k]==='number'),w=k=>g(k).filter(x=>x[k]>.2).length,av=k=>g(k).length?g(k).reduce((s,x)=>s+x[k],0)/g(k).length:null;
@@ -4328,17 +4328,17 @@ document.addEventListener('click',e=>{if(e.target.closest('#pl-find')){S.sxMode=
 S.plb={t:0,b:'',d:null};
 async function plBookLoad(){if(location.hash!=='#plan'||document.hidden)return;const b=plCoin();if(!b)return;let A=[],B=[],src='';
   try{const nm=S.hlName.get(b);if(nm){const d=await hl({type:'l2Book',coin:nm},{lo:true}),M=mulOf(nm);if(d?.levels){B=d.levels[0].map(x=>({p:+x.px/M,q:+x.sz*M}));A=d.levels[1].map(x=>({p:+x.px/M,q:+x.sz*M}));src='Hyperliquid'}}
-   else{const sym=S.crow.get(b)?.binance?.sym;if(sym){const d=await getJ(`https://fapi.binance.com/fapi/v1/depth?symbol=${sym}&limit=20`),M=mulOf(sym);B=(d.bids||[]).map(x=>({p:+x[0]/M,q:+x[1]*M}));A=(d.asks||[]).map(x=>({p:+x[0]/M,q:+x[1]*M}));src='Binance'}}}catch(e){}
+   else{const sym=S.crow.get(b)?.binance?.sym;if(sym){const d=await getJ(`https://fapi.binance.com/fapi/v1/depth?symbol=${sym}&limit=100`),M=mulOf(sym);B=(d.bids||[]).map(x=>({p:+x[0]/M,q:+x[1]*M}));A=(d.asks||[]).map(x=>({p:+x[0]/M,q:+x[1]*M}));src='Binance'}}}catch(e){}
   S.plb={t:Date.now(),b,d:A.length||B.length?{A,B,src}:null};plBookPaint()}
 function plBookPaint(){const el=$('#pl-book');if(!el)return;const b=plCoin(),D=S.plb.b===b?S.plb.d:null,u=uRows().find(x=>x.b===b);
   let nft=null;for(const m of [...Object.values(S.rows.get(b)?.v||{}),...Object.values(S.crow.get(b)||{})])if(m?.nft>Date.now()&&(!nft||m.nft<nft))nft=m.nft;
   const F=pzFund(b),cd=nft?(()=>{const s=Math.max(0,Math.round((nft-Date.now())/1e3));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')})():'N/D';
   let h=`<div class="plb-f"><span class="mut">Funding / cobro en</span><b>${F&&ok(F.main)?(F.main>=0?'+':'')+F.main.toFixed(4)+'%':'N/D'} · ${cd}</b></div>`;
   if(!D){el.innerHTML=h+`<p class="mut" style="font-size:11px;margin:8px 0">Libro: ${S.plb.b===b?'N/D para esta moneda':'cargando…'}</p>`;return}
-  const a=D.A.slice(0,7).reverse(),bb=D.B.slice(0,7),mx=Math.max(...[...a,...bb].map(x=>x.p*x.q),1),srt=[...D.A,...D.B].map(x=>x.p*x.q).sort((m,n)=>m-n),bigT=(srt[srt.length>>1]||Infinity)*3,row=(x,c)=>`<div class="plb-r ${c}${x.p*x.q>=bigT?' big':''}" style="--w:${(x.p*x.q/mx*100).toFixed(0)}%"><span>${esc(strip(px(x.p)))}</span><span>${esc(strip(usd(x.p*x.q)))}</span></div>`;
+  const a=D.A.slice(0,7).reverse(),bb=D.B.slice(0,7),mx=Math.max(...[...a,...bb].map(x=>x.p*x.q),1),srt=[...D.A,...D.B].map(x=>x.p*x.q).sort((m,n)=>m-n),bigT=(srt[srt.length>>1]||Infinity)*2,row=(x,c)=>`<div class="plb-r ${c}${x.p*x.q>=bigT?' big':''}" style="--w:${(x.p*x.q/mx*100).toFixed(0)}%"><span>${esc(strip(px(x.p)))}</span><span>${esc(strip(usd(x.p*x.q)))}</span></div>`;
   const sb=D.B.slice(0,20).reduce((s,x)=>s+x.p*x.q,0),sa=D.A.slice(0,20).reduce((s,x)=>s+x.p*x.q,0),pb=sb+sa?Math.round(sb/(sb+sa)*100):50;
   el.innerHTML=h+`<div class="plb-h"><span>Precio</span><span>Monto</span></div>${a.map(x=>row(x,'a')).join('')}<div class="plb-m ${(u?.chg||0)>=0?'up':'dn'}">${esc(strip(px(D.A[0]&&D.B[0]?(D.A[0].p+D.B[0].p)/2:(u?.p??D.B[0]?.p))))}</div>${bb.map(x=>row(x,'b')).join('')}
-   <div class="plb-bs"><i style="width:${pb}%"></i></div><div class="plb-bsl"><span class="up">B ${pb}%</span><span class="dn">${100-pb}% S</span></div><div class="mut" style="font-size:10px;margin-top:2px">${esc(D.src)}</div>`}
+   <div class="plb-bs"><i style="width:${pb}%"></i></div><div class="plb-bsl"><span class="up">B ${pb}%</span><span class="dn">${100-pb}% S</span></div><div class="mut" style="font-size:10px;margin-top:2px">${esc(D.src)}</div>${plBlkHTML(D)}`}
 setInterval(()=>{if(location.hash==='#plan'&&!document.hidden){if(Date.now()-S.plb.t>3000)plBookLoad();else plBookPaint()}},1000);
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(!o||o.id==='pl-sim')return;S.pl.side=o.dataset.open;plSave();try{renderPlanForm()}catch(x){}simOpen();try{simRender()}catch(x){}});
 
@@ -4352,7 +4352,7 @@ function simCopy(s){const keep=JSON.parse(JSON.stringify(S.pl)),ids=new Set(S.si
 /* ---------- SL/TP automático: rechazo + bloques grandes del libro ---------- */
 if(S.pl.auto===undefined)S.pl.auto=true;S.plAK='';
 function plWalls(e,isS){const D=S.plb.b===plCoin()?S.plb.d:null;if(!D)return {};const all=[...D.A,...D.B].map(x=>x.p*x.q).sort((a,b)=>a-b),med=all[Math.floor(all.length/2)]||0;if(!(med>0))return {};
-  const big=L=>{const c=L.filter(x=>x.p*x.q>=med*3).sort((a,b)=>b.p*b.q-a.p*a.q);return c[0]||null};
+  const big=L=>{const c=L.filter(x=>x.p*x.q>=med*2).sort((a,b)=>b.p*b.q-a.p*a.q);return c[0]||null};
   const up=big(D.A.filter(x=>x.p>e)),dn=big(D.B.filter(x=>x.p<e));return isS?{st:up,pr:dn}:{st:dn,pr:up}}
 async function plAuto(force){const P=S.pl;if(!P.auto&&!force)return;if(P.tpsl===false)return;const b=plCoin(),isS=P.side==='S';if(!b)return;
   const lp=uRows().find(x=>x.b===b)?.p,e=+P.entry||lp;if(!(e>0))return;const hasB=S.plb.b===b&&!!S.plb.d,key=[b,P.side,(+e).toPrecision(3),hasB].join('|');if(!force&&key===S.plAK)return;S.plAK=key;
@@ -4446,7 +4446,7 @@ async function pcData(fit){const b=S.pc.b;let r=null;try{r=await getCandles(b,S.
 function pcLive(){if(!S.pc.on||!S.pc.last)return;const p=uRows().find(x=>x.b===S.pc.b)?.p;if(!ok(p))return;const L=S.pc.last;L.close=p;L.high=Math.max(L.high,p);L.low=Math.min(L.low,p);try{S.pc.cs.update({...L})}catch(e){}}
 function pcLines(){if(!S.pc.on||!S.pc.cs)return;const cs=S.pc.cs;for(const k in S.pc.ln)try{cs.removePriceLine(S.pc.ln[k])}catch(e){}S.pc.ln={};const P=S.pl,o=plCalc(),add=(k,p,c,t,st,w)=>{if(ok(+p)&&+p>0)S.pc.ln[k]=cs.createPriceLine({price:+p,color:c,lineWidth:w||2,lineStyle:st??0,axisLabelVisible:true,title:t})};
   add('entry',P.entry,'#7cc4ff','Entrada',2);if(P.tpsl!==false){add('sl',P.sl,'#ff5c7c','SL ⇕');add('tp',P.tp,'#3ef0b0','TP ⇕')}if(ok(o.liq))add('liq',o.liq,'#ffb020','Liq.',1,1);
-  const D=S.plb.b===S.pc.b?S.plb.d:null;if(D){const all=[...D.A,...D.B].map(x=>x.p*x.q).sort((a,b)=>a-b),med=all[all.length>>1]||0;[...D.A,...D.B].filter(x=>med>0&&x.p*x.q>=med*3).sort((a,b)=>b.p*b.q-a.p*a.q).slice(0,4).forEach((x,i)=>add('w'+i,x.p,'rgba(200,210,230,.45)',`bloque ${strip(usd(x.p*x.q))}`,0,3))}}
+  const D=S.plb.b===S.pc.b?S.plb.d:null;if(D){const all=[...D.A,...D.B].map(x=>x.p*x.q).sort((a,b)=>a-b),med=all[all.length>>1]||0;[...D.A,...D.B].filter(x=>med>0&&x.p*x.q>=med*2).sort((a,b)=>b.p*b.q-a.p*a.q).slice(0,4).forEach((x,i)=>add('w'+i,x.p,'rgba(200,210,230,.45)',`bloque ${strip(usd(x.p*x.q))}`,0,3))}}
 function pcBook(){const s=$('#pl-book'),d=$('#pc-ob');if(s&&d)d.innerHTML=s.innerHTML}
 function pcDragInit(box){if(box._dg)return;box._dg=1;const near=y=>{const cs=S.pc.cs;if(!cs)return null;let best=null,bd=16;for(const k of ['sl','tp']){const p=+S.pl[k];if(!(p>0))continue;const ly=cs.priceToCoordinate(p);if(ly!=null&&Math.abs(ly-y)<bd){bd=Math.abs(ly-y);best=k}}return best};
   const Y=e=>{const t=e.touches?e.touches[0]:e;return t.clientY-box.getBoundingClientRect().top};
@@ -4462,6 +4462,109 @@ addEventListener('hashchange',()=>{if(S.pc.on&&location.hash!=='#plan')pcClose()
 {const _bp2=plBookPaint;plBookPaint=function(){_bp2.apply(this,arguments);if(S.pc.on){pcBook();pcLines()}}}
 /* ---------- #90 velocidad: app guardada en el teléfono ---------- */
 try{if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
+
+
+/* precio de mercado = mitad del libro en vivo (si está fresco) */
+function plBookMid(){const b=plCoin(),D=S.plb.b===b&&Date.now()-S.plb.t<8000?S.plb.d:null;return D&&D.A[0]&&D.B[0]?(D.A[0].p+D.B[0].p)/2:null}
+{const _pl=plLast;plLast=function(){const m=plBookMid();return ok(m)?m:_pl.apply(this,arguments)}}
+{const _pu2=plUpd;plUpd=function(){_pu2.apply(this,arguments);const m=plBookMid(),el=$('#pl-px');if(el&&ok(m))el.textContent=`Ahora: ${strip(px(m))} · libro en vivo`}}
+{const _bp3=plBookPaint;plBookPaint=function(){_bp3.apply(this,arguments);if(location.hash==='#plan'&&S.pl.otype==='mkt'){const m=plBookMid();if(ok(m)&&Math.abs(m/(+S.pl.entry||m)-1)>1e-4){plMkt();try{plOut()}catch(e){}}const el=$('#pl-px');if(el&&ok(m))el.textContent=`Ahora: ${strip(px(m))} · libro en vivo`}}}
+
+/* ---------- bloques grandes del libro: lista con botones SL / TP ---------- */
+function plBlocks(D){const all=[...D.A,...D.B].map(x=>x.p*x.q).sort((a,b)=>a-b),med=all[all.length>>1]||0;if(!(med>0))return {A:[],B:[]};
+  const pick=L=>L.filter(x=>x.p*x.q>=med*2).sort((a,b)=>b.p*b.q-a.p*a.q).slice(0,2).sort((a,b)=>a.p-b.p);return {A:pick(D.A),B:pick(D.B),med}}
+function plBlkHTML(D){const K=plBlocks(D),mid=D.A[0]&&D.B[0]?(D.A[0].p+D.B[0].p)/2:null;if(!K.A.length&&!K.B.length)return `<div class="blk-l"><b>🧱 Bloques grandes</b><span class="mut">Ninguno: el libro está parejo (ningún nivel llega a 2× el tamaño normal) en ${D.A.length+D.B.length} niveles.</span></div>`;
+  const row=(x,c)=>`<div class="blk-r ${c}"><span>${esc(strip(px(x.p)))}</span><span>${esc(strip(usd(x.p*x.q)))}${mid?` · ${((x.p/mid-1)*100).toFixed(2)}%`:''}</span><span class="blk-b"><button class="btn" data-blk="sl" data-p="${x.p}" data-c="${c}">SL</button><button class="btn" data-blk="tp" data-p="${x.p}" data-c="${c}">TP</button></span></div>`;
+  return `<div class="blk-l"><b>🧱 Bloques grandes</b>${[...K.A].reverse().map(x=>row(x,'a')).join('')}${K.B.slice().reverse().map(x=>row(x,'b')).join('')}<span class="mut">Toca SL o TP para ponerlo junto al bloque.</span></div>`}
+function plSetLvl(k,v){S.pl[k]=+(+v).toPrecision(6);const had=S.pl.tpsl!==false;S.pl.tpsl=true;S.pl.auto=false;plSave();if(!had)try{renderPlanForm()}catch(e){}const i=$(`#v-plan [data-k="${k}"]`);if(i)i.value=S.pl[k];const c=$('#pl-auto');if(c)c.checked=false;try{plOut();renderChk()}catch(e){}if(S.pc?.on)pcLines()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-blk]');if(!b)return;e.stopPropagation();const k=b.dataset.blk,p=+b.dataset.p,isS=S.pl.side==='S',bf=.001;
+  // SL: del otro lado del bloque (que el bloque te proteja) · TP: justo antes del bloque
+  let v;if(k==='sl')v=isS?p*(1+bf):p*(1-bf);else v=isS?p*(1+bf):p*(1-bf);
+  plSetLvl(k,v);const o=plCalc(),m=$('#pl-msg'),t=`${k==='sl'?'SL':'TP'} junto al bloque de ${strip(px(p))}: ${strip(px(S.pl[k]))}${o.rr?` · R:R ${o.rr.toFixed(2)}`:''}${o.slOk===false&&k==='sl'?` · ⚠️ en un ${isS?'short el SL va arriba':'long el SL va abajo'}`:''}${o.tpOk===false&&k==='tp'?` · ⚠️ en un ${isS?'short el TP va abajo':'long el TP va arriba'}`:''}${o.liqFirst?' · ⚠️ te liquidan antes del SL':''}`;if(m)m.textContent=t;const n=$('#pc-n');if(n&&S.pc?.on)n.textContent=t},true);
+/* al abrir la gráfica sin SL/TP, ponerlos automáticos para poder arrastrarlos */
+{const _pco=pcOpen;pcOpen=async function(){if(S.pl.tpsl===false||!(+S.pl.sl>0)||!(+S.pl.tp>0)){S.pl.tpsl=true;S.pl.auto=true;plSave();try{renderPlanForm();plUpd()}catch(e){}S.plAK='';try{await plAuto(true)}catch(e){}}return _pco.apply(this,arguments)}}
+
+/* =====================================================================
+   #91–#98 lectura del flujo · estructura · datos viejos · cierre diario · precio dudoso · registro de predicciones
+   ===================================================================== */
+/* ---------- taker de Binance (1 h, velas de 5 min) ---------- */
+S.tkC=new Map();
+async function takerOf(b){const c=S.tkC.get(b);if(c&&Date.now()-c.t<18e4)return c.v;let v=null;const sym=S.crow.get(b)?.binance?.sym;
+  if(sym){try{const d=await getJ(`https://fapi.binance.com/futures/data/takerlongshortRatio?symbol=${encodeURIComponent(sym)}&period=5m&limit=12`);if(Array.isArray(d)&&d.length){const bv=d.reduce((a,x)=>a+(+x.buyVol||0),0),sv=d.reduce((a,x)=>a+(+x.sellVol||0),0);v=sv>0?bv/sv:null}}catch(e){}}
+  S.tkC.set(b,{t:Date.now(),v});if(S.tkC.size>120)S.tkC.delete(S.tkC.keys().next().value);return v}
+/* ---------- #91 squeeze o ruptura real ---------- */
+function flowRead(b,tk){const oi=pzOI(b),lq=pzLiq(b);if(!oi||!ok(oi.p))return {k:null,t:'Flujo: N/D (falta historial de OI)',oi,lq,tk};const p=oi.p,o=oi.oi,m=`${oi.min} min`,tkT=ok(tk)?` · taker ${tk.toFixed(2)}`:' · taker N/D',lqT=`liq. shorts ${strip(usd(lq.S))} / longs ${strip(usd(lq.L))}`;
+  const d=`precio ${p>=0?'+':''}${p.toFixed(2)}%, OI ${o>=0?'+':''}${o.toFixed(1)}% en ${m}${tkT} · ${lqT} (1 h)`;
+  if(p>.5&&o<0&&lq.S>Math.max(5e4,lq.L*2))return {k:'sq',t:'Squeeze: sube porque liquidan shorts y el OI baja. Suele durar poco.',d,oi,lq,tk};
+  if(p>.5&&o>=1&&ok(tk)&&tk>=1.5&&lq.S<Math.max(5e4,lq.L*2))return {k:'acum',t:'Acumulación / posible ruptura: entra dinero nuevo comprando (OI sube, taker alto, sin liquidaciones). No es squeeze.',d,oi,lq,tk};
+  if(p<-.5&&o<0&&lq.L>Math.max(5e4,lq.S*2))return {k:'casc',t:'Cascada: baja porque liquidan longs y el OI baja. Suele durar poco.',d,oi,lq,tk};
+  if(p<-.5&&o>=1&&ok(tk)&&tk<=.67&&lq.L<Math.max(5e4,lq.S*2))return {k:'dist',t:'Distribución / posible ruptura a la baja: entra dinero nuevo vendiendo (OI sube, taker bajo).',d,oi,lq,tk};
+  return {k:null,t:'Flujo sin señal clara',d,oi,lq,tk}}
+/* ---------- #92 toques · #93 compresión (velas de 1 h) ---------- */
+function structRead(cd){if(!cd||cd.length<30)return null;const n=cd.length,at=atrA(cd)[n-1];if(!(at>0))return null;const W=cd.slice(-72),hi=Math.max(...W.map(k=>k.h)),lo=Math.min(...W.map(k=>k.l)),tol=at*.5;
+  const piv=(f,cmp)=>{const out=[];for(let j=2;j<W.length-2;j++){const v=f(W[j]);if([1,2].every(q=>cmp(v,f(W[j-q]))&&cmp(v,f(W[j+q]))))out.push({j,v})}return out};
+  const PH=piv(k=>k.h,(a,b)=>a>=b),PL=piv(k=>k.l,(a,b)=>a<=b);
+  const tq=(P,lvl)=>{const t=P.filter(x=>Math.abs(x.v-lvl)<=tol);const r=[];for(const x of t)if(!r.length||x.j-r[r.length-1].j>=3)r.push(x);return r};
+  const tH=tq(PH,hi),tL=tq(PL,lo),last=cd[n-1].c;
+  const lowsBetween=T=>{const L=[];for(let i=1;i<T.length;i++){const seg=W.slice(T[i-1].j,T[i].j+1);L.push(Math.min(...seg.map(k=>k.l)))}return L},hlBetween=T=>{const L=[];for(let i=1;i<T.length;i++){const seg=W.slice(T[i-1].j,T[i].j+1);L.push(Math.max(...seg.map(k=>k.h)))}return L};
+  const lb=lowsBetween(tH),rising=lb.length>=2&&lb.every((v,i)=>!i||v>lb[i-1]),hb=hlBetween(tL),falling=hb.length>=2&&hb.every((v,i)=>!i||v<hb[i-1]);
+  const R12=PL.filter(x=>x.j>=W.length-14).map(x=>x.v),compUp=R12.length>=3&&R12.slice(-3).every((v,i,a)=>!i||v>a[i-1])&&hi-last<=at*1.2;
+  const H12=PH.filter(x=>x.j>=W.length-14).map(x=>x.v),compDn=H12.length>=3&&H12.slice(-3).every((v,i,a)=>!i||v<a[i-1])&&last-lo<=at*1.2;
+  return {hi,lo,tH:tH.length,tL:tL.length,weakTop:tH.length>=3&&rising,weakBot:tL.length>=3&&falling,compUp,compDn,at,last}}
+/* ---------- #95 #91 #92 #93 en el puntaje de Mejores entradas ---------- */
+{const _pe=pzEval;pzEval=function(r,d,cd){const z=_pe.apply(this,arguments);try{
+  const adj=(s,pts,t,cap)=>{const o=z[s];if(pts)o.why.push([pts,t]);if(cap)o.caps.push([cap,t]);o.raw=Math.max(1,Math.min(10,o.raw+pts));const c=o.caps.length?Math.min(...o.caps.map(x=>x[0])):10;o.v=Math.min(o.raw,c);o.why.sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]))};
+  const tk=r.tk;if(ok(tk)){if(tk>=1.5){adj('L',2,`Taker ${tk.toFixed(2)} (1 h): compradores agresivos (el flujo pesa más que el libro)`);adj('S',-2,`Taker ${tk.toFixed(2)}: compran a mercado`)}if(tk<=.67){adj('S',2,`Taker ${tk.toFixed(2)} (1 h): vendedores agresivos (el flujo pesa más que el libro)`);adj('L',-2,`Taker ${tk.toFixed(2)}: venden a mercado`)}}
+  const oi=pzOI(r.b);if(oi&&ok(oi.p)){if(oi.oi>=3&&oi.p<-.5)adj('S',1,'OI creciendo con precio bajando: peso extra al flujo');if(oi.oi>=3&&oi.p>.5)adj('L',1,'OI creciendo con precio subiendo: peso extra al flujo')}
+  const f=flowRead(r.b,tk);z.flow=f;if(f.k==='acum'){adj('S',-2,'Acumulación: dinero nuevo comprando, no es squeeze',4);adj('L',1,'Acumulación / posible ruptura')}if(f.k==='dist'){adj('L',-2,'Distribución: dinero nuevo vendiendo',4);adj('S',1,'Distribución / posible ruptura a la baja')}
+  if(f.k==='sq')adj('S',0,'',null);
+  const st=structRead(cd);z.st=st;if(st){if(st.weakTop){adj('S',-2,`Techo debilitándose: ${st.tH} toques con mínimos crecientes`,5);adj('L',1,'Techo debilitándose')}if(st.compUp){adj('S',-1,'Compresión: mínimos crecientes pegados a la resistencia');adj('L',1,'Compresión bajo resistencia (triángulo ascendente)')}
+   if(st.weakBot){adj('L',-2,`Piso debilitándose: ${st.tL} toques con máximos decrecientes`,5);adj('S',1,'Piso debilitándose')}if(st.compDn){adj('L',-1,'Compresión: máximos decrecientes pegados al soporte');adj('S',1,'Compresión sobre soporte (triángulo descendente)')}}
+ }catch(e){}return z}}
+/* ---------- #94 datos viejos: no sugerir nada ---------- */
+function dataStale(){const st=$('#stat');if(!st)return null;const ks=[...st.querySelectorAll('.tag[data-fr]')].map(t=>t.dataset.fr),mx=k=>k==='rows'?75e3:150e3,nm=k=>k==='rows'?'DEX':'CEX';const bad=ks.filter(k=>{const v=frState(k,mx(k));return v==='old'||v==='off'});return bad.length?[...new Set(bad.map(nm))].join(' y '):null}
+const staleBox=w=>`<div class="stbig">⚠️ <b>Datos ${esc(w)} viejos o sin conexión.</b> No calculo probabilidades ni sugiero trades hasta que vuelvan los datos en vivo. Revisa tu VPN o conexión.</div>`;
+{const _pr=pzRun;pzRun=async function(){const w=dataStale();if(w){const el=$('#sc-top');if(el&&location.hash==='#senales')el.innerHTML=staleBox(w);S.sc12.prog=`En pausa: datos ${w} viejos`;return}return _pr.apply(this,arguments)}}
+{const _pr2=pzRender;pzRender=function(){const w=dataStale();if(w){const el=$('#sc-top');if(el){el.innerHTML=staleBox(w);const r=$('#sc-rest');if(r)r.innerHTML=''}return}return _pr2.apply(this,arguments)}}
+{const _mt=renderMTF;renderMTF=async function(){const w=dataStale(),el=$('#c-mtf');if(w&&el){el.innerHTML=staleBox(w);try{flowPaint()}catch(e){}return}const r=await _mt.apply(this,arguments);try{flowPaint();predLogQA()}catch(e){}return r}}
+{const _aoS=autoOpen;autoOpen=function(r,s){const w=dataStale();if(w&&S.auto.on)return aLog(r.b,s,r.src==='pump'?'pump 4/4':r.src==='score'?'puntaje 7+':'banner',false,`datos ${w} viejos: no abre nada`);return _aoS.apply(this,arguments)}}
+{const _pa=plAuto;plAuto=async function(force){const w=dataStale();if(w){const m=$('#pl-msg');if(m&&S.pl.auto)m.textContent=`⚠️ Datos ${w} viejos: no sugiero SL/TP hasta que vuelvan en vivo`;return}return _pa.apply(this,arguments)}}
+/* ---------- #97 precio dudoso: compara el precio con el resto de los exchanges ---------- */
+function pxCheck(b,p){const V=[];for(const [id,m] of Object.entries(S.rows.get(b)?.v||{}))if(m&&ok(m.p))V.push(m.p/mulV(b,id,m));for(const [id,m] of Object.entries(S.crow.get(b)||{}))if(m&&ok(m.p))V.push(m.p/mulV(b,id,m));
+  if(V.length<3||!ok(p))return null;V.sort((a,c)=>a-c);const med=V[V.length>>1],dev=(p/med-1)*100;return {med,dev,bad:Math.abs(dev)>1,n:V.length}}
+{const _rn=renderNow;renderNow=function(){_rn.apply(this,arguments);try{const el=$('#now .nc[data-go="btc"] b');if(!el)return;const t=el.textContent.match(/[\d,.]+/);const p=t?+t[0].replace(/,/g,''):null,c=pxCheck('BTC',p);if(c?.bad&&!el.querySelector('.pxd'))el.insertAdjacentHTML('beforeend',` <span class="pxd" title="Difiere ${c.dev.toFixed(2)}% del promedio de ${c.n} exchanges (${strip(px(c.med))})">⚠ precio dudoso</span>`)}catch(e){}}}
+{const _bpd=plBookPaint;plBookPaint=function(){_bpd.apply(this,arguments);try{const b=plCoin(),D=S.plb.b===b?S.plb.d:null,u=uRows().find(x=>x.b===b);if(!D||!D.A[0]||!D.B[0]||!u)return;const mid=(D.A[0].p+D.B[0].p)/2,dv=(u.p/mid-1)*100,el=$('#pl-book');if(Math.abs(dv)>1&&el&&!el.querySelector('.pxd'))el.insertAdjacentHTML('afterbegin',`<div class="pxd">⚠ precio dudoso: el radar dice ${esc(strip(px(u.p)))}, el libro ${esc(strip(px(mid)))} (${dv>=0?'+':''}${dv.toFixed(2)}%)</div>`)}catch(e){}}}
+/* ---------- #96 cierre diario (Binance cierra a las 00:00 UTC = 7 pm de NY en invierno) ---------- */
+S.dc=new Map();
+async function dayClose(b){const c=S.dc.get(b);if(c&&Date.now()-c.t<10*6e4)return c.v;let v=null;try{const cd=(await getCandles(b,'1d',6)).cd||[];if(cd.length>=3){const k=cd[cd.length-2],pv=cd[cd.length-3];v={c:k.c,t:k.t,pH:pv.h,pL:pv.l,pC:pv.c}}}catch(e){}S.dc.set(b,{t:Date.now(),v});return v}
+setInterval(async()=>{const d=new Date();if(d.getUTCHours()!==0||d.getUTCMinutes()<2||d.getUTCMinutes()>20)return;const key='dc|'+d.toISOString().slice(0,10);if(store.get('dr.dcsent','')===key)return;store.set('dr.dcsent',key);
+  for(const b of [...new Set(['BTC',S.coin].filter(Boolean))]){S.dc.delete(b);const v=await dayClose(b);if(!v)continue;let st=null;try{st=structRead((await getCandles(b,'1h',80)).cd)}catch(e){}
+   const lv=[st&&[st.hi,'techo de 3 días'],st&&[st.lo,'piso de 3 días'],[v.pH,'máximo del día anterior'],[v.pL,'mínimo del día anterior']].filter(Boolean).map(([p,l])=>`${v.c>=p?'arriba':'abajo'} del ${l} (${strip(px(p))})`).slice(0,3).join(' · ');
+   fire('dc|'+b+'|'+key,0,{t:`📅 Cierre diario ${b}: ${strip(px(v.c))}`,d:lv,c:b,lvl:v.c>=v.pC?'bull':'bear'})}},6e4);
+/* ---------- tarjeta “Lectura del flujo” en Moneda ---------- */
+async function flowPaint(){let el=$('#c-flow');if(!el){const m=$('#c-mtf');if(!m)return;m.insertAdjacentHTML('afterend','<div class="card flowc" id="c-flow"></div>');el=$('#c-flow')}const b=S.coin;if(!b)return;
+  const w=dataStale();if(w){el.innerHTML=staleBox(w);return}
+  const [tk,dc]=await Promise.all([takerOf(b),dayClose(b)]);if(S.coin!==b)return;const f=flowRead(b,tk),st=structRead(S.iv==='1h'&&S.cd?S.cd:(await getCandles(b,'1h',80).catch(()=>({}))).cd);if(S.coin!==b)return;
+  const last=uRows().find(x=>x.b===b)?.p,pc=pxCheck(b,last),cls={sq:'dn',acum:'up',casc:'dn',dist:'dn'}[f.k]||'mut';
+  const li=[];li.push(`<li><b class="${f.k==='acum'?'up':f.k==='dist'?'dn':''}">${esc(f.t)}</b>${f.d?`<br><span class="mut">${esc(f.d)}</span>`:''}</li>`);
+  if(st){li.push(`<li>Techo de 3 días ${esc(strip(px(st.hi)))}: <b>${st.tH}</b> toque${st.tH===1?'':'s'}${st.weakTop?' · <b class="up">techo debilitándose</b> (mínimos crecientes: cada toque gasta vendedores)':''}</li>`);
+   li.push(`<li>Piso de 3 días ${esc(strip(px(st.lo)))}: <b>${st.tL}</b> toque${st.tL===1?'':'s'}${st.weakBot?' · <b class="dn">piso debilitándose</b> (máximos decrecientes)':''}</li>`);
+   if(st.compUp)li.push('<li><b class="up">Compresión:</b> mínimos crecientes pegados a la resistencia (triángulo ascendente). Presión compradora.</li>');if(st.compDn)li.push('<li><b class="dn">Compresión:</b> máximos decrecientes pegados al soporte (triángulo descendente). Presión vendedora.</li>')}
+  else li.push('<li class="mut">Estructura: N/D (faltan velas de 1 h)</li>');
+  if(dc){const L=[[dc.pH,'máx. de ayer'],[dc.pL,'mín. de ayer']];if(st){L.unshift([st.lo,'piso']);L.unshift([st.hi,'techo'])}li.push(`<li>Último cierre diario (7 pm NY): <b>${esc(strip(px(dc.c)))}</b> · ${L.map(([p,l])=>`<span class="${dc.c>=p?'up':'dn'}">${dc.c>=p?'arriba':'abajo'} del ${l} ${esc(strip(px(p)))}</span>`).join(' · ')}</li>`)}else li.push('<li class="mut">Cierre diario: N/D</li>');
+  if(pc)li.push(pc.bad?`<li><b class="dn">⚠ Precio dudoso:</b> ${esc(strip(px(last)))} difiere ${pc.dev.toFixed(2)}% del promedio de ${pc.n} exchanges (${esc(strip(px(pc.med)))})</li>`:`<li class="mut">Precio coincide entre ${pc.n} exchanges (diferencia ${pc.dev.toFixed(2)}%)</li>`);
+  el.innerHTML=`<h3 style="margin:0 0 6px">Lectura del flujo · ${esc(b)}</h3><ul class="flw">${li.join('')}</ul>${predHTML()}<p class="note keep" style="margin:6px 0 0">El flujo (taker, OI, liquidaciones) pesa más que el libro: los muros se pueden quitar, el dinero que entra no.</p>`}
+setInterval(()=>{if(!document.hidden&&$('#c-flow')?.offsetParent)flowPaint()},3e4);
+/* ---------- #98 registro de predicciones del motor de Moneda ---------- */
+S.pred=store.get('dr.pred',[]);
+function predLogQA(){const b=S.coin,r=S.qa?.C?.get(b)?.r;if(!r||r.lab==='nd'||r.lab==='mix')return;const dir=r.lab[0]==='u'?1:r.lab[0]==='d'?-1:0;if(!dir)return;const p=uRows().find(x=>x.b===b)?.p;if(!ok(p))return;
+  if(S.pred.some(x=>x.b===b&&Date.now()-x.t<36e5))return;S.pred.unshift({b,d:dir,c:r.conf||0,p,t:Date.now()});S.pred=S.pred.slice(0,400);store.set('dr.pred',S.pred)}
+async function predGrade(){const now=Date.now(),H=36e5;let n=0,ch=false;for(const x of S.pred){if(n>=6)break;const need4=x.r4==null&&now-x.t>=4*H,need24=x.r24==null&&now-x.t>=24*H;if(!need4&&!need24)continue;if(now-x.t>8*864e5){x.r4??='nd';x.r24??='nd';ch=true;continue}n++;
+   let cd=[];try{cd=(await getCandles(x.b,'1h',Math.min(200,Math.ceil((now-x.t)/H)+3))).cd||[]}catch(e){continue}const at=h=>{const k=cd.find(k=>k.t>=x.t+h*H);return k?k.c:null},res=h=>{const c=at(h);if(!ok(c))return null;return (c/x.p-1)*100*x.d};
+   if(need4){const v=res(4);if(v!=null){x.r4=v;ch=true}}if(need24){const v=res(24);if(v!=null){x.r24=v;ch=true}}}if(ch)store.set('dr.pred',S.pred)}
+setInterval(()=>{if(!document.hidden)predGrade()},10*6e4);setTimeout(predGrade,15e3);
+function predHTML(){const G=[[0,40,'confianza <40'],[40,60,'40–59'],[60,101,'60+']].map(([a,z,l])=>{const X=S.pred.filter(x=>x.c>=a&&x.c<z),f=k=>{const Y=X.filter(x=>typeof x[k]==='number');return Y.length?`${Y.filter(x=>x[k]>0).length}/${Y.length}`:'—'};return {l,n:X.length,a4:f('r4'),a24:f('r24')}});const tot=S.pred.length;
+  return `<details class="exp" style="margin-top:8px"><summary>¿Acierta el radar? (${tot} lecturas guardadas)</summary><p class="mut" style="font-size:12px;margin:4px 0">Cada vez que el motor de Moneda dice alcista o bajista, se guarda con su confianza y el precio. A las 4 h y 24 h revisa si el precio fue para ese lado.</p><div class="wl"><span><b>Confianza</b></span><span class="num"><b>4 h · 24 h</b></span></div>${G.map(g=>`<div class="wl"><span>${g.l} <small class="mut">(${g.n})</small></span><span class="num">${g.a4} · ${g.a24}</span></div>`).join('')}<p class="mut" style="font-size:11.5px;margin:4px 0 0">Las señales de Mejores entradas tienen su propia tabla “Ganó a 4 h / 24 h”.</p></details>`}
 
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
