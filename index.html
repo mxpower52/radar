@@ -81,7 +81,7 @@ details.exp>summary,details>summary{cursor:pointer}
 .pc-n{font-size:12px;margin:6px 0}.pc-a{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pc-a .op-big{margin:0}
 body.pc-on{overflow:hidden}body.pc-on #nav{visibility:hidden}
 </style>
-<style>.blk-l{margin-top:10px;font-size:10.5px;display:flex;flex-direction:column;gap:4px}.blk-l>b{font-size:11px;font-family:Geist,sans-serif}.blk-l>.mut{font-size:10px;font-family:Geist,sans-serif}.blk-r{display:grid;grid-template-columns:1fr;gap:2px;padding:5px;border-radius:8px;background:rgba(255,255,255,.04)}.blk-r.a span:first-child{color:var(--dn);font-weight:800}.blk-r.b span:first-child{color:var(--up);font-weight:800}.blk-b{display:flex;gap:4px}.blk-b .btn{min-height:28px;padding:1px 0;flex:1;font-size:11.5px}</style><style>.stbig{padding:14px;border-radius:14px;background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.5);color:#ffd98a;font-size:14px;line-height:1.45;grid-column:1/-1}.pxd{color:var(--warn,#ffb020);font-size:11px;font-weight:600}#pl-book .pxd{display:block;margin-bottom:6px;font-family:Geist,sans-serif}.flowc{margin:10px 0}.flw{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}.flw li{margin:4px 0}</style></head>
+<style>.blk-l{margin-top:10px;font-size:10.5px;display:flex;flex-direction:column;gap:4px}.blk-l>b{font-size:11px;font-family:Geist,sans-serif}.blk-l>.mut{font-size:10px;font-family:Geist,sans-serif}.blk-r{display:grid;grid-template-columns:1fr;gap:2px;padding:5px;border-radius:8px;background:rgba(255,255,255,.04)}.blk-r.a span:first-child{color:var(--dn);font-weight:800}.blk-r.b span:first-child{color:var(--up);font-weight:800}.blk-b{display:flex;gap:4px}.blk-b .btn{min-height:28px;padding:1px 0;flex:1;font-size:11.5px}</style><style>.stbig{padding:14px;border-radius:14px;background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.5);color:#ffd98a;font-size:14px;line-height:1.45;grid-column:1/-1}.pxd{color:var(--warn,#ffb020);font-size:11px;font-weight:600}#pl-book .pxd{display:block;margin-bottom:6px;font-family:Geist,sans-serif}.flowc{margin:10px 0}.flw{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}.flw li{margin:4px 0}</style><style>#c-head .big,#pl-px,#now .nc b{transition:none}#c-head .big.fl-up,#pl-px.fl-up,#now .nc b.fl-up,.spn.fl-up{animation:flu .5s ease-out}#c-head .big.fl-dn,#pl-px.fl-dn,#now .nc b.fl-dn,.spn.fl-dn{animation:fld .5s ease-out}@keyframes flu{0%{background:rgba(62,240,176,.28)}100%{background:transparent}}@keyframes fld{0%{background:rgba(255,92,124,.28)}100%{background:transparent}}@media (prefers-reduced-motion:reduce){.fl-up,.fl-dn{animation:none!important}}</style></head>
 <body>
 <style>
 header{position:sticky;top:0;z-index:20;background:rgba(10,14,19,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
@@ -1341,7 +1341,7 @@ function mtPaint(head,rows,empty){const t=$('#m-t'),tb=t.tBodies[0];
   const L=mtLast.rows,cellsOf=r=>r.slice(r.indexOf('>')+1,-5).split(/(?=<td[ >])/);let ch=0;
   for(let i=0;i<rows.length;i++){if(rows[i]===L[i])continue;const tr=tb.rows[i],a=cellsOf(rows[i]),o=cellsOf(L[i]);
     if(!tr||a.length!==o.length||a.length!==tr.cells.length||rows[i].slice(0,rows[i].indexOf('>'))!==L[i].slice(0,L[i].indexOf('>'))){t.innerHTML=head+'<tbody>'+rows.join('')+'</tbody>';S.mtFull=(S.mtFull||0)+1;mtLast={head,rows};return}
-    for(let j=0;j<a.length;j++)if(a[j]!==o[j]){tr.cells[j].outerHTML=a[j];if(j===1&&ch<120)cellFlash(tr.cells[j],o[j]);ch++}}
+    for(let j=0;j<a.length;j++)if(a[j]!==o[j]){tr.cells[j].outerHTML=a[j];if((j===1||j===2)&&ch<120)cellFlash(tr.cells[j],o[j]);ch++}}
   mtLast={head,rows};S.mtRowsCh=ch}
 function renderMercados(){
   const q=$('#m-q').value.trim().toUpperCase(),min=+$('#m-min').value,V=SRCV();
@@ -4565,6 +4565,60 @@ async function predGrade(){const now=Date.now(),H=36e5;let n=0,ch=false;for(cons
 setInterval(()=>{if(!document.hidden)predGrade()},10*6e4);setTimeout(predGrade,15e3);
 function predHTML(){const G=[[0,40,'confianza <40'],[40,60,'40–59'],[60,101,'60+']].map(([a,z,l])=>{const X=S.pred.filter(x=>x.c>=a&&x.c<z),f=k=>{const Y=X.filter(x=>typeof x[k]==='number');return Y.length?`${Y.filter(x=>x[k]>0).length}/${Y.length}`:'—'};return {l,n:X.length,a4:f('r4'),a24:f('r24')}});const tot=S.pred.length;
   return `<details class="exp" style="margin-top:8px"><summary>¿Acierta el radar? (${tot} lecturas guardadas)</summary><p class="mut" style="font-size:12px;margin:4px 0">Cada vez que el motor de Moneda dice alcista o bajista, se guarda con su confianza y el precio. A las 4 h y 24 h revisa si el precio fue para ese lado.</p><div class="wl"><span><b>Confianza</b></span><span class="num"><b>4 h · 24 h</b></span></div>${G.map(g=>`<div class="wl"><span>${g.l} <small class="mut">(${g.n})</small></span><span class="num">${g.a4} · ${g.a24}</span></div>`).join('')}<p class="mut" style="font-size:11.5px;margin:4px 0 0">Las señales de Mejores entradas tienen su propia tabla “Ganó a 4 h / 24 h”.</p></details>`}
+
+
+/* =====================================================================
+   #99 precios en vivo tick por tick (WebSocket) · solo lo que está en pantalla · pausa en segundo plano
+   ===================================================================== */
+S.lt=new Map();S.ltBk=new Map();const LTW={bn:null,bnSet:new Set(),hl:null,hlSet:new Set(),bnOk:0,hlOk:0};
+const livePx=b=>{const o=S.lt.get(b);return o&&Date.now()-o.t<3000?o.p:null};
+function ltFocus(){const F=new Set(['BTC']);const h=location.hash;if(h==='#plan'){const c=plCoin();if(c)F.add(c);for(const s of S.sim.open.slice(0,20))F.add(s.b)}if(h==='#moneda'&&S.coin)F.add(S.coin);if(S.pc?.on&&S.pc.b)F.add(S.pc.b);return F}
+const ltBook=()=>location.hash==='#plan'||S.pc?.on?plCoin():null;
+function ltSync(){if(document.hidden){ltClose();return}const F=ltFocus(),bk=ltBook(),bn=new Set(),hlS=new Set();
+  for(const b of F){const sym=S.crow.get(b)?.binance?.sym;if(sym)bn.add(sym.toLowerCase()+'@aggTrade');else{const nm=S.hlName.get(b);if(nm)hlS.add('trades|'+nm)}}
+  if(bk){const sym=S.crow.get(bk)?.binance?.sym;if(sym)bn.add(sym.toLowerCase()+'@depth20@100ms');else{const nm=S.hlName.get(bk);if(nm)hlS.add('l2Book|'+nm)}}
+  ltBn(bn);ltHl(hlS)}
+function ltBn(want){const same=want.size===LTW.bnSet.size&&[...want].every(x=>LTW.bnSet.has(x));if(same&&LTW.bn&&LTW.bn.readyState<2)return;
+  if(LTW.bn&&LTW.bn.readyState===1){const add=[...want].filter(x=>!LTW.bnSet.has(x)),rem=[...LTW.bnSet].filter(x=>!want.has(x));try{if(rem.length)LTW.bn.send(JSON.stringify({method:'UNSUBSCRIBE',params:rem,id:2}));if(add.length)LTW.bn.send(JSON.stringify({method:'SUBSCRIBE',params:add,id:1}))}catch(e){}LTW.bnSet=new Set(want);return}
+  try{LTW.bn&&LTW.bn.close()}catch(e){}LTW.bn=null;LTW.bnSet=new Set(want);if(!want.size)return;
+  let ws;try{ws=new WebSocket('wss://fstream.binance.com/stream?streams='+[...want].join('/'))}catch(e){return}LTW.bn=ws;
+  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}const d=m.data,st=m.stream||'';if(!d)return;LTW.bnOk=Date.now();
+   if(d.e==='aggTrade'){const sym=d.s,b=ltB(sym);if(!b)return;const M=mulOf(sym),p=+d.p/M,o=S.lt.get(b);S.lt.set(b,{p,t:Date.now(),buy:!d.m,prev:o?.p??p,src:'Binance'})}
+   else if(st.includes('@depth')){const sym=(d.s||st.split('@')[0]).toUpperCase(),b=ltB(sym);if(!b||b!==plCoin())return;const M=mulOf(sym);S.plb={t:Date.now(),b,d:{A:(d.a||[]).map(x=>({p:+x[0]/M,q:+x[1]*M})),B:(d.b||[]).map(x=>({p:+x[0]/M,q:+x[1]*M})),src:'Binance · en vivo'}};S.ltBkDirty=true}};
+  ws.onclose=()=>{if(LTW.bn===ws){LTW.bn=null;setTimeout(ltSync,3000)}};ws.onerror=()=>{try{ws.close()}catch(e){}}}
+const ltB=sym=>{let b=LTW.symB?.get(sym);if(b)return b;LTW.symB=new Map();for(const [k,o] of S.crow)if(o?.binance?.sym)LTW.symB.set(o.binance.sym,k);return LTW.symB.get(sym)||null};
+function ltHl(want){const same=want.size===LTW.hlSet.size&&[...want].every(x=>LTW.hlSet.has(x));if(same&&LTW.hl&&LTW.hl.readyState<2)return;
+  const sub=(ws,k,on)=>{const [type,coin]=k.split('|');try{ws.send(JSON.stringify({method:on?'subscribe':'unsubscribe',subscription:{type,coin}}))}catch(e){}};
+  if(LTW.hl&&LTW.hl.readyState===1){for(const k of want)if(!LTW.hlSet.has(k))sub(LTW.hl,k,true);for(const k of LTW.hlSet)if(!want.has(k))sub(LTW.hl,k,false);LTW.hlSet=new Set(want);return}
+  try{LTW.hl&&LTW.hl.close()}catch(e){}LTW.hl=null;LTW.hlSet=new Set(want);if(!want.size)return;let ws;try{ws=new WebSocket('wss://api.hyperliquid.xyz/ws')}catch(e){return}LTW.hl=ws;
+  ws.onopen=()=>{for(const k of LTW.hlSet)sub(ws,k,true)};
+  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}LTW.hlOk=Date.now();const nb2=nm=>{for(const [b,n] of S.hlName)if(n===nm)return b;return null};
+   if(m.channel==='trades'&&Array.isArray(m.data)){const x=m.data[m.data.length-1];if(!x)return;const b=nb2(x.coin);if(!b)return;const p=+x.px/mulOf(x.coin),o=S.lt.get(b);S.lt.set(b,{p,t:Date.now(),buy:x.side==='B',prev:o?.p??p,src:'Hyperliquid'})}
+   if(m.channel==='l2Book'&&m.data?.levels){const b=nb2(m.data.coin);if(!b||b!==plCoin())return;const M=mulOf(m.data.coin),L=m.data.levels;S.plb={t:Date.now(),b,d:{B:L[0].map(x=>({p:+x.px/M,q:+x.sz*M})),A:L[1].map(x=>({p:+x.px/M,q:+x.sz*M})),src:'Hyperliquid · en vivo'}};S.ltBkDirty=true}};
+  ws.onclose=()=>{if(LTW.hl===ws){LTW.hl=null;setTimeout(ltSync,3000)}};ws.onerror=()=>{try{ws.close()}catch(e){}}}
+function ltClose(){for(const k of ['bn','hl']){try{LTW[k]&&LTW[k].close()}catch(e){}LTW[k]=null;LTW[k+'Set']=new Set()}}
+document.addEventListener('visibilitychange',()=>setTimeout(ltSync,300));addEventListener('hashchange',()=>setTimeout(ltSync,300));setInterval(ltSync,4000);setTimeout(ltSync,2500);
+/* simulador y gráfica usan el tick en vivo */
+{const _sr2=simRef;simRef=async function(b){const p=livePx(b);if(ok(p))return {t:Date.now(),p,src:'en vivo · '+(S.lt.get(b)?.src||'')};return _sr2.apply(this,arguments)}}
+/* ---------- pintar en pantalla (máx. 4 veces por segundo) ---------- */
+const ltFlash=(el,up)=>{if(!el)return;el.classList.remove('fl-up','fl-dn');void 0;requestAnimationFrame(()=>el.classList.add(up?'fl-up':'fl-dn'))};
+let ltSimT=0,ltSaveT=0;
+setInterval(()=>{if(document.hidden)return;const now=Date.now(),h=location.hash;
+  // BTC arriba
+  const bp=livePx('BTC');if(ok(bp)){const el=$('#now .nc[data-go="btc"] b');if(el&&el.firstChild&&el.firstChild.nodeType===3){const t=strip(px(bp))+' ';if(el.firstChild.textContent!==t){const up=bp>=(S.ltLastBtc||bp);el.firstChild.textContent=t;ltFlash(el,up);S.ltLastBtc=bp}}}
+  // Moneda: precio grande
+  if(h==='#moneda'&&S.coin){const p=livePx(S.coin),el=$('#c-head .big');if(ok(p)&&el){const t=px(p);if(el.textContent!==t){const up=p>=(S.ltLastC||p);el.textContent=t;ltFlash(el,up);S.ltLastC=p}}}
+  // Planear trade: precio y libro
+  if(h==='#plan'){const b=plCoin(),p=plBookMid()??livePx(b),el=$('#pl-px');if(ok(p)&&el){const t=`Ahora: ${strip(px(p))} · ${plBookMid()?"libro en vivo":"en vivo"}`;if(el.textContent!==t){el.textContent=t;ltFlash(el,p>=(S.ltLastP||p));S.ltLastP=p}}
+   if(S.ltBkDirty){S.ltBkDirty=false;try{plBookPaint()}catch(e){}}
+   if(S.pl.otype==='mkt'&&ok(p)&&Math.abs(p/(+S.pl.entry||p)-1)>2e-4&&!plBookMid()){S.pl.entry=+p.toPrecision(6);const i=$('#v-plan [data-k="entry"]');if(i&&document.activeElement!==i)i.value=S.pl.entry}}
+  // gráfica
+  if(S.pc?.on&&S.pc.last){const p=livePx(S.pc.b);if(ok(p)){const L=S.pc.last;L.close=p;L.high=Math.max(L.high,p);L.low=Math.min(L.low,p);try{S.pc.cs.update({...L})}catch(e){}}}
+  // trades simulados: cada tick revisa SL/TP/liquidación y mueve PNL (cada 0.5 s)
+  if(now-ltSimT>=500&&S.sim.open.length){ltSimT=now;let any=false;for(const s of [...S.sim.open]){const p=livePx(s.b);if(!ok(p)||p===s.last)continue;const prev=s.last;s.src='en vivo · '+(S.lt.get(s.b)?.src||'');const closed=simStep(s,p,now);any=true;
+     if(h==='#plan'){if(closed){try{simRender()}catch(e){}continue}const c=document.querySelector(`.simc[data-id="${s.id}"]`);if(!c||c.contains(document.activeElement)||S.simEd===s.id||S.simMg===s.id)continue;const tmp=document.createElement('div');tmp.innerHTML=simCard(s);const n=tmp.firstElementChild;if(!n)continue;c.replaceWith(n);ltFlash(n.querySelector('.spn')||n,p>=prev)}}
+   if(any&&now-ltSaveT>5000){ltSaveT=now;simSave()}}
+},250);
 
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
