@@ -3905,7 +3905,7 @@ function tgCalc(cd,side,p){if(!cd||cd.length<30)return null;const n=cd.length,is
   if(isS?sl<=p*1.002:sl>=p*.998){sl=isS?p+atr:p-atr;slL='precio '+(isS?'+':'−')+' 1 ATR'}
   const risk=Math.abs(sl-p);tp.splice(3);tp.forEach(t=>t.rr=Math.abs(t.p-p)/risk);
   let mag=null;try{const pts=liqMap(cd,50).filter(x=>x.s===(isS?'L':'S')&&(isS?x.p<p&&x.p>p*.8:x.p>p&&x.p<p*1.2)),B=new Map();
-   for(const x of pts){const k=Math.round(Math.log(x.p)/.005);B.set(k,(B.get(k)||0)+x.n)}let bk=null,bv=0;for(const [k,v] of B)if(v>bv){bv=v;bk=k}if(bk!=null&&bv>0){const mp=Math.exp(bk*.005),all=liqMap(cd,50),tot=all.reduce((a,x)=>a+x.n,0),cum=pts.filter(x=>isS?x.p>=mp*(1-.0025):x.p<=mp*(1+.0025)).reduce((a,x)=>a+x.n,0);mag={p:mp,n:bv,sh:tot>0?bv/tot:null,cumSh:tot>0?cum/tot:null}}}catch(e){}
+   for(const x of pts){const k=Math.round(Math.log(x.p)/.005);B.set(k,(B.get(k)||0)+x.n)}let bk=null,bv=0;for(const [k,v] of B)if(v>bv){bv=v;bk=k}if(bk!=null&&bv>0){const mp=Math.exp(bk*.005),all=liqMap(cd,50),tot=all.reduce((a,x)=>a+x.n,0),cum=pts.filter(x=>isS?x.p>=mp*(1-.0025):x.p<=mp*(1+.0025)).reduce((a,x)=>a+x.n,0);mag={p:mp,p0:p,n:bv,sh:tot>0?bv/tot:null,cumSh:tot>0?cum/tot:null}}}catch(e){}
   if(mag&&fav(mag.p)&&!tp.some(t=>Math.abs(t.p/mag.p-1)<.003)){tp.push({p:mag.p,l:'imán de liquidaciones',rr:Math.abs(mag.p-p)/risk});tp.sort((x,y)=>Math.abs(x.p-p)-Math.abs(y.p-p));tp.splice(4)}
   return{side,p,tp,sl,slL,atr,mag,t:Date.now()}}
 function tgBox(t,key,mini){if(!t)return `<div class="tgt mut">🎯 Targets: N/D (faltan velas de 1 h)</div>`;S.tgC.set(key,t);const isS=t.side==='S',d=x=>`${((x-t.p)/t.p*100).toFixed(2)}%`;
@@ -4695,6 +4695,37 @@ async function shLwc(){const box=S.shWrap?.querySelector('#shc-lw');if(!box)retu
 /* dinero estimado que se liquidaría en el imán: reparte el OI real según el mapa de liquidaciones estimado */
 function magUsd(m,key){const b=String(key||'').split('|')[0],oi=uRows().find(x=>x.b===b)?.oi;if(!m||!ok(m.sh))return '';if(!ok(oi)||!(oi>0))return '<br><span class="mut">💵 Monto a liquidar: N/D (falta el OI de esta moneda)</span>';
   const z=oi*m.sh,c=ok(m.cumSh)?oi*m.cumSh:null;return `<br>💵 ≈ <b>${esc(strip(usd(z)))}</b> se liquidarían en esa zona${c&&c>z*1.05?` · ≈ <b>${esc(strip(usd(c)))}</b> en todo el camino hasta ahí`:''} <span class="mut">(estimado: ${(m.sh*100).toFixed(1)}% del OI de ${esc(strip(usd(oi)))}, no es dato exacto)</span>`}
+
+/* =====================================================================
+   Motor de liquidaciones v2: OI hora por hora (Binance) + camino del precio + 2 perfiles de apalancamiento → rango
+   ===================================================================== */
+S.lqE=new Map();S.lqBusy=new Set();
+const LQ_PROF={baja:[[2,.15],[3,.15],[5,.25],[10,.25],[20,.12],[25,.05],[50,.02],[100,.01]],alta:[[3,.05],[5,.15],[10,.3],[20,.2],[25,.12],[50,.1],[100,.08]]};
+async function liqEst(b){const c=S.lqE.get(b);if(c&&Date.now()-c.t<10*6e4)return c;if(S.lqBusy.has(b))return c||null;const sym=S.crow.get(b)?.binance?.sym;if(!sym){const o={t:Date.now(),nd:'sin historial de OI por hora (no está en Binance)'};S.lqE.set(b,o);return o}
+  S.lqBusy.add(b);try{const B='https://fapi.binance.com',q=`symbol=${encodeURIComponent(sym)}&period=1h&limit=168`;
+   const [oiH,tk,kl]=await Promise.all([getJ(`${B}/futures/data/openInterestHist?${q}`),getJ(`${B}/futures/data/takerlongshortRatio?${q}`).catch(()=>[]),getJ(`${B}/fapi/v1/klines?symbol=${encodeURIComponent(sym)}&interval=1h&limit=170`)]);
+   const M=mulOf(sym),K=new Map((kl||[]).map(k=>[+k[0],{h:+k[2]/M,l:+k[3]/M,c:+k[4]/M}])),T=new Map((tk||[]).map(x=>[+x.timestamp,(+x.buyVol)/((+x.buyVol)+(+x.sellVol)||1)]));
+   const R=(oiH||[]).map(x=>{const ts=+x.timestamp,ks=Math.floor(ts/36e5)*36e5,k=K.get(ks)||K.get(ks-36e5);return k?{t:ts,oi:+x.sumOpenInterestValue,k,lb:T.get(ts)??.5}:null}).filter(Boolean);
+   if(R.length<24)throw new Error('pocos datos');const n=R.length;
+   // supervivencia por cierres (cuando baja el OI se cierran posiciones en proporción)
+   const f=R.map((r,i)=>i?Math.max(0,Math.min(1,1-Math.max(0,R[i-1].oi-r.oi)/(R[i-1].oi||1))):1),surv=new Array(n).fill(1);for(let i=n-2;i>=0;i--)surv[i]=surv[i+1]*f[i+1];
+   const sufLo=new Array(n+1).fill(Infinity),sufHi=new Array(n+1).fill(-Infinity);for(let i=n-1;i>=0;i--){sufLo[i]=Math.min(sufLo[i+1],R[i].k.l);sufHi[i]=Math.max(sufHi[i+1],R[i].k.h)}
+   const ml=S.hlMeta?.get?.(S.hlName.get(b))?.maxLev||50,mm=Math.min(.01,.5/ml),res={};
+   for(const [pn,prof] of Object.entries(LQ_PROF)){const P=[];let open=0;
+    for(let i=0;i<n;i++){const add=i===0?R[0].oi:Math.max(0,R[i].oi-R[i-1].oi);if(!(add>0))continue;const k=R[i].k,e=(k.h+k.l+2*k.c)/4,lb=Math.min(.75,Math.max(.25,R[i].lb)),lo=sufLo[i+1],hi=sufHi[i+1];
+     for(const [L,w] of prof){if(L>ml)continue;const v=add*w*surv[i],pl=e*(1-1/L+mm),ps=e*(1+1/L-mm);if(!(lo<=pl)){P.push({p:pl,s:'L',v:v*lb});open+=v*lb}if(!(hi>=ps)){P.push({p:ps,s:'S',v:v*(1-lb)});open+=v*(1-lb)}}}
+    res[pn]={P,open}}
+   const oiTot=uRows().find(x=>x.b===b)?.oi,oiBn=R[n-1].oi,scale=ok(oiTot)&&oiTot>0&&oiBn>0?oiTot/oiBn:1;
+   const o={t:Date.now(),res,scale,oiBn,oiTot,n,sym};S.lqE.set(b,o);if(location.hash==='#senales')setTimeout(()=>{try{pzRender()}catch(e){}},50);return o}
+  catch(e){const o={t:Date.now()-8*6e4,nd:'no se pudo leer el OI por hora de Binance'};S.lqE.set(b,o);return o}finally{S.lqBusy.delete(b)}}
+function lqSum(o,side,a,z){const out=[];for(const k of ['baja','alta']){const P=o.res[k].P;let s=0;for(const x of P)if(x.s===side&&x.p>=a&&x.p<=z)s+=x.v;out.push(s*o.scale)}return [Math.min(...out),Math.max(...out)]}
+const usdR=([a,z])=>a>0&&z/a>1.15?`${strip(usd(a))}–${strip(usd(z))}`:strip(usd((a+z)/2));
+magUsd=function(m,key){const [b,sd]=String(key||'').split('|');if(!m)return '';const o=S.lqE.get(b);
+  if(!o||(!o.res&&!o.nd)){liqEst(b);return '<br><span class="mut">💵 Calculando cuánto dinero se liquidaría…</span>'}if(Date.now()-o.t>10*6e4)liqEst(b);
+  if(o.nd)return `<br><span class="mut">💵 Monto a liquidar: N/D (${esc(o.nd)})</span>`;
+  const p=m.p0||uRows().find(x=>x.b===b)?.p||m.p,side=sd==='L'?'S':sd==='S'?'L':(m.p>p?'S':'L'),zA=m.p*(1-.004),zZ=m.p*(1+.004),zone=lqSum(o,side,zA,zZ),path=side==='S'?lqSum(o,side,p,zZ):lqSum(o,side,zA,p);
+  return `<br>💵 ≈ <b>${esc(usdR(zone))}</b> se liquidarían en esa zona · ≈ <b>${esc(usdR(path))}</b> en todo el camino hasta ahí <span class="mut">(modelo con el OI hora por hora de Binance de los últimos ${Math.round(o.n/24)} días, escalado al OI total ${esc(strip(usd(o.oiTot||o.oiBn)))} · rango = apalancamiento bajo vs alto · estimado)</span>`};
+
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
 S.lastSub=store.get('dr.lastsub',{});
