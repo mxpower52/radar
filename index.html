@@ -3905,7 +3905,7 @@ function tgCalc(cd,side,p){if(!cd||cd.length<30)return null;const n=cd.length,is
   if(isS?sl<=p*1.002:sl>=p*.998){sl=isS?p+atr:p-atr;slL='precio '+(isS?'+':'−')+' 1 ATR'}
   const risk=Math.abs(sl-p);tp.splice(3);tp.forEach(t=>t.rr=Math.abs(t.p-p)/risk);
   let mag=null;try{const pts=liqMap(cd,50).filter(x=>x.s===(isS?'L':'S')&&(isS?x.p<p&&x.p>p*.8:x.p>p&&x.p<p*1.2)),B=new Map();
-   for(const x of pts){const k=Math.round(Math.log(x.p)/.005);B.set(k,(B.get(k)||0)+x.n)}let bk=null,bv=0;for(const [k,v] of B)if(v>bv){bv=v;bk=k}if(bk!=null&&bv>0)mag={p:Math.exp(bk*.005),n:bv}}catch(e){}
+   for(const x of pts){const k=Math.round(Math.log(x.p)/.005);B.set(k,(B.get(k)||0)+x.n)}let bk=null,bv=0;for(const [k,v] of B)if(v>bv){bv=v;bk=k}if(bk!=null&&bv>0){const mp=Math.exp(bk*.005),all=liqMap(cd,50),tot=all.reduce((a,x)=>a+x.n,0),cum=pts.filter(x=>isS?x.p>=mp*(1-.0025):x.p<=mp*(1+.0025)).reduce((a,x)=>a+x.n,0);mag={p:mp,n:bv,sh:tot>0?bv/tot:null,cumSh:tot>0?cum/tot:null}}}catch(e){}
   if(mag&&fav(mag.p)&&!tp.some(t=>Math.abs(t.p/mag.p-1)<.003)){tp.push({p:mag.p,l:'imán de liquidaciones',rr:Math.abs(mag.p-p)/risk});tp.sort((x,y)=>Math.abs(x.p-p)-Math.abs(y.p-p));tp.splice(4)}
   return{side,p,tp,sl,slL,atr,mag,t:Date.now()}}
 function tgBox(t,key,mini){if(!t)return `<div class="tgt mut">🎯 Targets: N/D (faltan velas de 1 h)</div>`;S.tgC.set(key,t);const isS=t.side==='S',d=x=>`${((x-t.p)/t.p*100).toFixed(2)}%`;
@@ -3913,7 +3913,7 @@ function tgBox(t,key,mini){if(!t)return `<div class="tgt mut">🎯 Targets: N/D 
   if(mini)return `<div class="tgm">${t.tp.length?t.tp.map((x,i)=>`TP${i+1} <b>${esc(strip(px(x.p)))}</b> <small>${x.rr.toFixed(1)}R</small>`).join(' · '):'TP N/D'}<br>SL <b class="dn">${esc(strip(px(t.sl)))}</b> <button class="btn tgb" data-tgp="${esc(key)}">Planear</button></div>`;
   return `<div class="tgt"><div class="tgh">🎯 Targets ${isS?'<span class="dn">short</span>':'<span class="up">long</span>'} <span class="mut">(estimado con velas de 1 h · desde ${esc(strip(px(t.p)))})</span></div>
    <div class="tgg">${t.tp.map((x,i)=>`<div><span>TP${i+1} · ${esc(x.l)}</span><b>${esc(strip(px(x.p)))}</b><small>${d(x.p)} · R:R ${x.rr.toFixed(1)}</small></div>`).join('')}<div><span>SL sugerido</span><b class="dn">${esc(strip(px(t.sl)))}</b><small>${d(t.sl)} · ${esc(t.slL||'')}</small></div></div>
-   ${t.mag?`<div class="tgx">🧲 Imán: liquidaciones de ${isS?'longs':'shorts'} amontonadas cerca de <b>${esc(strip(px(t.mag.p)))}</b> (${d(t.mag.p)}, Mapa liq. estimado)</div>`:''}${w?`<div class="tgx w">${esc(w)}</div>`:''}
+   ${t.mag?`<div class="tgx">🧲 Imán: liquidaciones de ${isS?'longs':'shorts'} amontonadas cerca de <b>${esc(strip(px(t.mag.p)))}</b> (${d(t.mag.p)}, Mapa liq. estimado)${magUsd(t.mag,key)}</div>`:''}${w?`<div class="tgx w">${esc(w)}</div>`:''}
    ${t.tp.length?`<button class="btn tgb" data-tgp="${esc(key)}">Planear con estos targets</button>`:''}</div>`}
 function tgPlan(key){const t=S.tgC.get(key);if(!t)return;const b=key.split('|')[0],tp=t.tp[1]||t.tp[0];S.pl.coin=b;S.pl.side=t.side;S.pl.entry='';S.pl.sl=+t.sl.toPrecision(6);S.pl.tp=tp?+tp.p.toPrecision(6):'';S.pl.tpsl=true;plSave();emHide();location.hash='plan'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tgp]');if(b){e.preventDefault();e.stopPropagation();tgPlan(b.dataset.tgp)}},true);
@@ -4691,6 +4691,10 @@ async function shLwc(){const box=S.shWrap?.querySelector('#shc-lw');if(!box)retu
   const tip=S.shWrap.querySelector('#shc-tip'),byT=new Map(T.map((t,i)=>[t,H[i]]));ch.subscribeCrosshairMove(p=>{if(!tip)return;const h=p&&p.time!=null?byT.get(p.time):null;if(!h){tip.innerHTML='Toca la gráfica para ver cada trade';return}
    tip.innerHTML=`<b>${esc(h.b)}</b> ${h.auto?'🤖':'👤'} <span class="${h.side==='L'?'up':'dn'}">${h.side==='L'?'Long':'Short'} ${h.lev}x</span> · <b class="${h.total>=0?'up':'dn'}">${h.total>=0?'+':'−'}${esc(strip(usd2(Math.abs(h.total))))}</b> · ${esc(h.why||'')} · ${esc(new Date(h.t1).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}`})}
 
+
+/* dinero estimado que se liquidaría en el imán: reparte el OI real según el mapa de liquidaciones estimado */
+function magUsd(m,key){const b=String(key||'').split('|')[0],oi=uRows().find(x=>x.b===b)?.oi;if(!m||!ok(m.sh))return '';if(!ok(oi)||!(oi>0))return '<br><span class="mut">💵 Monto a liquidar: N/D (falta el OI de esta moneda)</span>';
+  const z=oi*m.sh,c=ok(m.cumSh)?oi*m.cumSh:null;return `<br>💵 ≈ <b>${esc(strip(usd(z)))}</b> se liquidarían en esa zona${c&&c>z*1.05?` · ≈ <b>${esc(strip(usd(c)))}</b> en todo el camino hasta ahí`:''} <span class="mut">(estimado: ${(m.sh*100).toFixed(1)}% del OI de ${esc(strip(usd(oi)))}, no es dato exacto)</span>`}
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
 S.lastSub=store.get('dr.lastsub',{});
