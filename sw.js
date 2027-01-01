@@ -1,5 +1,5 @@
 /* DEX Perps Radar · guarda la app en el teléfono para abrir rápido. Los datos de mercado nunca se guardan aquí. */
-const V='radar-v3';
+const V='radar-v4';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
@@ -11,5 +11,5 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
 // al tocar una notificación: abre la app en la moneda o la noticia
 self.addEventListener('notificationclick',e=>{e.notification.close();const g=e.notification.data||{};e.waitUntil((async()=>{
   const cl=await self.clients.matchAll({type:'window',includeUncontrolled:true});
-  if(cl.length){const c=cl[0];try{await c.focus()}catch(x){}c.postMessage({go:g});return}
+  if(cl.length){const c=cl[0];try{await c.focus()}catch(x){}try{c.postMessage({go:g})}catch(x){}try{if(c.navigate){const u=new URL(c.url);u.hash='go='+encodeURIComponent(JSON.stringify(g));await c.navigate(u.href)}}catch(x){}return}
   await self.clients.openWindow('./index.html#go='+encodeURIComponent(JSON.stringify(g)))})())});

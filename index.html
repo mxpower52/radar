@@ -101,7 +101,7 @@ body.pc-on{overflow:hidden}body.pc-on #nav{visibility:hidden}
 .mxwhy{margin-top:10px;font-size:12.5px;line-height:1.45}
 .mxbtns{display:flex;gap:8px;margin-top:12px}.mxbtns .btn{flex:1}
 @media (prefers-reduced-motion:reduce){.mxov,.mxsh{transition:none}}
-</style><style>.tapc{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:3px}.tapc:active{opacity:.6}</style></head>
+</style><style>.tapc{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:3px}.tapc:active{opacity:.6}</style><style>.bkdesc{font-size:13px;line-height:1.45;margin:0 0 6px}.bknote{font-size:11.5px;color:var(--mut);margin-bottom:6px}</style><style>#al-list .al[data-c]:not([data-c=""]){cursor:pointer}#al-list .al[data-c]:not([data-c=""]):active{background:rgba(255,255,255,.06)}</style></head>
 <body>
 <style>
 header{position:sticky;top:0;z-index:20;background:rgba(10,14,19,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
@@ -1640,7 +1640,7 @@ function renderCoinSide(){
   else $('#c-ven').innerHTML='<h3>Por exchange</h3>'+ND;
   const cb=S.cbook;
   $('#c-book').innerHTML=cb?(()=>{const r=[.1,.5,1,2,5].map(p=>[p,within(cb.b,p),within(cb.a,p)]),mx=Math.max(...r.flatMap(x=>[x[1],x[2]]),1);
-   return `<h3>Libro de órdenes · ${esc(S.cbookEx||'Hyperliquid')} ${frTag('coin:book',75e3)}</h3><div class="mono" style="margin-bottom:8px">Spread ${cb.sp.toFixed(4)}% · bid ${px(cb.b[0].p)} · ask ${px(cb.a[0].p)}</div>${r.map(([p,bd,ad])=>`<div style="font-size:12px;color:var(--mut);margin-top:6px">±${p}%</div><div class="brow" style="grid-template-columns:50px minmax(0,1fr) 90px"><span class="up">Bids</span><div class="bar"><i style="width:${bd/mx*100}%;background:var(--up)"></i></div><span class="num">${cb.rb<p?'≥':''}${usd(bd)}</span></div><div class="brow" style="grid-template-columns:50px minmax(0,1fr) 90px"><span class="dn">Asks</span><div class="bar"><i style="width:${ad/mx*100}%;background:var(--dn)"></i></div><span class="num">${cb.ra<p?'≥':''}${usd(ad)}</span></div>`).join('')}<p class="note">${S.cbookEx==='Hyperliquid'?'Combina 4 agrupaciones del libro de Hyperliquid.':'Libro de '+esc(S.cbookEx||'')+' (la moneda no está en Hyperliquid).'} Alcance real: −${cb.rb.toFixed(1)}% / +${cb.ra.toFixed(1)}%. “≥” = el rango pasa del alcance.</p>`})():'<h3>Libro de órdenes</h3>'+ND;
+   return `<h3>Libro de órdenes · ${esc(S.cbookEx||'Hyperliquid')} ${frTag('coin:book',75e3)}</h3><div class="mono" style="margin-bottom:6px">Spread ${cb.sp.toFixed(4)}% · bid ${px(cb.b[0].p)} · ask ${px(cb.a[0].p)}</div><div id="c-bkdesc" class="bkdesc">${bkDescHTML(b)}</div><div class="bknote">${S.cbookEx==='Hyperliquid'?'Combina 4 agrupaciones del libro de Hyperliquid.':'Libro de '+esc(S.cbookEx||'')+' (la moneda no está en Hyperliquid).'} Alcance real: −${cb.rb.toFixed(1)}% / +${cb.ra.toFixed(1)}%. “≥” = el rango pasa del alcance.</div>${r.map(([p,bd,ad])=>`<div style="font-size:12px;color:var(--mut);margin-top:6px">±${p}%</div><div class="brow" style="grid-template-columns:50px minmax(0,1fr) 90px"><span class="up">Bids</span><div class="bar"><i style="width:${bd/mx*100}%;background:var(--up)"></i></div><span class="num">${cb.rb<p?'≥':''}${usd(bd)}</span></div><div class="brow" style="grid-template-columns:50px minmax(0,1fr) 90px"><span class="dn">Asks</span><div class="bar"><i style="width:${ad/mx*100}%;background:var(--dn)"></i></div><span class="num">${cb.ra<p?'≥':''}${usd(ad)}</span></div>`).join('')}`})():'<h3>Libro de órdenes</h3>'+ND;
 }
 function liqText(){if(!S.liq||!S.cd)return '<p class="note">Liquidaciones reales: escanea en Top traders para verlas aquí.</p>';const last=S.cd[S.cd.length-1].c;
   const L=S.liq.filter(q=>q.s==='L'),Sh=S.liq.filter(q=>q.s==='S'),near=(a,f)=>a.filter(f).sort((x,y)=>Math.abs(x.p-last)-Math.abs(y.p-last))[0];
@@ -2854,7 +2854,7 @@ function fire(key,cool,{t,d,c,lvl,u},quiet){const now=Date.now(),last=S.alFired.
   const o={};for(const [k,v] of S.alFired)if(now-v<864e5)o[k]=v;store.set('dr.alfired',o);
   if(!quiet&&!(c&&S.topN&&!inTop(c)))ping(t,d,key,c,u);
   renderNow();if(location.hash==='#alertas')renderAlerts();return true}
-function goTarget(coin,url){if(url){try{window.open(url,'_blank','noopener')}catch(e){}if(coin)openCoin(coin);return}if(coin)openCoin(coin);else location.hash='alertas'}
+function goTarget(coin,url){const k=(coin||'')+'|'+(url||'');if(S.goLast&&S.goLast.k===k&&Date.now()-S.goLast.t<4000)return;S.goLast={k,t:Date.now()};if(url){try{window.open(url,'_blank','noopener')}catch(e){}if(coin)openCoin(coin);return}if(coin)openCoin(coin);else location.hash='alertas'}
 function ping(t,d,tag,coin,url){beep();try{if(!('Notification' in window)||Notification.permission!=='granted')return;const data={coin:coin||'',url:url||''};
   /* v108: notificación por el service worker (funciona en la app del iPhone); al tocarla abre la moneda o la noticia */
   if(navigator.serviceWorker?.controller){navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:d,tag:String(tag),data,icon:undefined})).catch(()=>{const n=new Notification(t,{body:d,tag});n.onclick=()=>{try{window.focus()}catch(e){}goTarget(coin,url);try{n.close()}catch(e){}}});return}
@@ -4517,7 +4517,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#pl-chart')){pcOpen()
 addEventListener('hashchange',()=>{if(S.pc.on&&location.hash!=='#plan')pcClose()});
 {const _po=plOut;plOut=function(){_po.apply(this,arguments);if(S.pc.on){if(plCoin()!==S.pc.b){S.pc.b=plCoin();pcPaintIv();pcBuild()}else pcLines()}}}
 {const _bp2=plBookPaint;plBookPaint=function(){_bp2.apply(this,arguments);if(S.pc.on){pcBook();pcLines()}}}
-const APP_V='v109';
+const APP_V='v110';
 /* aviso de versión nueva: compara con el archivo publicado y ofrece actualizar con un toque */
 async function verCheck(){if(location.protocol!=='https:')return;try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP_V='(v\d+)'/);if(m&&m[1]!==APP_V&&!document.getElementById('upd-bar')){document.body.insertAdjacentHTML('beforeend',`<button id="upd-bar" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:500;padding:10px 16px;border-radius:999px;border:0;background:#3ef0b0;color:#06130e;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)">⬆️ Hay versión nueva (${m[1]}) · toca para actualizar</button>`);document.getElementById('upd-bar').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())}}}catch(e){}}
 setTimeout(verCheck,4000);setInterval(verCheck,10*6e4);
@@ -5137,7 +5137,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')shDetClose()});
 /* v108: tocar el nombre de una moneda (historial, decisiones del automático) abre la moneda */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-coin]');if(!t||t.closest('.mxov'))return;const b=t.dataset.coin;if(!b)return;e.preventDefault();e.stopPropagation();openCoin(b)},true);
 /* alertas de noticias en la lista: abren la noticia */
-document.addEventListener('click',e=>{const r=e.target.closest('#al-list .al');if(!r)return;const a=S.alerts.find(x=>x.u&&r.textContent.includes(x.t)&&(x.c||'')===(r.dataset.c||''));if(a&&a.u){e.preventDefault();e.stopPropagation();goTarget(a.c,a.u)}},true);
+document.addEventListener('click',e=>{const r=e.target.closest('#al-list .al');if(!r||e.target.closest('button,a'))return;const a=S.alerts.find(x=>x.u&&r.textContent.includes(x.t)&&(x.c||'')===(r.dataset.c||''));if(a&&a.u){e.preventDefault();e.stopPropagation();goTarget(a.c,a.u);return}const c=r.dataset.c;if(c){e.preventDefault();e.stopPropagation();openCoin(c)}},true);
+
+
+/* v110: descripción de la moneda debajo del spread (pestaña Libro de órdenes) */
+function bkDescHTML(b){const cg=S.cgD.get(b);if(!cg){cgInfo(b).then(()=>{const el=$('#c-bkdesc');if(el&&S.coin===b)el.innerHTML=bkDescHTML(b)}).catch(()=>{});return '<span class="mut">Buscando qué es '+esc(b)+'…</span>'}
+  if(cg.desc)return `<b>${esc(cg.name)}</b>${cg.rank?` <span class="mut">(#${cg.rank})</span>`:''}: ${esc(cg.desc)}${cg.en?' <span class="mut">(en inglés)</span>':''}`;
+  if(cg.mis)return `⚠️ En CoinGecko “${esc(b)}” es ${cg.seen.map(x=>esc(x.name)).join(' o ')}, pero el precio no coincide: este ${esc(b)} es otro activo (probablemente una acción o pre-IPO).`;
+  return '<span class="mut">Descripción: N/D (no se encontró en CoinGecko)</span>'}
 
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
