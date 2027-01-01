@@ -2499,7 +2499,7 @@ function chartExtras(X,y,lo,hi,cd,cw){let g='';const n=cd.length,ms=IVS[S.iv][0]
   const bins=new Map();for(const q of S.liqs){if(q.b!==S.coin||q.u<S.liqTh)continue;const i=idx(q.t);if(i<0)continue;const o=bins.get(i)||{L:0,S:0};o[q.s]+=q.u;bins.set(i,o)}
   let nL=0;for(const [i,o] of bins)for(const sd of ['L','S']){if(!o[sd])continue;nL++;const x=X(i),yy=sd==='L'?y(cd[i].l)+26:y(cd[i].h)-26,r=clamp(4+Math.log10(o[sd]/S.liqTh)*3,4,12);
    g+=`<path d="M${x},${yy-r}L${x+r},${yy}L${x},${yy+r}L${x-r},${yy}Z" fill="#ffc876" stroke="#06080f" stroke-width="1"><title>${sd==='L'?'Longs':'Shorts'} liquidados en esta vela: ${esc(strip(usd(o[sd])))}</title></path>`}
-  if(nL)g+=`<text x="${cw}" y="30" text-anchor="end" fill="#ffc876" font-size="11">◆ liquidaciones ≥ ${esc(strip(usd(S.liqTh)))} desde que abriste</text>`;
+  if(nL)g+=`<text x="8" y="${(y(lo)-6).toFixed(1)}" fill="#ffc876" font-size="9.5" opacity=".8">◆ liquidaciones ≥ ${esc(strip(usd(S.liqTh)))} desde que abriste</text>`;
   return g}
 
 /* ---------- #7 Long vs Short en Moneda ---------- */
@@ -4264,7 +4264,7 @@ function lwBuild(key){lwDestroy();const LC=window.LightweightCharts,box=$('#c-lw
   for(const c of all)c.subscribeCrosshairMove(p=>{if(L.xs)return;L.xs=true;try{for(const o of all){if(o===c)continue;const ser=o===L.main?L.cand:Object.values(L.panes).find(q=>q.ch===o)?.s[0];if(!ser)continue;
       if(!p.time)o.clearCrosshairPosition();else{const v=L.val?.get(ser)?.get(p.time);if(v!=null)o.setCrosshairPosition(v,p.time,ser);else o.clearCrosshairPosition()}}lwLegend(p.time)}finally{L.xs=false}});
   S.lw=L;return L}
-function lwRender(){const box=$('#c-lwc'),svg=$('#c-svg');if(!box||!svg)return;const use=!S.lwcOff&&location.hash==='#moneda';let bk=$('#lw-back');if(S.lwcOff&&!bk){svg.insertAdjacentHTML('beforebegin','<button class="btn" id="lw-back" data-lwnew="1" style="margin:4px 0 6px;min-height:30px;font-size:12px">Ver gráfica nueva (tipo TradingView)</button>');bk=$('#lw-back')}if(bk)bk.hidden=!S.lwcOff;
+function lwRender(){const box=$('#c-lwc'),svg=$('#c-svg');if(!box||!svg)return;const use=!S.lwcOff&&location.hash==='#moneda';let bk=$('#lw-back');if(S.lwcOff&&!bk){(svg.closest('.fig')||svg).insertAdjacentHTML('beforebegin','<button class="btn" id="lw-back" data-lwnew="1" style="margin:4px 0 6px;min-height:30px;font-size:12px">Ver gráfica nueva (tipo TradingView)</button>');bk=$('#lw-back')}if(bk)bk.hidden=!S.lwcOff;
   if(!use){box.hidden=true;svg.style.display='';if($('#c-sub'))$('#c-sub').style.display='';if(S.lwcOff)lwDestroy();return}
   if(S.lwc.st===0)lwcLoad();if(S.lwc.st!==2){box.hidden=true;svg.style.display='';return}const cd=S.cd;if(!cd||cd.length<5)return;
   box.hidden=false;svg.style.display='none';if($('#c-sub'))$('#c-sub').style.display='none';
@@ -4880,6 +4880,27 @@ async function whyPaint(){const b=S.coin;if(!b)return;let el=$('#c-why');if(!el)
    <b style="font-size:13px">Noticias recientes</b>${news.length?`<ul class="flw">${news.map(n=>{const l=lab(n);return `<li>${l?`<span class="${/Alc/.test(l)?'up':/Baj/.test(l)?'dn':'mut'}">${esc(l)}</span> · `:''}${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>`:esc(n.title)} <span class="mut">· ${esc(n.src||'')} · ${when(n.t)}</span></li>`}).join('')}</ul>`:`<p class="mut" style="font-size:12.5px;margin:2px 0">${S.nw?.items?.length?'No hay noticias de esta moneda en los últimos días.':'Abre Inicio → Noticias una vez para cargar las noticias.'}</p>`}
    ${dl.items.length?'':'<p class="mut" style="font-size:12px;margin:6px 0 0">✅ Binance y Bybit no tienen fecha para quitar esta moneda.</p>'}`}
 {const _mt2=renderMTF;renderMTF=async function(){const r=await _mt2.apply(this,arguments);try{if(S.whyB!==S.coin||Date.now()-(S.whyT||0)>5*6e4){S.whyB=S.coin;S.whyT=Date.now();whyPaint()}}catch(e){}return r}}
+
+
+/* ---------- gráfica más limpia: mapa de liquidaciones como perfil a la derecha ---------- */
+liqHeat=function(cd,X,y,lo,hi,cw,bw,pt,ch){const n=cd.length;if(n<10||!(hi>lo))return '';
+  const NB=Math.max(40,Math.min(80,Math.round(ch/7))),bh=ch/NB,levs=[[10,.3],[25,.3],[50,.25],[100,.15]],alive=new Float64Array(NB),hits=new Map();
+  for(let i=0;i<n-1;i++){const k=cd[i],not=(+k.v||0)*k.c;if(!(not>0))continue;
+   for(const [L,w] of levs)for(const sd of [0,1]){const p=sd?k.c*(1+.9/L):k.c*(1-.9/L);if(p<lo||p>hi)continue;const bi=Math.min(NB-1,Math.max(0,Math.floor((hi-p)/(hi-lo)*NB)));let j=i+1;for(;j<n;j++)if(sd?cd[j].h>=p:cd[j].l<=p)break;
+    const a=not*w/2;if(j>=n)alive[bi]+=a;else{const key=bi+'|'+j;hits.set(key,(hits.get(key)||0)+a)}}}
+  const mx=Math.max(...alive);if(!(mx>0))return '';
+  const P=cd[n-1].c,pb=(hi-P)/(hi-lo)*NB,W=Math.min(120,cw*.26),x0=cw-W,o=S.lqE?.get?.(S.coin);if(!o&&S.coin)try{liqEst(S.coin)}catch(e){}
+  let g=`<defs><linearGradient id="lqS" x1="1" x2="0"><stop offset="0" stop-color="#ff5c7c" stop-opacity=".85"/><stop offset="1" stop-color="#ff5c7c" stop-opacity=".15"/></linearGradient><linearGradient id="lqL" x1="1" x2="0"><stop offset="0" stop-color="#3ef0b0" stop-opacity=".85"/><stop offset="1" stop-color="#3ef0b0" stop-opacity=".15"/></linearGradient></defs>`;
+  // perfil: barras horizontales pegadas a la derecha, largo = dinero que sigue vivo
+  for(let bi=0;bi<NB;bi++){const v=alive[bi];if(v<mx*.06)continue;const w=Math.max(2,Math.sqrt(v/mx)*W),S2=bi<pb;g+=`<rect x="${(cw-w).toFixed(1)}" y="${(pt+bi*bh+.5).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1,bh-1.5).toFixed(1)}" rx="1.5" fill="url(#${S2?'lqS':'lqL'})"/>`}
+  // ✕ solo donde el precio quemó las zonas más grandes
+  const hm=Math.max(0,...hits.values());[...hits].filter(([,a])=>a>=hm*.35).sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([key])=>{const [bi,j]=key.split('|').map(Number);g+=`<text x="${X(j).toFixed(1)}" y="${(pt+bi*bh+bh/2+4).toFixed(1)}" text-anchor="middle" fill="#ffc876" font-size="10" opacity=".75">✕</text>`});
+  // etiquetas: las 2 zonas más fuertes de cada lado, con línea tenue hasta las velas
+  const pick=side=>{const A=[];for(let bi=0;bi<NB;bi++)if((side==='S'?bi<pb-.5:bi>pb+.5)&&alive[bi]>=mx*.2)A.push({bi,v:alive[bi]});A.sort((a,b)=>b.v-a.v);const out=[];for(const x of A){if(out.some(y=>Math.abs(y.bi-x.bi)<=3))continue;out.push(x);if(out.length>=2)break}return out};
+  for(const side of ['S','L'])for(const x of pick(side)){const a=hi-(x.bi+1)*(hi-lo)/NB,z=hi-x.bi*(hi-lo)/NB,mid=(a+z)/2,d=(mid/P-1)*100,yy=pt+x.bi*bh+bh/2;let amt='';if(o?.res){const [m1,m2]=lqSum(o,side,a,z);if(m2>0)amt=`≈${strip(usd((m1+m2)/2))} `}
+    const who=side==='S'?'shorts':'longs',c=side==='S'?'#ff9db0':'#7ff0c4',msg=`${amt?'Aquí hay '+amt.trim()+' de':'Aquí se amontonan'} ${who} que se liquidarían si el precio ${side==='S'?'sube':'baja'} a ${strip(px(mid))} (${d>=0?'+':''}${d.toFixed(1)}%). El precio suele ir a buscar estas zonas. Es un estimado.`,t=`🧲 ${amt}${d>=0?'+':''}${d.toFixed(1)}%`;
+    g+=`<line x1="0" x2="${x0}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="${c}" stroke-opacity=".28" stroke-dasharray="2 4"/><g class="lqz" data-msg="${esc(msg)}" style="cursor:pointer"><rect x="${(x0-6-t.length*5.6).toFixed(1)}" y="${(yy-8).toFixed(1)}" width="${(t.length*5.6+4).toFixed(1)}" height="16" rx="5" fill="rgba(8,10,16,.82)" stroke="${c}" stroke-opacity=".4"/><text x="${x0-4}" y="${(yy+4).toFixed(1)}" text-anchor="end" fill="${c}" font-size="10" font-weight="600">${esc(t)}</text></g>`}
+  return g+`<text x="${cw-2}" y="${pt+ch-6}" text-anchor="end" fill="rgba(255,224,138,.7)" font-size="9.5">barras = liquidaciones vivas (estimado) · toca 🧲</text>`};
 
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
