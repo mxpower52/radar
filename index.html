@@ -4469,8 +4469,10 @@ document.addEventListener('click',e=>{if(e.target.closest('#pl-chart')){pcOpen()
 addEventListener('hashchange',()=>{if(S.pc.on&&location.hash!=='#plan')pcClose()});
 {const _po=plOut;plOut=function(){_po.apply(this,arguments);if(S.pc.on){if(plCoin()!==S.pc.b){S.pc.b=plCoin();pcPaintIv();pcBuild()}else pcLines()}}}
 {const _bp2=plBookPaint;plBookPaint=function(){_bp2.apply(this,arguments);if(S.pc.on){pcBook();pcLines()}}}
+const APP_V='v97';
 /* ---------- #90 velocidad: app guardada en el teléfono ---------- */
 try{if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
+try{const h=document.querySelector('.hd h1, header h1, h1');if(h&&!document.getElementById('appv'))h.insertAdjacentHTML('beforeend',` <small id="appv" style="font-size:11px;opacity:.45;font-weight:500">${APP_V}</small>`)}catch(e){}
 
 
 /* precio de mercado = mitad del libro en vivo (si está fresco) */
