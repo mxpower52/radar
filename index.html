@@ -4517,7 +4517,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#pl-chart')){pcOpen()
 addEventListener('hashchange',()=>{if(S.pc.on&&location.hash!=='#plan')pcClose()});
 {const _po=plOut;plOut=function(){_po.apply(this,arguments);if(S.pc.on){if(plCoin()!==S.pc.b){S.pc.b=plCoin();pcPaintIv();pcBuild()}else pcLines()}}}
 {const _bp2=plBookPaint;plBookPaint=function(){_bp2.apply(this,arguments);if(S.pc.on){pcBook();pcLines()}}}
-const APP_V='v108';
+const APP_V='v109';
 /* aviso de versión nueva: compara con el archivo publicado y ofrece actualizar con un toque */
 async function verCheck(){if(location.protocol!=='https:')return;try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP_V='(v\d+)'/);if(m&&m[1]!==APP_V&&!document.getElementById('upd-bar')){document.body.insertAdjacentHTML('beforeend',`<button id="upd-bar" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:500;padding:10px 16px;border-radius:999px;border:0;background:#3ef0b0;color:#06130e;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)">⬆️ Hay versión nueva (${m[1]}) · toca para actualizar</button>`);document.getElementById('upd-bar').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())}}}catch(e){}}
 setTimeout(verCheck,4000);setInterval(verCheck,10*6e4);
@@ -4903,10 +4903,15 @@ document.addEventListener('click',e=>{const z=e.target.closest?.('.lqz');if(!z)r
 
 /* ---------- #112 ¿Qué está pasando con esta moneda? ---------- */
 S.cgD=new Map();S.delist=new Map();
+function appPx(b){const l=S.lt.get(b)?.p;if(ok(l))return l;if(S.coin===b&&S.cd?.length)return S.cd[S.cd.length-1].c;const r=uRows().find(x=>x.b===b);return ok(r?.p)?r.p:ok(r?.px)?r.px:null}
 async function cgInfo(b){const c=S.cgD.get(b);if(c&&Date.now()-c.t<6*36e5)return c;let o={t:Date.now(),nd:true};
-  try{const q=await getJ(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(b)}`,{},10000),hit=(q.coins||[]).find(x=>String(x.symbol).toUpperCase()===b)||null;
-   if(hit){const d=await getJ(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(hit.id)}?localization=true&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false`,{},10000);
-    const raw=(d.description?.es||d.description?.en||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim(),sent=raw.split(/(?<=[.!?])\s+/).slice(0,2).join(' ');o={t:Date.now(),name:d.name,desc:sent.slice(0,320),cat:(d.categories||[]).filter(Boolean).slice(0,3),id:hit.id,rank:d.market_cap_rank||null}}}catch(e){o.err=String(e.message||e)}
+  try{const q=await getJ(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(b)}`,{},10000),hits=(q.coins||[]).filter(x=>String(x.symbol).toUpperCase()===b).slice(0,4);
+   /* v109: solo acepta la cripto si su precio coincide con el de la app (evita confundir, p. ej., ANT de Anthropic con Autonomi) */
+   const P=appPx(b),seen=[];let pick=null;
+   for(const hit of hits){const d=await getJ(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(hit.id)}?localization=true&tickers=false&market_data=true&community_data=false&developer_data=false&sparkline=false`,{},10000);
+    const cp=d.market_data?.current_price?.usd;seen.push({name:d.name,p:cp});if(!ok(P)||!ok(cp)||cp<=0||Math.abs(Math.log(cp/P))<Math.log(1.4)){pick=d;break}}
+   if(pick){const d=pick,raw=(d.description?.es||d.description?.en||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim(),sent=raw.split(/(?<=[.!?])\s+/).slice(0,2).join(' ');o={t:Date.now(),name:d.name,desc:sent.slice(0,320),en:!d.description?.es,cat:(d.categories||[]).filter(Boolean).slice(0,3),id:d.id,rank:d.market_cap_rank||null}}
+   else if(seen.length)o={t:Date.now(),mis:true,P,seen}}catch(e){o.err=String(e.message||e)}
   S.cgD.set(b,o);return o}
 async function delistInfo(b){const c=S.delist.get(b);if(c&&Date.now()-c.t<30*6e4)return c;const out={t:Date.now(),items:[]};
   try{if(!S.bnEI||Date.now()-S.bnEI.t>30*6e4){const j=await getJ('https://fapi.binance.com/fapi/v1/exchangeInfo',{},15000);S.bnEI={t:Date.now(),m:new Map((j.symbols||[]).map(x=>[x.symbol,x]))}}
@@ -4929,7 +4934,7 @@ async function whyPaint(){const b=S.coin;if(!b)return;let el=$('#c-why');if(!el)
   const when=t=>{const m=(Date.now()-t)/6e4;return m<60?`hace ${Math.round(m)} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`};
   el.innerHTML=`<h3 style="margin:0 0 6px">¿Qué está pasando con ${esc(b)}?</h3>
    ${dl.items.length?dl.items.map(x=>`<div class="stbig" style="margin:6px 0">⚠️ <b>${esc(x.ex)} ${esc(x.k)}</b>${x.t?` el <b>${esc(new Date(x.t).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}))}</b>`:''}. Cuando un exchange quita una moneda suele haber caídas fuertes y poca liquidez.</div>`).join(''):''}
-   <p style="margin:4px 0 8px;font-size:13.5px;line-height:1.5">${cg.desc?`<b>${esc(cg.name)}</b>${cg.rank?` <span class="mut">(#${cg.rank} por capitalización)</span>`:''}: ${esc(cg.desc)}`:'<span class="mut">Descripción: N/D (no se encontró en CoinGecko)</span>'}${cg.cat?.length?`<br><span class="mut">Categoría: ${esc(cg.cat.join(' · '))}</span>`:''}</p>
+   <p style="margin:4px 0 8px;font-size:13.5px;line-height:1.5">${cg.desc?`<b>${esc(cg.name)}</b>${cg.rank?` <span class="mut">(#${cg.rank} por capitalización)</span>`:''}: ${esc(cg.desc)}${cg.en?' <span class="mut">(en inglés, así viene de CoinGecko)</span>':''}`:cg.mis?`⚠️ <b>Ojo:</b> en CoinGecko “${esc(b)}” es ${cg.seen.map(x=>`<b>${esc(x.name)}</b> (${ok(x.p)?esc(strip(px(x.p))):'N/D'})`).join(' o ')}, pero aquí cotiza a <b>${esc(strip(px(cg.P)))}</b>. No es la misma: probablemente es otro activo con el mismo nombre (una acción, índice o pre-IPO). Descripción: N/D.`:'<span class="mut">Descripción: N/D (no se encontró en CoinGecko)</span>'}${cg.cat?.length?`<br><span class="mut">Categoría: ${esc(cg.cat.join(' · '))}</span>`:''}</p>
    <b style="font-size:13px">Por qué se mueve (datos de la app)</b><ul class="flw">${whyMove(b).map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="mut">Sin datos suficientes todavía.</li>'}</ul>
    <b style="font-size:13px">Noticias recientes</b>${news.length?`<ul class="flw">${news.map(n=>{const l=lab(n);return `<li>${l?`<span class="${/Alc/.test(l)?'up':/Baj/.test(l)?'dn':'mut'}">${esc(l)}</span> · `:''}${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>`:esc(n.title)} <span class="mut">· ${esc(n.src||'')} · ${when(n.t)}</span></li>`}).join('')}</ul>`:`<p class="mut" style="font-size:12.5px;margin:2px 0">${S.nw?.items?.length?'No hay noticias de esta moneda en los últimos días.':'Abre Inicio → Noticias una vez para cargar las noticias.'}</p>`}
    ${dl.items.length?'':'<p class="mut" style="font-size:12px;margin:6px 0 0">✅ Binance y Bybit no tienen fecha para quitar esta moneda.</p>'}`}
