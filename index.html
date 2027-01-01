@@ -3348,7 +3348,7 @@ function sxRender(){const q=$('#sx-q').value.trim().toUpperCase().replace(/[^A-Z
    ||(q?`<p class="mut">No está en la lista cargada.</p><button class="btn" data-c="${esc(q)}">Buscar ${esc(q)} igual</button>`:'<p class="mut">Cargando monedas…</p>')}
 $('#sx-open').addEventListener('click',sxOpen);$('#sx-close').addEventListener('click',sxClose);
 $('#sx-dr').addEventListener('click',e=>{if(e.target.id==='sx-dr'){sxClose();return}const c=e.target.closest('[data-c]');if(c){sxClose();openCoin(c.dataset.c)}});
-$('#sx-q').addEventListener('input',sxRender);
+
 $('#sx-q').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=$('#sx-q').value.trim().toUpperCase();const b=S.sxRes?.[0]?.b||q;if(b){sxClose();openCoin(b)}}if(e.key==='Escape')sxClose()});
 addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){e.preventDefault();sxOpen()}});
 
@@ -4367,13 +4367,15 @@ S.fav=store.get('dr.fav',[]);S.sxTab='all';S.sxMode='coin';
 const VNAME=Object.fromEntries([...VEN,...CEXV].map(v=>[v.id,v.n])),VCOL={hl:'#3ef0b0',dydx:'#6966ff',lighter:'#e5e7eb',aster:'#f0b90b',paradex:'#6ee7ff',gmx:'#418cf5',binance:'#f0b90b',bybit:'#f7a600',okx:'#e5e7eb',bitget:'#00f0ff',mexc:'#2f6bff',gate:'#2354e6',kucoin:'#24ae8f'};
 function sxRows(q){const out=[],fav=new Set(S.fav),U=uRows();let coins=q?U.filter(r=>r.b.includes(q)).sort((x,y)=>((y.b===q)-(x.b===q))||(y.b.startsWith(q)-x.b.startsWith(q))||((y.vol||0)-(x.vol||0))).slice(0,10):[...U].sort((x,y)=>(y.vol||0)-(x.vol||0)).slice(0,S.sxTab==='fav'?400:8);
   for(const r of coins){const V=[];const dx=S.rows.get(r.b)?.v||{};for(const [id,m] of Object.entries(dx))if(m&&ok(m.p))V.push({id,m});const cx=S.crow.get(r.b)||{};for(const [id,m] of Object.entries(cx))if(m&&ok(m.p))V.push({id,m});
-   V.sort((a,b)=>(b.m.vol||0)-(a.m.vol||0));for(const {id,m} of V){const k=r.b+'|'+id;if(S.sxTab==='fav'&&!fav.has(k))continue;out.push({b:r.b,id,k,p:m.p/mulV(r.b,id,m),chg:m.chg,sym:(m.sym||'').replace(/[-_]/g,'')||r.b+(id==='hl'||id==='dydx'?'USD':'USDT'),fav:fav.has(k)})}}
+   V.sort((a,b)=>(b.m.vol||0)-(a.m.vol||0));for(const {id,m} of V){try{const k=r.b+'|'+id;if(S.sxTab==='fav'&&!fav.has(k))continue;let mv=1;try{mv=mulV(r.b,id,m)||1}catch(e){}const p=m.p/mv;if(!ok(p))continue;out.push({b:r.b,id:String(id),k,p,chg:ok(m.chg)?m.chg:null,sym:String(m.sym||'').replace(/[-_]/g,'')||r.b+(id==='hl'||id==='dydx'?'USD':'USDT'),fav:fav.has(k)})}catch(e){}}}
   return out}
-sxRender=function(){const q=$('#sx-q').value.trim().toUpperCase().replace(/[^A-Z0-9:.]/g,''),R=sxRows(q).slice(0,60);
+sxRender=function(){const q=$('#sx-q').value.trim().toUpperCase().replace(/[^A-Z0-9:.]/g,'');let R=[];try{R=sxRows(q).slice(0,60)}catch(e){R=[]}const nU=uRows().length;
   let h=`<div class="sxtabs"><button class="${S.sxTab==='fav'?'on':''}" data-sxt="fav">Pares favoritos</button><button class="${S.sxTab==='all'?'on':''}" data-sxt="all">Todos los pares</button></div>`;
   if(!q&&S.sxTab==='all'&&S.recent?.length)h+=`<div class="rc sxrc"><span class="mut rcl">Recientes:</span>${rcHTML()}</div>`;
-  h+=R.map(x=>`<div class="sxr" data-sxb="${esc(x.b)}" data-sxid="${esc(x.id)}"><span class="sxbg" style="--c:${VCOL[x.id]||'#8b95a5'}">${esc((VNAME[x.id]||x.id).slice(0,2).toUpperCase())}</span><div class="sxn"><b>${esc(x.sym)}</b> <span class="mut">Perpetuo</span><small>${esc(VNAME[x.id]||x.id)}</small></div><div class="sxp"><b>${esc(strip(px(x.p)))}</b><small class="${(x.chg||0)>=0?'up':'dn'}">${ok(x.chg)?((x.chg>=0?'+':'')+x.chg.toFixed(2)+'%'):'N/D'}</small></div><button class="sxst ${x.fav?'on':''}" data-sxf="${esc(x.k)}" aria-label="Favorito">${x.fav?'★':'☆'}</button></div>`).join('')||`<p class="mut" style="padding:14px 4px">${S.sxTab==='fav'?'Toca ☆ en cualquier par para guardarlo aquí.':'Sin resultados.'}</p>`;
+  h+=R.map(x=>`<div class="sxr" data-sxb="${esc(x.b)}" data-sxid="${esc(x.id)}"><span class="sxbg" style="--c:${VCOL[x.id]||'#8b95a5'}">${esc((VNAME[x.id]||x.id).slice(0,2).toUpperCase())}</span><div class="sxn"><b>${esc(x.sym)}</b> <span class="mut">Perpetuo</span><small>${esc(VNAME[x.id]||x.id)}</small></div><div class="sxp"><b>${esc(strip(px(x.p)))}</b><small class="${(x.chg||0)>=0?'up':'dn'}">${ok(x.chg)?((x.chg>=0?'+':'')+x.chg.toFixed(2)+'%'):'N/D'}</small></div><button class="sxst ${x.fav?'on':''}" data-sxf="${esc(x.k)}" aria-label="Favorito">${x.fav?'★':'☆'}</button></div>`).join('')||`<p class="mut" style="padding:14px 4px">${S.sxTab==='fav'?'Toca ☆ en cualquier par para guardarlo aquí.':nU<20?`Cargando monedas… (${nU} listas). Espera unos segundos.`:'Sin resultados.'}</p>${q?`<button class="btn" data-c="${esc(q)}">Abrir ${esc(q)} igual</button>`:''}`;
+  if(!q&&nU>0&&nU<20&&S.sxTab==='all')h+=`<p class="mut" style="font-size:12px;padding:6px 4px">Todavía se están cargando los mercados (${nU} por ahora). La lista se llena sola.</p>`;
   $('#sx-res').innerHTML=h};
+setInterval(()=>{const d=$('#sx-dr');if(d&&!d.hidden&&uRows().length!==S.sxN){S.sxN=uRows().length;try{sxRender()}catch(e){}}},2000);
 document.addEventListener('input',e=>{if(e.target.id==='sx-q')sxRender()});document.addEventListener('click',e=>{if(e.target.closest('#sx-open'))setTimeout(()=>sxRender(),0)});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-sxt]');if(t){S.sxTab=t.dataset.sxt;sxRender();return}
   const f=e.target.closest('[data-sxf]');if(f){e.stopPropagation();const k=f.dataset.sxf;S.fav=S.fav.includes(k)?S.fav.filter(x=>x!==k):[...S.fav,k];store.set('dr.fav',S.fav);sxRender();return}
@@ -4517,7 +4519,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#pl-chart')){pcOpen()
 addEventListener('hashchange',()=>{if(S.pc.on&&location.hash!=='#plan')pcClose()});
 {const _po=plOut;plOut=function(){_po.apply(this,arguments);if(S.pc.on){if(plCoin()!==S.pc.b){S.pc.b=plCoin();pcPaintIv();pcBuild()}else pcLines()}}}
 {const _bp2=plBookPaint;plBookPaint=function(){_bp2.apply(this,arguments);if(S.pc.on){pcBook();pcLines()}}}
-const APP_V='v110';
+const APP_V='v111';
 /* aviso de versión nueva: compara con el archivo publicado y ofrece actualizar con un toque */
 async function verCheck(){if(location.protocol!=='https:')return;try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP_V='(v\d+)'/);if(m&&m[1]!==APP_V&&!document.getElementById('upd-bar')){document.body.insertAdjacentHTML('beforeend',`<button id="upd-bar" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:500;padding:10px 16px;border-radius:999px;border:0;background:#3ef0b0;color:#06130e;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)">⬆️ Hay versión nueva (${m[1]}) · toca para actualizar</button>`);document.getElementById('upd-bar').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())}}}catch(e){}}
 setTimeout(verCheck,4000);setInterval(verCheck,10*6e4);
