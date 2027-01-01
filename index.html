@@ -101,7 +101,7 @@ body.pc-on{overflow:hidden}body.pc-on #nav{visibility:hidden}
 .mxwhy{margin-top:10px;font-size:12.5px;line-height:1.45}
 .mxbtns{display:flex;gap:8px;margin-top:12px}.mxbtns .btn{flex:1}
 @media (prefers-reduced-motion:reduce){.mxov,.mxsh{transition:none}}
-</style></head>
+</style><style>.tapc{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:3px}.tapc:active{opacity:.6}</style></head>
 <body>
 <style>
 header{position:sticky;top:0;z-index:20;background:rgba(10,14,19,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
@@ -2849,12 +2849,19 @@ let actx=null;
 function beep(){if(!S.alc.snd)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;
   [[880,0],[1320,.17]].forEach(([fq,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=fq;g.gain.setValueAtTime(1e-4,t+d);g.gain.exponentialRampToValueAtTime(.25,t+d+.02);g.gain.exponentialRampToValueAtTime(1e-4,t+d+.15);o.connect(g);g.connect(actx.destination);o.start(t+d);o.stop(t+d+.17)})}catch(e){}}
 addEventListener('pointerdown',()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}},{once:true});
-function fire(key,cool,{t,d,c,lvl},quiet){const now=Date.now(),last=S.alFired.get(key);if(last&&now-last<cool)return false;S.alFired.set(key,now);
-  S.alerts.unshift({id:now+Math.random(),ts:now,t,d,c,k:String(key).split('|')[0],lvl:lvl||'info',read:location.hash==='#alertas'});S.alerts=S.alerts.slice(0,200);store.set('dr.alerts',S.alerts);
+function fire(key,cool,{t,d,c,lvl,u},quiet){const now=Date.now(),last=S.alFired.get(key);if(last&&now-last<cool)return false;S.alFired.set(key,now);
+  S.alerts.unshift({id:now+Math.random(),ts:now,t,d,c,u:u||undefined,k:String(key).split('|')[0],lvl:lvl||'info',read:location.hash==='#alertas'});S.alerts=S.alerts.slice(0,200);store.set('dr.alerts',S.alerts);
   const o={};for(const [k,v] of S.alFired)if(now-v<864e5)o[k]=v;store.set('dr.alfired',o);
-  if(!quiet&&!(c&&S.topN&&!inTop(c)))ping(t,d,key,c);
+  if(!quiet&&!(c&&S.topN&&!inTop(c)))ping(t,d,key,c,u);
   renderNow();if(location.hash==='#alertas')renderAlerts();return true}
-function ping(t,d,tag,coin){beep();try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification(t,{body:d,tag});n.onclick=()=>{try{window.focus()}catch(e){}if(coin)openCoin(coin);else location.hash='alertas';try{n.close()}catch(e){}}}}catch(e){}}
+function goTarget(coin,url){if(url){try{window.open(url,'_blank','noopener')}catch(e){}if(coin)openCoin(coin);return}if(coin)openCoin(coin);else location.hash='alertas'}
+function ping(t,d,tag,coin,url){beep();try{if(!('Notification' in window)||Notification.permission!=='granted')return;const data={coin:coin||'',url:url||''};
+  /* v108: notificación por el service worker (funciona en la app del iPhone); al tocarla abre la moneda o la noticia */
+  if(navigator.serviceWorker?.controller){navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:d,tag:String(tag),data,icon:undefined})).catch(()=>{const n=new Notification(t,{body:d,tag});n.onclick=()=>{try{window.focus()}catch(e){}goTarget(coin,url);try{n.close()}catch(e){}}});return}
+  const n=new Notification(t,{body:d,tag});n.onclick=()=>{try{window.focus()}catch(e){}goTarget(coin,url);try{n.close()}catch(e){}}}catch(e){}}
+try{navigator.serviceWorker?.addEventListener('message',e=>{const g=e.data?.go;if(g)goTarget(g.coin,g.url)})}catch(e){}
+function goHash(d){const m=location.hash.match(/^#go=([^&]*)/);if(!m)return false;try{const g=JSON.parse(decodeURIComponent(m[1]));history.replaceState(null,'',location.pathname+location.search+'#inicio');setTimeout(()=>goTarget(g.coin,g.url),d)}catch(e){}return true}
+goHash(1500);addEventListener('hashchange',e=>{if(goHash(50))e.stopImmediatePropagation()},true);
 function checkAlerts(){const c=S.alc,M=6e4;
   const rowsLive=frState('rows',75e3)==='live'&&(S.src!=='cex'||frState('cex',150e3)==='live'),myLive=frState('my',45e3)==='live';
   if(c.pump&&rowsLive)for(const r of uRows())if(ok(r.chg)&&r.chg>=c.pumpMin&&ok(r.f)&&r.f>0&&((r.oi||0)>=1e6||(r.vol||0)>=5e6))fire('pump|'+r.b,6*36e5,{t:`${r.b} subió ${r.chg.toFixed(1)}% con funding positivo`,d:`Candidata a short (${strip(fr(r.f))} al año). Espera confirmación de techo antes de entrar.`,c:r.b,lvl:'bear'});
@@ -3220,7 +3227,7 @@ async function nwMoves(items){const now=Date.now(),need=[];for(const it of items
 function nwMove(c,t){const h=S.nw.mv.get(c);if(!h)return undefined;const cd=h.cd;if(!cd||!ok(t)||t<cd[0].t)return null;let k=cd[0];for(const x of cd){if(x.t<=t)k=x;else break}return cd[cd.length-1].c/k.o*100-100}
 function nwAlerts(items){const my=myCoins(),now=Date.now(),fresh=S.nw.seen.size===0;
   for(const it of items){if(S.nw.seen.has(it.id))continue;S.nw.seen.add(it.id);if(fresh||!S.alc.news||now-it.t>30*6e4)continue;
-   const hit=(it.coins||[]).find(c=>my.has(c));if(hit)fire('news|'+it.id,864e5,{t:`Noticia de ${hit} (tienes posición)`,d:it.title,c:hit,lvl:'info'})}
+   const hit=(it.coins||[]).find(c=>my.has(c));if(hit)fire('news|'+it.id,864e5,{t:`Noticia de ${hit} (tienes posición)`,d:it.title+' · toca para abrir la noticia',c:hit,u:it.url||'',lvl:'info'})}
   const arr=[...S.nw.seen];if(arr.length>400)S.nw.seen=new Set(arr.slice(-300));store.set('dr.nwseen',[...S.nw.seen])}
 async function nwLoad(){if(S.nw.run)return;S.nw.run=true;if(location.hash==='#noticias'&&!S.nw.t)$('#nw-st').textContent='Cargando…';
   let items=null,src='',err='';const k=NWKEY();
@@ -4190,7 +4197,7 @@ function autoHTML(){const st=autoStats(),best=st.fx.filter(o=>o.n>=5).sort((a,b)
    <label class="simtest"><input type="checkbox" id="auto-wk" ${S.auto.wake?'checked':''}> <span>Mantener la pantalla encendida (para dejarlo corriendo en el iPad)</span></label>
    <p class="note keep">${st.N?`Récord: <b>ganó ${st.W} de ${st.N} (${Math.round(st.W/st.N*100)}%)</b> · resultado <b class="${st.pnl>=0?'up':'dn'}">${st.pnl>=0?'+':''}${strip(usd(st.pnl))}</b> · ${open} abiertos ahora`:`Todavía no abre ninguno. Solo abre en señales excepcionales, así que puede tardar días.`}<br>
    ${(()=>{const m=manStats();return m.N?`<span class="mut">Para comparar (no aprende de esto) · 👤 tú: ganaste ${m.W} de ${m.N} (${Math.round(m.W/m.N*100)}%) · ${m.pnl>=0?'+':''}${strip(usd(m.pnl))}</span><br>`:''})()}${st.learn?'<b>Aprendiendo:</b> ya tiene 30+ trades: se salta señales con factores que pierden seguido.':`Aprende a partir de 30 trades cerrados (lleva ${st.N}). Antes no cambia nada, para no aprender pura suerte.`}<br>
-   <span class="mut">Solo corre con la app abierta y en pantalla. Hasta 20 abiertos (máx. 8 por dirección) y 1 por moneda.</span></p>${(S.autoLog||[]).length?`<details class="exp" open><summary>Últimas decisiones</summary>${S.autoLog.slice(0,10).map(x=>`<div class="alg">${x.ok?'✅':'⏸'} <b>${esc(x.b)}</b> ${x.s==='S'?'short':'long'} · ${esc(x.src)} — <span class="mut">${esc(x.why)} · ${localT(x.t)}${x.n>1?` · visto ${x.n} veces`:''}</span></div>`).join('')}</details>`:''}
+   <span class="mut">Solo corre con la app abierta y en pantalla. Hasta 20 abiertos (máx. 8 por dirección) y 1 por moneda.</span></p>${(S.autoLog||[]).length?`<details class="exp" open><summary>Últimas decisiones</summary>${S.autoLog.slice(0,10).map(x=>`<div class="alg">${x.ok?'✅':'⏸'} <b class="tapc" data-coin="${esc(x.b)}">${esc(x.b)}</b> ${x.s==='S'?'short':'long'} · ${esc(x.src)} — <span class="mut">${esc(x.why)} · ${localT(x.t)}${x.n>1?` · visto ${x.n} veces`:''}</span></div>`).join('')}</details>`:''}
    ${best.length?`<details class="exp"><summary>Qué ha aprendido (factores con 5+ trades)</summary>${best.slice(0,8).map(o=>`<div class="wl"><span>${esc(o.k)}</span><span class="num ${o.wr>=st.base?'up':'dn'}">${o.w}/${o.n}</span></div>`).join('')}</details>`:''}</div>`}
 function autoPaint(){const h=$('#sim-hist');if(!h)return;const det=h.closest('details');let el=$('#auto-box');const html=autoHTML();if(el)el.outerHTML=html;else det?.insertAdjacentHTML('afterend',html)}
 const _sr=simRender;simRender=function(){_sr.apply(this,arguments);try{autoPaint()}catch(e){}};
@@ -4510,7 +4517,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#pl-chart')){pcOpen()
 addEventListener('hashchange',()=>{if(S.pc.on&&location.hash!=='#plan')pcClose()});
 {const _po=plOut;plOut=function(){_po.apply(this,arguments);if(S.pc.on){if(plCoin()!==S.pc.b){S.pc.b=plCoin();pcPaintIv();pcBuild()}else pcLines()}}}
 {const _bp2=plBookPaint;plBookPaint=function(){_bp2.apply(this,arguments);if(S.pc.on){pcBook();pcLines()}}}
-const APP_V='v107';
+const APP_V='v108';
 /* aviso de versión nueva: compara con el archivo publicado y ofrece actualizar con un toque */
 async function verCheck(){if(location.protocol!=='https:')return;try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP_V='(v\d+)'/);if(m&&m[1]!==APP_V&&!document.getElementById('upd-bar')){document.body.insertAdjacentHTML('beforeend',`<button id="upd-bar" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:500;padding:10px 16px;border-radius:999px;border:0;background:#3ef0b0;color:#06130e;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)">⬆️ Hay versión nueva (${m[1]}) · toca para actualizar</button>`);document.getElementById('upd-bar').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())}}}catch(e){}}
 setTimeout(verCheck,4000);setInterval(verCheck,10*6e4);
@@ -5082,7 +5089,7 @@ function shDur(a,b){if(!a||!b)return 'N/D';const m=Math.max(0,Math.round((b-a)/6
 function shMg(h){const m=ok(h.roe)&&Math.abs(h.roe)>1e-6?h.total/h.roe*100:null;return m&&m>0?m:null}
 function shRow(h,i){const L=h.side==='L',lq=shLiq(h),mg=shMg(h),sz=mg?mg*h.lev:null,win=h.total>=0;
   return `<div class="simh mxh ${simBad(h)?'bad':''} ${win?'win':'loss'}${lq?' liq':''}" data-shi="${i}"><i class="shx" data-shx="${i}" title="Borrar esta">✕</i>
-   <div class="mxt"><b class="mxc">${esc(h.b)}</b><span class="mut">Perpetuo</span><span class="mxgo mut">Detalles ›</span></div>
+   <div class="mxt"><b class="mxc tapc" data-coin="${esc(h.b)}">${esc(h.b)}</b><span class="mut">Perpetuo</span><span class="mxgo mut">Detalles ›</span></div>
    <div class="mxtags"><span class="mxtg ${L?'dnb':'upb'}">Cerrar ${L?'Long (Vender)':'Short (Comprar)'}</span><span class="mxtg">Aislado ${h.lev}X</span><span class="mxtg">${h.auto?'🤖 Automático':'👤 Mío'}</span>${lq?'<span class="mxtg dnb">💀 Liquidada</span>':''}</div>
    <div class="mxr"><span>Monto (USDT)</span><b>${sz?esc(strip(usd2(sz))):'N/D'}</b></div>
    <div class="mxr"><span>Precio de entrada</span><b>${ok(h.entry)?esc(strip(px(h.entry))):'N/D'}</b></div>
@@ -5118,8 +5125,14 @@ function shDetail(i){const h=S.sim.hist[i];if(!h)return;const L=h.side==='L',lq=
   document.body.appendChild(x);requestAnimationFrame(()=>x.classList.add('on'))}
 function shDetClose(){const x=document.querySelector('.mxov');if(!x)return;x.classList.remove('on');setTimeout(()=>x.remove(),220)}
 document.addEventListener('click',e=>{if(e.target.closest('.mxov')){if(e.target.classList.contains('mxov')||e.target.closest('[data-mxclose]'))return shDetClose();const g=e.target.closest('[data-mxgo]');if(g){shDetClose();openCoin(g.dataset.mxgo)}return}
-  const c=e.target.closest('.mxh[data-shi]');if(c&&!e.target.closest('.shx,button,a'))shDetail(+c.dataset.shi)});
+  const c=e.target.closest('.mxh[data-shi]');if(c&&!e.target.closest('.shx,button,a,[data-coin]'))shDetail(+c.dataset.shi)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')shDetClose()});
+
+
+/* v108: tocar el nombre de una moneda (historial, decisiones del automático) abre la moneda */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-coin]');if(!t||t.closest('.mxov'))return;const b=t.dataset.coin;if(!b)return;e.preventDefault();e.stopPropagation();openCoin(b)},true);
+/* alertas de noticias en la lista: abren la noticia */
+document.addEventListener('click',e=>{const r=e.target.closest('#al-list .al');if(!r)return;const a=S.alerts.find(x=>x.u&&r.textContent.includes(x.t)&&(x.c||'')===(r.dataset.c||''));if(a&&a.u){e.preventDefault();e.stopPropagation();goTarget(a.c,a.u)}},true);
 
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
