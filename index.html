@@ -1951,7 +1951,7 @@ setInterval(()=>{if(!document.hidden)genInsights()},5000);
 
 /* ---------- CEX (datos públicos) ---------- */
 const CEXV=[{id:'binance',n:'Binance'},{id:'bybit',n:'Bybit'},{id:'okx',n:'OKX'},{id:'bitget',n:'Bitget'},{id:'mexc',n:'MEXC'},{id:'gate',n:'Gate'},{id:'kucoin',n:'KuCoin'}];
-S.cexOn=new Set(store.get('dr.cex',[]));if(!store.get('dr.cexall',0)){['binance','bybit','okx','bitget','mexc','gate','kucoin'].forEach(x=>S.cexOn.add(x));store.set('dr.cex',[...S.cexOn]);store.set('dr.cexall',1)}S.crow=new Map();S.cst={};S.cerr={};
+S.cexOn=new Set(store.get('dr.cex',[]));if(!store.get('dr.cexfix',0)){if(store.get('dr.cexall',0)){['okx','bitget','mexc','gate','kucoin'].forEach(x=>S.cexOn.delete(x));store.set('dr.cex',[...S.cexOn])}store.set('dr.cexfix',1)}S.crow=new Map();S.cst={};S.cerr={};
 const LOADC={
  async binance(){const B='https://fapi.binance.com/fapi/v1/';const [tk,pi,fi]=await Promise.allSettled([getJ(B+'ticker/24hr'),getJ(B+'premiumIndex'),getJ(B+'fundingInfo')]);if(tk.status!=='fulfilled')throw tk.reason;
   const pm=new Map(pi.status==='fulfilled'?pi.value.map(x=>[x.symbol,x]):[]),im=new Map(fi.status==='fulfilled'&&Array.isArray(fi.value)?fi.value.map(x=>[x.symbol,+x.fundingIntervalHours]):[]);
