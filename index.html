@@ -4469,7 +4469,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#pl-chart')){pcOpen()
 addEventListener('hashchange',()=>{if(S.pc.on&&location.hash!=='#plan')pcClose()});
 {const _po=plOut;plOut=function(){_po.apply(this,arguments);if(S.pc.on){if(plCoin()!==S.pc.b){S.pc.b=plCoin();pcPaintIv();pcBuild()}else pcLines()}}}
 {const _bp2=plBookPaint;plBookPaint=function(){_bp2.apply(this,arguments);if(S.pc.on){pcBook();pcLines()}}}
-const APP_V='v98';
+const APP_V='v99';
 /* aviso de versión nueva: compara con el archivo publicado y ofrece actualizar con un toque */
 async function verCheck(){if(location.protocol!=='https:')return;try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP_V='(v\d+)'/);if(m&&m[1]!==APP_V&&!document.getElementById('upd-bar')){document.body.insertAdjacentHTML('beforeend',`<button id="upd-bar" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:500;padding:10px 16px;border-radius:999px;border:0;background:#3ef0b0;color:#06130e;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)">⬆️ Hay versión nueva (${m[1]}) · toca para actualizar</button>`);document.getElementById('upd-bar').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())}}}catch(e){}}
 setTimeout(verCheck,4000);setInterval(verCheck,10*6e4);
@@ -4487,9 +4487,9 @@ function plBookMid(){const b=plCoin(),D=S.plb.b===b&&Date.now()-S.plb.t<8000?S.p
 /* ---------- bloques grandes del libro: lista con botones SL / TP ---------- */
 function plBlocks(D){const all=[...D.A,...D.B].map(x=>x.p*x.q).sort((a,b)=>a-b),med=all[all.length>>1]||0;if(!(med>0))return {A:[],B:[]};
   const pick=L=>L.filter(x=>x.p*x.q>=med*2).sort((a,b)=>b.p*b.q-a.p*a.q).slice(0,2).sort((a,b)=>a.p-b.p);return {A:pick(D.A),B:pick(D.B),med}}
-function plBlkHTML(D){const K=plBlocks(D),mid=D.A[0]&&D.B[0]?(D.A[0].p+D.B[0].p)/2:null;if(!K.A.length&&!K.B.length)return `<div class="blk-l"><b>🧱 Bloques grandes</b><span class="mut">Ninguno: el libro está parejo (ningún nivel llega a 2× el tamaño normal) en ${D.A.length+D.B.length} niveles.</span></div>`;
-  const row=(x,c)=>`<div class="blk-r ${c}"><span>${esc(strip(px(x.p)))}</span><span>${esc(strip(usd(x.p*x.q)))}${mid?` · ${((x.p/mid-1)*100).toFixed(2)}%`:''}</span><span class="blk-b"><button class="btn" data-blk="sl" data-p="${x.p}" data-c="${c}">SL</button><button class="btn" data-blk="tp" data-p="${x.p}" data-c="${c}">TP</button></span></div>`;
-  return `<div class="blk-l"><b>🧱 Bloques grandes</b>${[...K.A].reverse().map(x=>row(x,'a')).join('')}${K.B.slice().reverse().map(x=>row(x,'b')).join('')}<span class="mut">Toca SL o TP para ponerlo junto al bloque.</span></div>`}
+function plBlkHTML(D){const K=plBlocks(D),mid=D.A[0]&&D.B[0]?(D.A[0].p+D.B[0].p)/2:null;if(!K.A.length&&!K.B.length)return `<div class="blk-l"><b>🧱 Bloques grandes${K.agg?` · libro sumado de ${S.plAgg.n} exchanges`:''}</b><span class="mut">Ninguno: el libro está parejo (ningún nivel llega a 2× el tamaño normal) en ${D.A.length+D.B.length} niveles.</span></div>`;
+  const row=(x,c)=>`<div class="blk-r ${c}"><span>${esc(strip(px(x.p)))}</span><span>${esc(strip(usd(x.p*x.q)))}${mid?` · ${((x.p/mid-1)*100).toFixed(2)}%`:''}</span>${x.vs?`<small class="wexl" style="grid-column:1/-1">${esc([...x.vs].map(n=>EXAB[n]||n).join(' · '))}</small>`:''}<span class="blk-b"><button class="btn" data-blk="sl" data-p="${x.p}" data-c="${c}">SL</button><button class="btn" data-blk="tp" data-p="${x.p}" data-c="${c}">TP</button></span></div>`;
+  return `<div class="blk-l"><b>🧱 Bloques grandes${K.agg?` · libro sumado de ${S.plAgg.n} exchanges`:''}</b>${[...K.A].reverse().map(x=>row(x,'a')).join('')}${K.B.slice().reverse().map(x=>row(x,'b')).join('')}<span class="mut">Toca SL o TP para ponerlo junto al bloque.</span></div>`}
 function plSetLvl(k,v){S.pl[k]=+(+v).toPrecision(6);const had=S.pl.tpsl!==false;S.pl.tpsl=true;S.pl.auto=false;plSave();if(!had)try{renderPlanForm()}catch(e){}const i=$(`#v-plan [data-k="${k}"]`);if(i)i.value=S.pl[k];const c=$('#pl-auto');if(c)c.checked=false;try{plOut();renderChk()}catch(e){}if(S.pc?.on)pcLines()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-blk]');if(!b)return;e.stopPropagation();const k=b.dataset.blk,p=+b.dataset.p,isS=S.pl.side==='S',bf=.001;
   // SL: del otro lado del bloque (que el bloque te proteja) · TP: justo antes del bloque
@@ -4925,6 +4925,22 @@ function lqZonePaint(){const z=S.lqZ;if(!z)return;let m=$('#c-lqmsg');const sv=$
   const row=(side,q)=>{const d=(q.p/z.P-1)*100;return `<div class="lqr ${side==='S'?'dn':'up'}"><span>${side==='S'?'▲ Shorts':'▼ Longs'} en <b>${esc(strip(px(q.p)))}</b> (${d>=0?'+':''}${d.toFixed(1)}%)</span><b>${z.useOI?'≈'+esc(strip(usd(q.v))):'zona fuerte'}</b></div>`};
   const rows=[...z.Z.S.map(q=>row('S',q)),...z.Z.L.map(q=>row('L',q))];
   m.innerHTML=`<div class="lqh">🧲 Zonas de liquidación que siguen vivas <span class="mut">(estimado${z.useOI?' con el OI real por hora':' con volumen'})</span></div>${rows.join('')||'<div class="mut">Sin zonas fuertes en la gráfica.</div>'}<div class="mut" style="font-size:11px;margin-top:4px">Barras a la derecha: rojo = shorts que se liquidan si sube · verde = longs que se liquidan si baja · más larga = más dinero. El precio suele ir a buscar estas zonas.</div>`}
+
+
+/* ---------- Planear trade usa el libro sumado de todos los exchanges (como Libro de órdenes) ---------- */
+S.plAgg=null;S.plAggBusy=false;
+async function plAggLoad(b){if(!b||S.plAggBusy)return;S.plAggBusy=true;try{const stdSym={okx:`${b}-USDT-SWAP`,bitget:`${b}USDT`,mexc:`${b}_USDT`,gate:`${b}_USDT`,kucoin:`${b==='BTC'?'XBT':b}USDTM`},row=S.rows.get(b);
+  const vs=BV.filter(v=>v.cex?true:v.id==='hl'?!!S.hlName.get(b):!!row?.v?.[v.id]);
+  const rs=await Promise.allSettled(vs.map(v=>BOOK[v.id](v.cex?(S.crow.get(b)?.[v.id]||(stdSym[v.id]?{sym:stdSym[v.id]}:undefined)):row?.v?.[v.id],b)));if(plCoin()!==b)return;
+  const bk=new Map(),names=[];rs.forEach((r,i)=>{if(r.status!=='fulfilled')return;const p=prep(r.value);if(!p)return;names.push(vs[i].n);for(const L of [p.b,p.a])for(const l of L){if(Math.abs(l.d)>4)continue;const k=+(Math.round(l.d/.1)*.1).toFixed(1);if(k===0)continue;const x=bk.get(k)||{d:k,u:0,vs:new Set()};x.u+=l.u;x.vs.add(vs[i].n);bk.set(k,x)}});
+  S.plAgg={b,t:Date.now(),lv:[...bk.values()],n:names.length,names};try{plBookPaint()}catch(e){}}catch(e){}finally{S.plAggBusy=false}}
+setInterval(()=>{if(document.hidden)return;const b=(location.hash==='#plan'||S.pc?.on)?plCoin():null;if(b&&(S.plAgg?.b!==b||Date.now()-S.plAgg.t>6e4))plAggLoad(b)},3000);
+{const _pbk=plBlocks;plBlocks=function(D){const b=plCoin(),A=S.plAgg;if(!A||A.b!==b||Date.now()-A.t>3*6e4||!A.lv.length)return _pbk.apply(this,arguments);
+  const ref=D&&D.A?.[0]&&D.B?.[0]?(D.A[0].p+D.B[0].p)/2:uRows().find(x=>x.b===b)?.p;if(!ok(ref))return _pbk.apply(this,arguments);
+  const all=A.lv.map(x=>x.u).sort((a,c)=>a-c),med=all[all.length>>1]||0;if(!(med>0))return {A:[],B:[]};
+  const mk=x=>{const p=ref*(1+x.d/100);return {p,q:x.u/p,vs:x.vs}},pick=L=>L.filter(x=>x.u>=med*2).sort((a,c)=>c.u-a.u).slice(0,2).map(mk).sort((a,c)=>a.p-c.p);
+  return {A:pick(A.lv.filter(x=>x.d>0)),B:pick(A.lv.filter(x=>x.d<0)),med,agg:true}}}
+plWalls=function(e,isS){const D=S.plb.b===plCoin()?S.plb.d:null,K=plBlocks(D||{A:[],B:[]});if(!K||(!K.A?.length&&!K.B?.length))return {};const by=L=>L.slice().sort((a,c)=>c.p*c.q-a.p*a.q)[0]||null,up=by((K.A||[]).filter(x=>x.p>e)),dn=by((K.B||[]).filter(x=>x.p<e));return isS?{st:up,pr:dn}:{st:dn,pr:up}};
 
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
