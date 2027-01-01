@@ -4519,7 +4519,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#pl-chart')){pcOpen()
 addEventListener('hashchange',()=>{if(S.pc.on&&location.hash!=='#plan')pcClose()});
 {const _po=plOut;plOut=function(){_po.apply(this,arguments);if(S.pc.on){if(plCoin()!==S.pc.b){S.pc.b=plCoin();pcPaintIv();pcBuild()}else pcLines()}}}
 {const _bp2=plBookPaint;plBookPaint=function(){_bp2.apply(this,arguments);if(S.pc.on){pcBook();pcLines()}}}
-const APP_V='v111';
+const APP_V='v112';
 /* aviso de versión nueva: compara con el archivo publicado y ofrece actualizar con un toque */
 async function verCheck(){if(location.protocol!=='https:')return;try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP_V='(v\d+)'/);if(m&&m[1]!==APP_V&&!document.getElementById('upd-bar')){document.body.insertAdjacentHTML('beforeend',`<button id="upd-bar" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:500;padding:10px 16px;border-radius:999px;border:0;background:#3ef0b0;color:#06130e;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)">⬆️ Hay versión nueva (${m[1]}) · toca para actualizar</button>`);document.getElementById('upd-bar').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())}}}catch(e){}}
 setTimeout(verCheck,4000);setInterval(verCheck,10*6e4);
@@ -5147,6 +5147,16 @@ function bkDescHTML(b){const cg=S.cgD.get(b);if(!cg){cgInfo(b).then(()=>{const e
   if(cg.desc)return `<b>${esc(cg.name)}</b>${cg.rank?` <span class="mut">(#${cg.rank})</span>`:''}: ${esc(cg.desc)}${cg.en?' <span class="mut">(en inglés)</span>':''}`;
   if(cg.mis)return `⚠️ En CoinGecko “${esc(b)}” es ${cg.seen.map(x=>esc(x.name)).join(' o ')}, pero el precio no coincide: este ${esc(b)} es otro activo (probablemente una acción o pre-IPO).`;
   return '<span class="mut">Descripción: N/D (no se encontró en CoinGecko)</span>'}
+
+
+/* v112: velas de Lighter cuando la moneda no está en Hyperliquid, Binance ni Bybit (p. ej. WTI) */
+async function lighterKlines(b,iv,n){const m=S.rows.get(b)?.v?.lighter;if(!m||m.sym==null)throw new Error('no está en Lighter');
+  const res={'15m':'15m','1h':'1h','4h':'4h','1d':'1d','1w':'1w'}[iv]||'1h',ms=IVS[iv]?.[0]||36e5,now=Date.now();
+  const get=async(k)=>{const a=now-ms*(n+2),u=`https://mainnet.zklighter.elliot.ai/api/v1/candlesticks?market_id=${encodeURIComponent(m.sym)}&resolution=${res}&start_timestamp=${k?Math.floor(a/1e3):a}&end_timestamp=${k?Math.floor(now/1e3):now}&count_back=${n}`;const j=await getJ(u,{},12000);return j?.candlesticks||[]};
+  let a=await get(false);if(!a.length)a=await get(true);if(!a.length)throw new Error('sin velas');
+  return a.map(k=>{const t=+k.timestamp;return {t:t<1e12?t*1e3:t,o:+k.open,h:+k.high,l:+k.low,c:+k.close,v:+(k.volume0??0)}}).filter(k=>ok(k.c)&&k.c>0).sort((x,y)=>x.t-y.t).slice(-n)}
+{const _gc0=getCandles0;getCandles0=async function(b,iv,n,name,now,ms,errs,order){const r=await _gc0.apply(this,arguments);if(r.cd&&r.cd.length)return r;
+  try{const cd=await lighterKlines(b,iv,n);if(cd.length>=5)return {ex:'Lighter',mul:1,cd}}catch(e){(r.errs||errs).push('Lighter: '+(e.name==='AbortError'?'tiempo agotado':e.message))}return r}}
 
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
