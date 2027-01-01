@@ -3619,7 +3619,7 @@ function simOpen0(){const P=S.pl,b=plCoin(),msg=$('#pl-msg');if(!(+P.entry>0)){c
   const s={id:Date.now(),b,side:P.side,lev,entry:+P.entry,qty:o.size/+P.entry,qty0:o.size/+P.entry,margin:o.margin,margin0:o.margin,sl:P.tpsl&&+P.sl>0&&(P.side==='L'?+P.sl<+P.entry:+P.sl>+P.entry)?+P.sl:null,tp:P.tpsl&&+P.tp>0&&(P.side==='L'?+P.tp>+P.entry:+P.tp<+P.entry)?+P.tp:null,
    fee:+P.fee||0,mm,t0:Date.now(),fund:0,fundN:0,nft:m?.nft>Date.now()?m.nft:null,adds:[],realized:0,parts:[],last:+P.entry,lt:Date.now(),adv:+P.entry,src:'',mxSrc:ml?.src||null,red:S.plRed?.n||0,redN:S.plRed?.names||[],test:!!S.simTest,trail:+P.trail>0?+P.trail:0};
   s.feeOpen=o.size*s.fee/100;S.sim.open.unshift(s);simSave();if(msg)msg.textContent=`🧪 Simulación abierta${s.test?' de prueba':''}${s.red?` (con ${s.red} regla${s.red>1?'s':''} en rojo)`:''}${bad?' · ⚠ '+bad:''}`;simRender();simTick();setTimeout(()=>$('#sim-box')?.scrollIntoView({behavior:'smooth',block:'start'}),100)}
-function simStep(s,p,t){const L=s.side==='L';if(s.tp&&(L?s.tp<=s.entry:s.tp>=s.entry))s.tp=null;
+function simStep(s,p,t){/* v107: ignora saltos de precio imposibles (>25% de golpe) hasta que 3 lecturas seguidas lo confirmen */if(ok(p)&&p>0&&ok(s.last)&&s.last>0){const j=Math.abs(p/s.last-1);if(j>.25){if(s.jp&&Math.abs(p/s.jp-1)<.03){s.jn=(s.jn||0)+1}else{s.jp=p;s.jn=1}if(s.jn<3)return false}else{s.jp=null;s.jn=0}}const L=s.side==='L';if(s.tp&&(L?s.tp<=s.entry:s.tp>=s.entry))s.tp=null;
   if(s.nft&&t>=s.nft){const m=simMkt(s.b),rate=m&&ok(m.f)?m.f*(m.ih>0?m.ih:8):null;if(ok(rate)){s.fund+=-simDir(s)*rate*s.qty*p;s.fundN++}s.nft=m?.nft>t?m.nft:null}
   s.last=p;s.lt=t;s.adv=L?Math.min(s.adv,p):Math.max(s.adv,p);simTrail(s,p);const liq=simLiq(s);
   const slFirst=s.sl&&(L?s.sl>liq:s.sl<liq);
@@ -3647,7 +3647,7 @@ async function simCatchUp0(){for(const s of [...S.sim.open]){if(Date.now()-s.lt<
     if(s.tp&&(L?fav>=s.tp:fav<=s.tp)){if(s.auto&&!s.runner&&autoRunner(s,fav)){}else{cuClose(s,s.tp,'tocó el take profit (mientras la app estaba cerrada)',k);break}}
     try{autoR1(s,fav);if(s.trail>0)simTrail(s,fav)}catch(e){}s.last=k.c;s.lt=Math.min(Date.now(),k.t+9e5)}}
   simSave();if(location.hash==='#plan')simRender()}
-const simBad=h=>ok(h.roe)&&h.roe<-101&&!String(h.why).startsWith('liquidada');
+const simBad=h=>{if(ok(h.roe)&&h.roe<-101&&!String(h.why).startsWith('liquidada'))return true;/* v107: precio de cierre imposible (otra moneda con el mismo nombre o dato roto) */if(ok(h.entry)&&ok(h.exit)&&h.entry>0&&h.exit>0){const r=h.exit/h.entry;if(r>2.5||r<.4)return true;const mv=(r-1)*(h.side==='L'?1:-1)*100*(h.lev||1);if(ok(h.roe)&&!String(h.why).startsWith('liquidada')&&Math.abs(h.roe-mv)>Math.max(40,Math.abs(h.roe)*.6)&&!h.addSum&&!h.redN?.length&&!(h.fund))return true}return false};
 document.addEventListener('change',e=>{if(e.target.id==='sim-test')S.simTest=e.target.checked});
 document.addEventListener('click',e=>{const x=e.target.closest('[data-shx]');if(x){S.sim.hist.splice(+x.dataset.shx,1);simSave();simRender();return}
   if(e.target.closest('[data-shclr]')){if(!S.shClr){S.shClr=true;simRender();setTimeout(()=>{S.shClr=false;if(location.hash==='#plan')simRender()},4000);return}S.shClr=false;S.sim.hist=[];simSave();simRender()}});
@@ -4510,7 +4510,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#pl-chart')){pcOpen()
 addEventListener('hashchange',()=>{if(S.pc.on&&location.hash!=='#plan')pcClose()});
 {const _po=plOut;plOut=function(){_po.apply(this,arguments);if(S.pc.on){if(plCoin()!==S.pc.b){S.pc.b=plCoin();pcPaintIv();pcBuild()}else pcLines()}}}
 {const _bp2=plBookPaint;plBookPaint=function(){_bp2.apply(this,arguments);if(S.pc.on){pcBook();pcLines()}}}
-const APP_V='v106';
+const APP_V='v107';
 /* aviso de versión nueva: compara con el archivo publicado y ofrece actualizar con un toque */
 async function verCheck(){if(location.protocol!=='https:')return;try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP_V='(v\d+)'/);if(m&&m[1]!==APP_V&&!document.getElementById('upd-bar')){document.body.insertAdjacentHTML('beforeend',`<button id="upd-bar" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:500;padding:10px 16px;border-radius:999px;border:0;background:#3ef0b0;color:#06130e;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)">⬆️ Hay versión nueva (${m[1]}) · toca para actualizar</button>`);document.getElementById('upd-bar').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())}}}catch(e){}}
 setTimeout(verCheck,4000);setInterval(verCheck,10*6e4);
@@ -5089,7 +5089,7 @@ function shRow(h,i){const L=h.side==='L',lq=shLiq(h),mg=shMg(h),sz=mg?mg*h.lev:n
    <div class="mxr"><span>Precio de cierre</span><b>${ok(h.exit)?esc(strip(px(h.exit))):'N/D'}</b></div>
    <div class="mxr"><span>PNL de cierre (USDT)</span><b class="${win?'up':'dn'}">${win?'+':''}${esc(strip(usd2(h.total)))} <small>(${h.roe>=0?'+':''}${ok(h.roe)?h.roe.toFixed(2):'N/D'}%)</small></b></div>
    <div class="mxr"><span>Fecha de cierre</span><b>${shFmtD(h.t1)}</b></div>
-   ${simBad(h)?'<div class="dn" style="font-size:12px">dato inválido (error viejo del cálculo)</div>':''}</div>`}
+   ${simBad(h)?'<div class="dn" style="font-size:12px;margin-top:4px">⚠ Dato inválido: el precio de cierre no cuadra con el resultado (salto de precio falso). No cuenta en tus totales.</div>':''}</div>`}
 function shDetail(i){const h=S.sim.hist[i];if(!h)return;const L=h.side==='L',lq=shLiq(h),mg=shMg(h),sz=mg?mg*h.lev:null,win=h.total>=0,mv=ok(h.entry)&&ok(h.exit)?(h.exit/h.entry-1)*100:null;
   const row=(a,b,c='')=>`<div class="mxr"><span>${a}</span><b class="${c}">${b}</b></div>`;
   const x=document.createElement('div');x.className='mxov';x.innerHTML=`<div class="mxsh" role="dialog"><i class="mxgrab"></i>
