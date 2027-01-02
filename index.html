@@ -4548,7 +4548,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#pl-chart')){pcOpen()
 addEventListener('hashchange',()=>{if(S.pc.on&&location.hash!=='#plan')pcClose()});
 {const _po=plOut;plOut=function(){_po.apply(this,arguments);if(S.pc.on){if(plCoin()!==S.pc.b){S.pc.b=plCoin();pcPaintIv();pcBuild()}else pcLines()}}}
 {const _bp2=plBookPaint;plBookPaint=function(){_bp2.apply(this,arguments);if(S.pc.on){pcBook();pcLines()}}}
-const APP_V='v131';
+const APP_V='v132';
 /* aviso de versión nueva: compara con el archivo publicado y ofrece actualizar con un toque */
 async function verCheck(){if(location.protocol!=='https:')return;try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP_V='(v\d+)'/);if(m&&m[1]!==APP_V&&!document.getElementById('upd-bar')){document.body.insertAdjacentHTML('beforeend',`<button id="upd-bar" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:500;padding:10px 16px;border-radius:999px;border:0;background:#3ef0b0;color:#06130e;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)">⬆️ Hay versión nueva (${m[1]}) · toca para actualizar</button>`);document.getElementById('upd-bar').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())}}}catch(e){}}
 setTimeout(verCheck,4000);setInterval(verCheck,10*6e4);
@@ -5627,9 +5627,9 @@ function mpCards(R){const tb=$('#mp-t');if(!tb)return;const wrap=tb.closest('.tb
   const side=(x,k)=>{const v=x[k];if(!v)return `<div class="mps ${k}"><span class="mut">${k==='sp'?'🔴 Short Max Pain':'🟢 Long Max Pain'}</span><b class="mut">N/D</b></div>`;const d=(v.p/x.m-1)*100;
    return `<div class="mps ${k}"><span class="mut">${k==='sp'?'🔴 Short Max Pain · arriba':'🟢 Long Max Pain · abajo'}</span><b>${strip(px(v.p))}</b><div class="${k==='sp'?'dn':'up'} mono" style="font-size:12.5px">${d>=0?'+':''}${d.toFixed(2)}% · ${strip(usd(v.u))} en la zona</div><div class="mut" style="font-size:11px">${strip(usd(k==='sp'?x.ts:x.tl))} en riesgo en total</div></div>`};
   el.innerHTML=R.map(x=>{const up=x.sp?(x.sp.p/x.m-1)*100:null,dn=x.lp?(1-x.lp.p/x.m)*100:null,pos=up!=null&&dn!=null?dn/(up+dn)*100:50,mag=x.ts>x.tl*1.3?'🧲 Más liquidez arriba (shorts): el precio podría ir a buscarla':x.tl>x.ts*1.3?'🧲 Más liquidez abajo (longs): el precio podría ir a buscarla':'⚖️ Liquidez pareja arriba y abajo';
-   const hip=String(x.c).includes(':'),z=hip?null:mpZ(nb(x.c)),pend=!hip&&!z&&mpPend(nb(x.c)),sv=z?.S?.v,lv=z?.L?.v,sc=(v,k)=>ok(v)?`<div class="mpsc ${k}"><span>${k==='S'?'🔴 Short':'🟢 Long'}</span><b>${v}/10</b><i style="width:${v*10}%"></i></div>`:`<div class="mpsc nd"><span>${k==='S'?'🔴 Short':'🟢 Long'}</span><b>${pend?'…':'N/D'}</b></div>`;
+   const hip=String(x.c).includes(':'),z=mpZ(mpKey(x.c)),pend=!z&&mpPend(mpKey(x.c)),sv=z?.S?.v,lv=z?.L?.v,sc=(v,k)=>ok(v)?`<div class="mpsc ${k}"><span>${k==='S'?'🔴 Short':'🟢 Long'}</span><b>${v}/10</b><i style="width:${v*10}%"></i></div>`:`<div class="mpsc nd"><span>${k==='S'?'🔴 Short':'🟢 Long'}</span><b>${pend?'…':'N/D'}</b></div>`;
    return `<div class="rcr mpc" data-coin="${esc(x.c.includes(':')?'':nb(x.c))}"><div class="rch1"><button class="star ${S.mpfav.has(x.c)?'on':''}" data-mpf="${esc(x.c)}">★</button><b class="rcn">${esc(x.c)}</b><span class="rcp">${strip(px(x.m))}</span></div>
-    <div class="mpscw">${sc(sv,'S')}${sc(lv,'L')}</div>${z?'':`<div class="mut" style="font-size:11px;margin-top:4px">${hip?'Puntaje N/D: es una acción de Hyperliquid, no entra al puntaje':pend?'⏳ Calculando puntaje…':'Puntaje N/D: no hay velas suficientes para esta moneda'}</div>`}
+    <div class="mpscw">${sc(sv,'S')}${sc(lv,'L')}</div>${z?'':`<div class="mut" style="font-size:11px;margin-top:4px">${pend?'⏳ Calculando puntaje…':'Puntaje N/D: no hay velas suficientes para esta moneda'}</div>`}
     ${side(x,'sp')}<div class="mpr"><div class="mpr-t"><i style="left:${pos.toFixed(1)}%"></i></div><div class="vlb mut"><span>Long max pain</span><span>precio</span><span>Short max pain</span></div></div>${side(x,'lp')}<div class="mut" style="font-size:12px;margin-top:6px">${mag}</div></div>`}).join('')||'<p class="mut">Sin datos. Escanea el top 300.</p>'}
 document.addEventListener('click',e=>{const f=e.target.closest('[data-mpf]');if(!f)return;e.preventDefault();e.stopPropagation();const c=f.dataset.mpf;S.mpfav.has(c)?S.mpfav.delete(c):S.mpfav.add(c);store.set('dr.mpfav',[...S.mpfav]);renderMaxPain()},true);
 // Trades grandes en tarjetas
@@ -5640,18 +5640,27 @@ function feedCards(f){const tb=$('#w-t');if(!tb)return;const wrap=tb.closest('.t
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wa]');if(!b)return;const a=b.dataset.wa;if(!a)return;e.stopPropagation();$('#b-addr').value=a;loadWallet(a);setTimeout(()=>$('#b-out')?.scrollIntoView({behavior:'smooth'}),300)},true);
 
 
-/* v131: puntaje Short/Long propio para Max Pain */
+/* v132: puntaje Short/Long propio para Max Pain (también acciones xyz: de Hyperliquid) */
 S.mpz=S.mpz||{};S.mpq=S.mpq||new Set();
-function mpZ(b){const c=S.mpz[b];if(c&&c.z&&Date.now()-c.t<10*60e3)return c.z;const r=(S.sc12?.rows||[]).find(r=>r.b===b);if(r&&S.sc12.t&&Date.now()-S.sc12.t<20*60e3)return r;return c&&c.z?c.z:null}
-function mpPend(b){const c=S.mpz[b];return !(c&&c.fail&&Date.now()-c.t<10*60e3)}
-async function mpScore(R){const L=(R||[]).map(x=>String(x.c)).filter(c=>!c.includes(':')).map(nb).filter(b=>{const c=S.mpz[b];return !S.mpq.has(b)&&!(c&&Date.now()-c.t<10*60e3)&&!mpZ(b)});if(!L.length)return;
-  L.forEach(b=>S.mpq.add(b));let n=0;
-  await pLim(L,2,async b=>{try{const r=uRows().find(r=>r.b===b);if(!r||!ok(r.p)){S.mpz[b]={fail:1,t:Date.now()};return}
-    const d=await mtf(b),cd=(await getCandles(b,'1h',80)).cd||[];
-    if(cd.length>=30){const z=pzEval({...r,tk:await takerOf(b)},d,cd);S.mpz[b]={z,t:Date.now()}}else S.mpz[b]={fail:1,t:Date.now()}}
-   catch(e){S.mpz[b]={fail:1,t:Date.now()}}finally{S.mpq.delete(b);n++;if((n%2===0||n===L.length)&&S.mpR&&$('#mp-cards'))try{mpCards(S.mpR)}catch(e){}}});
+const mpKey=c=>String(c).includes(':')?String(c):nb(c);
+function mpZ(k){const c=S.mpz[k];if(c&&c.z&&Date.now()-c.t<10*60e3)return c.z;if(!k.includes(':')){const r=(S.sc12?.rows||[]).find(r=>r.b===k);if(r&&S.sc12.t&&Date.now()-S.sc12.t<20*60e3)return r}return c&&c.z?c.z:null}
+function mpPend(k){const c=S.mpz[k];return !(c&&c.fail&&Date.now()-c.t<10*60e3)}
+async function mpHL(coin,iv,n){const ms=IVS[iv]?.[0]||36e5,now=Date.now();const d=await hl({type:'candleSnapshot',req:{coin,interval:iv,startTime:now-ms*n,endTime:now}});return (d||[]).map(k=>({t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v||0}))}
+async function mpOne(x){const k=mpKey(x.c),hip=k.includes(':');let cd=[],d=null,r=hip?null:uRows().find(r=>r.b===k);
+  if(!hip){try{cd=(await getCandles(k,'1h',80)).cd||[];if(cd.length>=30)d=await mtf(k)}catch(e){}}
+  if(cd.length<30){// directo de Hyperliquid con el nombre exacto (sirve para xyz:CRCL, etc.)
+    const ivs=['15m','1h','4h','1d'],rs=await Promise.allSettled(ivs.map(iv=>mpHL(String(x.c),iv,80)));d={};
+    rs.forEach((q,i)=>{const c=q.status==='fulfilled'?q.value:null;d[ivs[i]]=c&&c.length>=30?trendOf(c):null;if(ivs[i]==='1h'&&c)cd=c});d._ex='Hyperliquid'}
+  if(cd.length<30)return null;
+  if(!r){const last=cd[cd.length-1].c,ago=cd[Math.max(0,cd.length-25)].o;r={b:k,p:last,chg:ok(ago)&&ago>0?(last/ago-1)*100:null,vol:cd.slice(-24).reduce((a,c)=>a+c.v*c.c,0)}}
+  let tk=null;if(!hip)try{tk=await takerOf(k)}catch(e){}
+  return pzEval({...r,tk},d||{},cd)}
+async function mpScore(R){const L=(R||[]).filter(x=>{const k=mpKey(x.c),c=S.mpz[k];return !S.mpq.has(k)&&!(c&&Date.now()-c.t<10*60e3)&&!mpZ(k)});if(!L.length)return;
+  L.forEach(x=>S.mpq.add(mpKey(x.c)));let n=0;
+  await pLim(L,2,async x=>{const k=mpKey(x.c);try{const z=await mpOne(x);S.mpz[k]=z?{z,t:Date.now()}:{fail:1,t:Date.now()}}catch(e){S.mpz[k]={fail:1,t:Date.now()}}
+   finally{S.mpq.delete(k);n++;if((n%2===0||n===L.length)&&S.mpR&&$('#mp-cards'))try{mpCards(S.mpR)}catch(e){}}});
 }
-{const _m=mpCards;mpCards=function(R){S.mpR=R;const o=_m.apply(this,arguments);if(!S.mpBusy){S.mpBusy=1;mpScore(R).finally(()=>{S.mpBusy=0})}return o}}
+{const _m=mpCards;mpCards=function(R){S.mpR=R;const o=_m.apply(this,arguments);if(!S.mpBusy){S.mpBusy=1;mpScore(R).finally(()=>{S.mpBusy=0;if(S.mpR!==R)setTimeout(()=>{try{mpCards(S.mpR)}catch(e){}},50)})}return o}}
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias'],['monedas','Monedas']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['copy','Copy trading'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
 S.lastSub=store.get('dr.lastsub',{});
