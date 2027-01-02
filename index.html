@@ -4548,7 +4548,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#pl-chart')){pcOpen()
 addEventListener('hashchange',()=>{if(S.pc.on&&location.hash!=='#plan')pcClose()});
 {const _po=plOut;plOut=function(){_po.apply(this,arguments);if(S.pc.on){if(plCoin()!==S.pc.b){S.pc.b=plCoin();pcPaintIv();pcBuild()}else pcLines()}}}
 {const _bp2=plBookPaint;plBookPaint=function(){_bp2.apply(this,arguments);if(S.pc.on){pcBook();pcLines()}}}
-const APP_V='v135';
+const APP_V='v136';
 /* aviso de versión nueva: compara con el archivo publicado y ofrece actualizar con un toque */
 async function verCheck(){if(location.protocol!=='https:')return;try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP_V='(v\d+)'/);if(m&&m[1]!==APP_V&&!document.getElementById('upd-bar')){document.body.insertAdjacentHTML('beforeend',`<button id="upd-bar" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:500;padding:10px 16px;border-radius:999px;border:0;background:#3ef0b0;color:#06130e;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)">⬆️ Hay versión nueva (${m[1]}) · toca para actualizar</button>`);document.getElementById('upd-bar').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())}}}catch(e){}}
 setTimeout(verCheck,4000);setInterval(verCheck,10*6e4);
@@ -5770,21 +5770,26 @@ async function rrRun(force){const b=S.coin,z=S.lqZ;if(!b||!z||z.b!==b||S.rr.busy
     if(!(S.plAgg?.b===b&&Date.now()-S.plAgg.t<9e4))try{await plAggLoad(b)}catch(e){}const lv=S.plAgg?.b===b?S.plAgg.lv:null;
     const all=[...z.Z.S,...z.Z.L],mx=Math.max(0,...all.map(q=>q.v)),ctx={b,P,cd,c15:m15.cd||[],atr,tk,oi:pzOI(b),F:pzFund(b),tf,vp:vProf(cd),lv,liq1h:pzLiq(b),mx};
     const pick=side=>{const A=z.Z[side];if(!A?.length)return null;return [...A].sort((a,c)=>Math.abs(a.p-P)-Math.abs(c.p-P))[0]};
-    const dn=pick('L'),up=pick('S'),out={P,dn:dn?rrZone('L',dn,ctx):null,up:up?rrZone('S',up,ctx):null,src:{book:!!lv,tk:ok(tk),oi:!!ctx.oi}};
+    const dn=pick('L'),up=pick('S'),out={P,atr,vp:ctx.vp,dn:dn?rrZone('L',dn,ctx):null,up:up?rrZone('S',up,ctx):null,src:{book:!!lv,tk:ok(tk),oi:!!ctx.oi}};
     const nxt=(side,q)=>{const A=z.Z[side].filter(o=>side==='L'?o.p<q.p:o.p>q.p).sort((a,c)=>side==='L'?c.p-a.p:a.p-c.p);return A[0]?.p||null};if(out.dn)out.dn.next=nxt('L',dn);if(out.up)out.up.next=nxt('S',up);
     S.rr={...S.rr,b,t:Date.now(),out}}catch(e){console.error(e)}finally{S.rr.busy=false}rrPaint()}
 function rrPaint(){const m=$('#c-lqmsg');if(!m)return;let el=$('#c-rr');if(!el){m.insertAdjacentHTML('afterend','<div id="c-rr" class="rrbox"></div>');el=$('#c-rr')}const o=S.rr.out;
   if(S.rr.b!==S.coin||!o){el.innerHTML='<div class="rrh">🧠 ¿Rebota o rompe?</div><div class="mut">Calculando…</div>';return}
   if(o.nd){el.innerHTML=`<div class="rrh">🧠 ¿Rebota o rompe?</div><div class="mut">N/D: ${esc(o.nd)}</div>`;return}
   const blk=q=>{if(!q)return '';const L=q.side==='L',d=(q.lvl/o.P-1)*100,good=q.pBo>=.5;
-    const tip=L?(good?`Si estás en short: toma ganancia antes de ${strip(px(q.lvl))}. No abras short pegado a la zona.`:`Si rompe y cierra abajo, el siguiente imán es ${q.next?strip(px(q.next)):'N/D'}. Espera el retesteo para el short.`)
-      :(good?`Zona buena para buscar short si la rechaza (SL arriba de ${strip(px(q.lvl))}).`:`Cuidado con shorts: si cierra arriba, busca ${q.next?strip(px(q.next)):'más arriba'}. Espera confirmación.`);
-    return `<div class="rrz ${q.side}"><div class="rrt"><span>${L?'🟢 Liquidez abajo (longs)':'🔴 Liquidez arriba (shorts)'}</span><b>${esc(strip(px(q.lvl)))}</b><i>${d>=0?'+':''}${d.toFixed(2)}%${ok(q.dA)?` · ${q.dA.toFixed(1)} ATR`:''}</i></div>
+    const A=o.atr||0,f=v=>strip(px(v)),lvls=o.vp?[o.vp.val,o.vp.poc,o.vp.vah,...(o.vp.hvn||[])].filter(ok):[],mid=lvls.filter(v=>L?(v<o.P*.997&&v>q.lvl+A*.3):(v>o.P*1.003&&v<q.lvl-A*.3)).sort((a,b)=>L?b-a:a-b)[0],far=ok(q.dA)&&q.dA>6;
+    const tpB=L?q.lvl+A*.25:q.lvl-A*.25,slX=L?q.lvl-A*.5:q.lvl+A*.5,brk=q.live==='break'||q.pB>=.6,bnc=q.live==='sweep'||q.pBo>=.6;
+    const tS=L?(brk?`Si cierra abajo de ${f(q.lvl)}, deja correr parte hacia ${q.next?f(q.next):'la siguiente zona'} con SL móvil.`:`Toma ganancia ${mid?`1/3 en ${f(mid)} y el resto `:''}antes de ${f(tpB)}. No abras short pegado a la zona.`)
+      :(brk?`Cuidado: si cierra arriba de ${f(q.lvl)}, sal o sube el SL. No promedies.`:`Si la rechaza, es buena zona para short con SL arriba de ${f(slX)}.`);
+    const tL=L?(brk?`Si cierra abajo de ${f(q.lvl)}, sal: la siguiente parada es ${q.next?f(q.next):'más abajo'}.`:`Pon el SL abajo de ${f(slX)}, no justo en la zona, para aguantar la barrida. ${q.live==='sweep'?'Ya barrió y rebotó: buena zona de long.':''}`)
+      :(brk?`Puede romper: cierra 1/3 ${mid?`en ${f(mid)}`:`antes de ${f(tpB)}`} y deja el resto con SL móvil hacia ${q.next?f(q.next):'la siguiente zona'}.`:`Toma ganancia ${mid?`1/3 en ${f(mid)} y el resto `:''}antes de ${f(tpB)}: ahí suele rebotar.`);
+    const tip=`<div class="rrtip"><b class="dn">🔴 Si estás en short:</b> ${esc(tS)}</div><div class="rrtip"><b class="up">🟢 Si estás en long:</b> ${esc(tL)}</div>${far?`<div class="mut" style="font-size:12px;margin-top:4px">⏳ Está lejos (${q.dA.toFixed(1)} ATR): puede tardar horas o días en llegar.</div>`:''}`;
+return `<div class="rrz ${q.side}"><div class="rrt"><span>${L?'🟢 Liquidez abajo (longs)':'🔴 Liquidez arriba (shorts)'}</span><b>${esc(strip(px(q.lvl)))}</b><i>${d>=0?'+':''}${d.toFixed(2)}%${ok(q.dA)?` · ${q.dA.toFixed(1)} ATR`:''}</i></div>
      <div class="rrv">${q.live?'✅ ':''}${esc(q.verdict)}</div>
      <div class="rrbar"><div class="bo" style="width:${(q.pBo*100).toFixed(0)}%">Rebota ${(q.pBo*100).toFixed(0)}%</div><div class="br" style="width:${(q.pB*100).toFixed(0)}%">Rompe ${(q.pB*100).toFixed(0)}%</div></div>
      ${q.sweep&&!q.live?'<div class="mut" style="font-size:12px;margin-top:4px">🧲 Zona grande: lo más común es que la pase por poco (barrida), liquide y regrese.</div>':''}
      <ul class="rrl">${q.R.map(([w,t])=>`<li class="${w>0?'b':'o'}">${w>0?'⬇︎ rompe':'⬆︎ rebota'} · ${esc(t)}</li>`).join('')||'<li>Sin señales claras</li>'}</ul>
-     <div class="rrtip">💡 ${esc(tip)}</div></div>`};
+     ${tip}</div>`};
   const miss=[!o.src.book&&'libro',!o.src.tk&&'taker',!o.src.oi&&'OI'].filter(Boolean);
   el.innerHTML=`<div class="rrh">🧠 ¿Rebota o rompe? <span class="mut">· ${agoMin(S.rr.t)}</span></div>${blk(o.dn)}${blk(o.up)}${!o.dn&&!o.up?'<div class="mut">No hay zonas fuertes cerca.</div>':''}
    <div class="mut" style="font-size:11px;margin-top:6px">Junta 11 señales: toques previos, velocidad y volumen de llegada, taker, OI, paredes del libro (y si se quitan), tendencia 1 h/4 h, perfil de volumen, RSI, funding, liquidaciones recientes y la vela de 15 m. Es probabilidad, no garantía: la vela de confirmación manda.${miss.length?` Sin dato: ${miss.join(', ')}.`:''}</div>`}
