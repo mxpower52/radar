@@ -117,7 +117,7 @@ body.pc-on{overflow:hidden}body.pc-on #nav{visibility:hidden}
 .rcv.L{background:rgba(62,240,176,.12);color:#7ff0c4}.rcv.S{background:rgba(255,92,124,.13);color:#ff9db0}.rcv.W{background:rgba(255,255,255,.06);color:#cfd3dc}.rcv.N{background:rgba(255,255,255,.03);color:var(--mut,#8b93a1);font-weight:500}
 .rcv b{font-family:"Geist Mono",monospace}
 .rcg .rc3{margin:8px 0 0!important;justify-content:flex-start}
-</style><style>.btg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.btg>div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px;text-align:center}.btg span{display:block;font-size:11px}.btg b{font:600 15px "Geist Mono",monospace}</style><style>.cwadd{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:8px}@media(min-width:600px){.cwadd{grid-template-columns:2fr 1fr auto}}.cwadd input{padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:inherit;font-size:14px}.cwr{position:relative;padding:10px 12px;margin-top:8px;border-radius:14px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03)}.cw1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cwsw{margin-left:auto;font-size:12px;display:flex;gap:4px;align-items:center}.cwr .shx{position:absolute;right:10px;top:8px;cursor:pointer}.cwr .cw1{padding-right:22px}</style></head>
+</style><style>.btg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.btg>div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px;text-align:center}.btg span{display:block;font-size:11px}.btg b{font:600 15px "Geist Mono",monospace}</style><style>.cwadd{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:8px}@media(min-width:600px){.cwadd{grid-template-columns:2fr 1fr auto}}.cwadd input{padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:inherit;font-size:14px}.cwr{position:relative;padding:10px 12px;margin-top:8px;border-radius:14px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03)}.cw1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cwsw{margin-left:auto;font-size:12px;display:flex;gap:4px;align-items:center}.cwr .shx{position:absolute;right:10px;top:8px;cursor:pointer}.cwr .cw1{padding-right:22px}</style><style>.cweye{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:inherit;border-radius:8px;padding:3px 8px;font-size:14px}.cweye.on{background:#e8ecf5}.cwe-box{margin-top:8px;border-top:1px solid rgba(255,255,255,.07);padding-top:6px}.cwe-h{font-size:12px;margin-bottom:6px}.cwe{padding:10px;margin-top:6px;border-radius:12px;background:rgba(0,0,0,.25);cursor:pointer}.cwe1{display:flex;align-items:center;gap:6px}.cwe-pnl{margin-left:auto;font:600 13px "Geist Mono",monospace}.cweg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 8px;margin-top:8px}.cweg span{display:block;font-size:10.5px;color:var(--mut,#8b93a1)}.cweg b{font:600 12.5px "Geist Mono",monospace}</style></head>
 <body>
 <style>
 header{position:sticky;top:0;z-index:20;background:rgba(10,14,19,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
@@ -4545,7 +4545,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#pl-chart')){pcOpen()
 addEventListener('hashchange',()=>{if(S.pc.on&&location.hash!=='#plan')pcClose()});
 {const _po=plOut;plOut=function(){_po.apply(this,arguments);if(S.pc.on){if(plCoin()!==S.pc.b){S.pc.b=plCoin();pcPaintIv();pcBuild()}else pcLines()}}}
 {const _bp2=plBookPaint;plBookPaint=function(){_bp2.apply(this,arguments);if(S.pc.on){pcBook();pcLines()}}}
-const APP_V='v121';
+const APP_V='v122';
 /* aviso de versión nueva: compara con el archivo publicado y ofrece actualizar con un toque */
 async function verCheck(){if(location.protocol!=='https:')return;try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP_V='(v\d+)'/);if(m&&m[1]!==APP_V&&!document.getElementById('upd-bar')){document.body.insertAdjacentHTML('beforeend',`<button id="upd-bar" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:500;padding:10px 16px;border-radius:999px;border:0;background:#3ef0b0;color:#06130e;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)">⬆️ Hay versión nueva (${m[1]}) · toca para actualizar</button>`);document.getElementById('upd-bar').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())}}}catch(e){}}
 setTimeout(verCheck,4000);setInterval(verCheck,10*6e4);
@@ -5384,6 +5384,33 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.cwon!=null
 function confirmQuiet(){return true}
 setInterval(()=>{if(location.hash==='#copy'&&!document.hidden&&!document.activeElement?.closest?.('#cw-box'))cwPaint()},5e3);
 addEventListener('hashchange',()=>{if(location.hash==='#copy')setTimeout(cwPaint,50)});setTimeout(()=>{if(location.hash==='#copy')cwPaint()},500);
+
+
+/* ===== v122 · 👁 ver las posiciones abiertas de una billetera (como en tu exchange) + días abierta ===== */
+S.cwEye={};S.cwEyeD={};
+async function cwEyeLoad(a){S.cwEyeD[a]={load:true};cwPaint();try{
+  const [acct,fills]=await Promise.all([fetchAcct(a,true),hl({type:'userFills',user:a}).catch(()=>null)]);
+  const F=Array.isArray(fills)?fills.slice().sort((x,y)=>x.time-y.time):[],since={},oldest=F.length?F[0].time:null;
+  for(const f of F){const st=+f.startPosition;if(ok(st)&&Math.abs(st)<1e-12)since[f.coin]=f.time;else if(ok(st)){const sz=+f.sz*(f.side==='B'?1:-1),end=st+sz;if(Math.sign(end)!==Math.sign(st)&&Math.abs(end)>1e-12)since[f.coin]=f.time}}
+  S.cwEyeD[a]={t:Date.now(),av:acct.av,mu:acct.mu,ps:acct.ps.map(p=>({...p,since:since[p.c]||null})),oldest,nF:F.length}}catch(e){S.cwEyeD[a]={err:String(e.message||e)}}cwPaint()}
+function cwDur(t){if(!t)return null;const m=(Date.now()-t)/6e4;return m<60?Math.round(m)+' min':m<1440?(m/60).toFixed(1)+' h':(m/1440).toFixed(1)+' días'}
+function cwEyeHTML(a){const D=S.cwEyeD[a];if(!D||D.load)return '<p class="mut" style="margin:8px 0">Cargando posiciones…</p>';if(D.err)return `<p class="dn">No se pudo: ${esc(D.err)}</p>`;
+  if(!D.ps.length)return `<p class="mut" style="margin:8px 0">Sin posiciones abiertas ahora. Cuenta ${strip(usd(D.av))}.</p>`;
+  const tu=D.ps.reduce((s,p)=>s+(p.u||0),0);
+  return `<div class="cwe-h mut">Cuenta <b>${strip(usd(D.av))}</b> · margen usado <b>${strip(usd(D.mu))}</b> · PnL abierto <b class="${tu>=0?'up':'dn'}">${tu>=0?'+':''}${strip(usd2(tu))}</b> · hace ${Math.round((Date.now()-D.t)/1e3)} s</div>`+
+   D.ps.sort((x,y)=>y.v-x.v).map(p=>{const L=p.s==='L',mg=p.lev?p.v/p.lev:null,roe=mg?p.u/mg*100:null,mk=ok(p.mk)?p.mk:null,dl=ok(p.lq)&&mk?Math.abs(p.lq/mk-1)*100:null,dur=cwDur(p.since);
+    return `<div class="cwe" data-coin="${esc(nb(p.c))}"><div class="cwe1"><b>${esc(p.c)}</b><span class="mxtg ${L?'upb':'dnb'}">${L?'Long':'Short'} ${p.lev?p.lev+'X':''}</span><span class="cwe-pnl ${p.u>=0?'up':'dn'}">${p.u>=0?'+':''}${strip(usd2(p.u))}${roe!=null?` <small>(${roe>=0?'+':''}${roe.toFixed(1)}%)</small>`:''}</span></div>
+     <div class="cweg"><div><span>Tamaño</span><b>${strip(usd(p.v))}</b></div><div><span>Entrada</span><b>${strip(px(p.e))}</b></div><div><span>Precio actual</span><b>${mk?strip(px(mk)):'N/D'}</b></div>
+      <div><span>Liquidación</span><b class="${dl!=null&&dl<5?'dn':''}">${ok(p.lq)?strip(px(p.lq)):'N/D'}${dl!=null?` <small>(${dl.toFixed(1)}%)</small>`:''}</b></div><div><span>Margen</span><b>${mg?strip(usd(mg)):'N/D'}</b></div>
+      <div><span>Funding</span><b class="${ok(p.cf)?(-p.cf>=0?'up':'dn'):''}">${ok(p.cf)?(-p.cf>=0?'+':'')+strip(usd2(-p.cf)):'N/D'}</b></div></div>
+     <div class="mut" style="font-size:11.5px;margin-top:4px">⏱ Abierta ${dur?`hace <b>${dur}</b> (desde ${new Date(p.since).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})})`:D.oldest?`desde antes de ${new Date(D.oldest).toLocaleDateString('es-MX',{day:'numeric',month:'short'})} (más de ${cwDur(D.oldest)})`:'N/D'} · toca para ver la gráfica</div></div>`}).join('')}
+{const _cp=cwPaint;cwPaint=function(msg){const r=_cp.apply(this,arguments);try{
+  document.querySelectorAll('#cw-box [data-cwdel]').forEach(x=>{const w=S.cw[+x.dataset.cwdel];if(!w)return;const card=x.closest('.cwr');if(!card||card.querySelector('.cweye'))return;
+    card.querySelector('.cw1').insertAdjacentHTML('beforeend',`<button class="cweye ${S.cwEye[w.a]?'on':''}" data-cweye="${w.a}" title="Ver posiciones">👁</button>`);if(S.cwEye[w.a])card.insertAdjacentHTML('beforeend',`<div class="cwe-box">${cwEyeHTML(w.a)}</div>`)});
+  document.querySelectorAll('#cw-box [data-cwpick]').forEach(x=>{const a=x.dataset.cwpick,card=x.closest('.cwr');if(!card||card.querySelector('.cweye'))return;
+    card.querySelector('.cw1').insertAdjacentHTML('beforeend',`<button class="cweye ${S.cwEye[a]?'on':''}" data-cweye="${a}" title="Ver posiciones">👁</button>`);if(S.cwEye[a])card.insertAdjacentHTML('beforeend',`<div class="cwe-box">${cwEyeHTML(a)}</div>`)})}catch(e){}return r}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cweye]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.cweye;S.cwEye[a]=!S.cwEye[a];if(S.cwEye[a]&&(!S.cwEyeD[a]||Date.now()-(S.cwEyeD[a].t||0)>3e4))cwEyeLoad(a);else cwPaint()},true);
+setInterval(()=>{if(location.hash!=='#copy'||document.hidden)return;for(const a of Object.keys(S.cwEye))if(S.cwEye[a]&&Date.now()-(S.cwEyeD[a]?.t||0)>3e4&&!S.cwEyeD[a]?.load)cwEyeLoad(a)},1e4);
 
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias'],['monedas','Monedas']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['copy','Copy trading'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
