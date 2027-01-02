@@ -4389,6 +4389,9 @@ S.plb={t:0,b:'',d:null};
 async function plBookLoad(){if(location.hash!=='#plan'||document.hidden)return;const b=plCoin();if(!b)return;let A=[],B=[],src='';
   try{const nm=S.hlName.get(b);if(nm){const d=await hl({type:'l2Book',coin:nm},{lo:true}),M=mulOf(nm);if(d?.levels){B=d.levels[0].map(x=>({p:+x.px/M,q:+x.sz*M}));A=d.levels[1].map(x=>({p:+x.px/M,q:+x.sz*M}));src='Hyperliquid'}}
    else{const sym=S.crow.get(b)?.binance?.sym;if(sym){const d=await getJ(`https://fapi.binance.com/fapi/v1/depth?symbol=${sym}&limit=100`),M=mulOf(sym);B=(d.bids||[]).map(x=>({p:+x[0]/M,q:+x[1]*M}));A=(d.asks||[]).map(x=>({p:+x[0]/M,q:+x[1]*M}));src='Binance'}}}catch(e){}
+  /* v116: si no está en Hyperliquid ni Binance, usa el libro de otro exchange donde sí esté (Lighter, Aster, Paradex, dYdX, Bybit…) */
+  if(!A.length&&!B.length){const row=S.rows.get(b),cands=BV.filter(v=>v.cex?!!S.crow.get(b)?.[v.id]:v.id!=='hl'&&!!row?.v?.[v.id]);
+   for(const v of cands){try{const bk=prep(await BOOK[v.id](v.cex?S.crow.get(b)[v.id]:row.v[v.id],b));if(bk){B=bk.b.map(l=>({p:l.p,q:l.q}));A=bk.a.map(l=>({p:l.p,q:l.q}));src=v.n;break}}catch(e){}}}
   S.plb={t:Date.now(),b,d:A.length||B.length?{A,B,src}:null};plBookPaint()}
 function plBookPaint(){const el=$('#pl-book');if(!el)return;const b=plCoin(),D=S.plb.b===b?S.plb.d:null,u=uRows().find(x=>x.b===b);
   let nft=null;for(const m of [...Object.values(S.rows.get(b)?.v||{}),...Object.values(S.crow.get(b)||{})])if(m?.nft>Date.now()&&(!nft||m.nft<nft))nft=m.nft;
@@ -4520,7 +4523,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#pl-chart')){pcOpen()
 addEventListener('hashchange',()=>{if(S.pc.on&&location.hash!=='#plan')pcClose()});
 {const _po=plOut;plOut=function(){_po.apply(this,arguments);if(S.pc.on){if(plCoin()!==S.pc.b){S.pc.b=plCoin();pcPaintIv();pcBuild()}else pcLines()}}}
 {const _bp2=plBookPaint;plBookPaint=function(){_bp2.apply(this,arguments);if(S.pc.on){pcBook();pcLines()}}}
-const APP_V='v115';
+const APP_V='v116';
 /* aviso de versión nueva: compara con el archivo publicado y ofrece actualizar con un toque */
 async function verCheck(){if(location.protocol!=='https:')return;try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP_V='(v\d+)'/);if(m&&m[1]!==APP_V&&!document.getElementById('upd-bar')){document.body.insertAdjacentHTML('beforeend',`<button id="upd-bar" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:500;padding:10px 16px;border-radius:999px;border:0;background:#3ef0b0;color:#06130e;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)">⬆️ Hay versión nueva (${m[1]}) · toca para actualizar</button>`);document.getElementById('upd-bar').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())}}}catch(e){}}
 setTimeout(verCheck,4000);setInterval(verCheck,10*6e4);
