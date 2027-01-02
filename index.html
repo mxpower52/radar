@@ -117,7 +117,7 @@ body.pc-on{overflow:hidden}body.pc-on #nav{visibility:hidden}
 .rcv.L{background:rgba(62,240,176,.12);color:#7ff0c4}.rcv.S{background:rgba(255,92,124,.13);color:#ff9db0}.rcv.W{background:rgba(255,255,255,.06);color:#cfd3dc}.rcv.N{background:rgba(255,255,255,.03);color:var(--mut,#8b93a1);font-weight:500}
 .rcv b{font-family:"Geist Mono",monospace}
 .rcg .rc3{margin:8px 0 0!important;justify-content:flex-start}
-</style><style>.btg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.btg>div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px;text-align:center}.btg span{display:block;font-size:11px}.btg b{font:600 15px "Geist Mono",monospace}</style></head>
+</style><style>.btg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.btg>div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px;text-align:center}.btg span{display:block;font-size:11px}.btg b{font:600 15px "Geist Mono",monospace}</style><style>.cwadd{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:8px}@media(min-width:600px){.cwadd{grid-template-columns:2fr 1fr auto}}.cwadd input{padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:inherit;font-size:14px}.cwr{position:relative;padding:10px 12px;margin-top:8px;border-radius:14px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03)}.cw1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cwsw{margin-left:auto;font-size:12px;display:flex;gap:4px;align-items:center}.cwr .shx{position:absolute;right:10px;top:8px;cursor:pointer}.cwr .cw1{padding-right:22px}</style></head>
 <body>
 <style>
 header{position:sticky;top:0;z-index:20;background:rgba(10,14,19,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
@@ -979,6 +979,9 @@ button.op-chip{cursor:pointer;font-weight:700;font-family:"Geist Mono",monospace
   <div class="card" style="margin-top:14px"><h3>¿Cómo les ha ido a las señales?</h3><div id="sc-hist"></div></div>
   <p class="note">Se recalcula cada 10 min con la app abierta, sobre unas 30 monedas (las de más volumen, las que más se mueven, funding extremo y el detector de squeeze). Toca una moneda para ver todo el desglose.</p>
 </section>
+
+<!-- COPY TRADING (v121) -->
+<section class="view" id="v-copy"><h2>Copy trading simulado</h2><div id="cw-box"></div></section>
 
 <!-- MONEDAS (v119) -->
 <section class="view" id="v-monedas"><h2>Monedas</h2><div id="rc-host"></div></section>
@@ -4542,7 +4545,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#pl-chart')){pcOpen()
 addEventListener('hashchange',()=>{if(S.pc.on&&location.hash!=='#plan')pcClose()});
 {const _po=plOut;plOut=function(){_po.apply(this,arguments);if(S.pc.on){if(plCoin()!==S.pc.b){S.pc.b=plCoin();pcPaintIv();pcBuild()}else pcLines()}}}
 {const _bp2=plBookPaint;plBookPaint=function(){_bp2.apply(this,arguments);if(S.pc.on){pcBook();pcLines()}}}
-const APP_V='v120';
+const APP_V='v121';
 /* aviso de versión nueva: compara con el archivo publicado y ofrece actualizar con un toque */
 async function verCheck(){if(location.protocol!=='https:')return;try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP_V='(v\d+)'/);if(m&&m[1]!==APP_V&&!document.getElementById('upd-bar')){document.body.insertAdjacentHTML('beforeend',`<button id="upd-bar" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:500;padding:10px 16px;border-radius:999px;border:0;background:#3ef0b0;color:#06130e;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)">⬆️ Hay versión nueva (${m[1]}) · toca para actualizar</button>`);document.getElementById('upd-bar').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())}}}catch(e){}}
 setTimeout(verCheck,4000);setInterval(verCheck,10*6e4);
@@ -5321,8 +5324,69 @@ function btPaint(msg){const host=$('#auto-box');if(!host)return;let el=$('#bt-bo
   el.innerHTML=h;$('#bt-go').onclick=btRun}
 setInterval(()=>{if(location.hash==='#plan'&&!document.hidden&&$('#auto-box')&&!$('#bt-box'))btPaint()},2000);
 
+
+/* ===== v121 · #115 Copy trading simulado: billeteras manuales + algoritmo de mejores traders de Hyperliquid ===== */
+S.cw=store.get('dr.cw',[]);S.cwPos={};S.cwSt={};S.cwBusy=false;
+const cwSave=()=>store.set('dr.cw',S.cw),cwShort=a=>a.slice(0,6)+'…'+a.slice(-4),cwName=w=>w.name||cwShort(w.a);
+function cwPx(b,mk){const l=S.lt.get(b)?.p;if(ok(l))return l;const r=uRows().find(x=>x.b===b);return ok(r?.p)?r.p:mk}
+function cwOpen(w,p){const b=nb(p.c),s=p.s,P=cwPx(b,p.mk);if(!ok(P)||!(P>0))return false;if(S.sim.open.some(x=>x.copy?.a===w.a&&x.b===b))return false;
+  const slD=.05,lev=safeLev(slD,10),mg=Math.min(100,Math.max(5,20/(slD+.0012)/lev)),sl=s==='S'?P*(1+slD):P*(1-slD),tp=s==='S'?P*(1-slD*3):P*(1+slD*3);
+  const keep=JSON.parse(JSON.stringify(S.pl)),red=S.plRed,tst=S.simTest,ids=new Set(S.sim.open.map(x=>x.id));
+  try{Object.assign(S.pl,{coin:b,side:s,otype:'mkt',entry:+P.toPrecision(6),sl:+sl.toPrecision(6),tp:+tp.toPrecision(6),tpsl:true,acct:1000,mPct:mg/10,lev,why:`📋 copia de ${cwName(w)}: abrió ${s==='S'?'short':'long'} de ${strip(usd(p.v))}`});S.plRed=null;S.simTest=false;simOpen0()}catch(e){console.error(e)}finally{Object.assign(S.pl,keep);S.plRed=red;S.simTest=tst}
+  const n=S.sim.open.find(x=>!ids.has(x.id));if(!n)return false;n.copy={a:w.a,name:cwName(w)};simSave();try{simRender()}catch(e){}
+  fire('copy|'+w.a+'|'+b+'|'+s,6e4,{t:`📋 ${cwName(w)} abrió ${s==='S'?'SHORT':'LONG'} en ${b}`,d:`${strip(usd(p.v))} a ${strip(px(p.e||P))} · ${p.lev?p.lev+'x · ':''}copia simulada abierta a ${strip(px(P))}. Sin dinero real.`,c:b,lvl:s==='S'?'bear':'bull'});return true}
+function cwClose(w,b,why){for(const x of S.sim.open.filter(x=>x.copy?.a===w.a&&x.b===b)){const P=cwPx(b,x.entry);try{simClose(x,P,why)}catch(e){}}}
+async function cwPoll(){if(S.cwBusy||document.hidden)return;const W=S.cw.filter(w=>w.on);if(!W.length)return;S.cwBusy=true;try{
+  for(const w of W){try{const a=await fetchAcct(w.a,true),now=new Map(a.ps.map(p=>[nb(p.c)+'|'+p.s,p])),prev=S.cwPos[w.a];
+    S.cwSt[w.a]={t:Date.now(),n:a.ps.length,av:a.av,err:''};
+    if(prev){for(const [k,p] of now)if(!prev.has(k))cwOpen(w,p);
+      for(const [k,p] of prev)if(!now.has(k)){const b=k.split('|')[0];cwClose(w,b,`📋 ${cwName(w)} cerró su posición`);fire('copyc|'+w.a+'|'+k,6e4,{t:`📋 ${cwName(w)} cerró ${b} ${p.s==='S'?'short':'long'}`,d:'Se cerró también la copia simulada.',c:b,lvl:'info'})}
+      for(const [k,p] of now){const q=prev.get(k);if(q&&p.v>q.v*1.5&&p.v-q.v>1e4)fire('copya|'+w.a+'|'+k,30*6e4,{t:`📋 ${cwName(w)} aumentó ${k.split('|')[0]}`,d:`De ${strip(usd(q.v))} a ${strip(usd(p.v))}.`,c:k.split('|')[0],lvl:'info'})}}
+    S.cwPos[w.a]=now}catch(e){S.cwSt[w.a]={...(S.cwSt[w.a]||{}),t:Date.now(),err:String(e.message||e).slice(0,60)}}}
+  }finally{S.cwBusy=false;cwPaint()}}
+setInterval(cwPoll,25e3);setTimeout(cwPoll,6e3);
+{const _scC=simClose;simClose=function(s,p,why){const c=s.copy;const r=_scC.apply(this,arguments);if(c&&!(arguments[3]<1)){const h=S.sim.hist[0];if(h&&h.b===s.b){h.copy=c;simSave()}}return r}}
+// etiqueta en el historial
+{const _sr=shRow;shRow=function(h,i){let x=_sr.apply(this,arguments);if(h.copy)x=x.replace('<span class="mxtg">'+(h.auto?'🤖 Automático':'👤 Mío')+'</span>',`<span class="mxtg">📋 Copia de ${esc(h.copy.name)}</span>`);return x}}
+// --- algoritmo: califica traders del leaderboard ---
+S.cwAlgo=null;S.cwAlgoRun=false;
+async function cwFind(){if(S.cwAlgoRun)return;S.cwAlgoRun=true;cwPaint('Descargando el ranking de Hyperliquid…');try{
+  const lb=await getBig('https://stats-data.hyperliquid.xyz/Mainnet/leaderboard',n=>cwPaint(`Descargando ranking… ${(n/1e6).toFixed(1)} MB`));
+  const W=r=>Object.fromEntries(r.windowPerformances||[]);
+  let C=(lb.leaderboardRows||[]).map(r=>{const w=W(r);return{a:r.ethAddress,nm:r.displayName||'',av:+r.accountValue,wk:+w.week?.pnl,mo:+w.month?.pnl,al:+w.allTime?.pnl,roiM:+w.month?.roi,roiA:+w.allTime?.roi,vlmM:+w.month?.vlm}})
+   .filter(r=>r.av>=5e4&&r.mo>0&&r.al>0&&r.wk>-r.av*.1&&(!(r.vlmM>0)||r.mo/r.vlmM>=.0015)&&r.roiM>.03&&r.roiM<3).sort((a,b)=>b.mo-a.mo).slice(0,40);
+  const out=[];let i=0,done=0;
+  const work=async()=>{while(i<C.length){const r=C[i++];try{const pf=await hl({type:'portfolio',user:r.a});const get=k=>(pf||[]).find(x=>x[0]===k)?.[1];const A=get('perpAllTime')||get('allTime'),M=get('perpMonth')||get('month');
+     const ph=(A?.pnlHistory||[]).map(x=>+x[1]),av=(A?.accountValueHistory||[]).map(x=>+x[1]);let pk=-1e18,dd=0;for(let j=0;j<ph.length;j++){const eq=(av[j]||0);pk=Math.max(pk,eq);if(pk>0)dd=Math.max(dd,(pk-eq)/pk)}
+     const mh=(M?.pnlHistory||[]).map(x=>+x[1]),d=[];for(let j=1;j<mh.length;j++)d.push(mh[j]-mh[j-1]);const gp=d.filter(x=>x>0).reduce((a,x)=>a+x,0),gl=-d.filter(x=>x<0).reduce((a,x)=>a+x,0),PF=gl>0?gp/gl:gp>0?9:null,pos=d.length?d.filter(x=>x>0).length/d.length:null;
+     let sc=0;sc+=PF==null?0:Math.min(35,Math.max(0,(PF-1)/1.5*35));sc+=Math.max(0,25*(1-dd/.5));sc+=(r.wk>0?7:0)+(r.mo>0?7:0)+(r.al>0?6:0);sc+=r.roiM>=.05&&r.roiM<=1?10:r.roiM<=3?5:0;sc+=(!(r.vlmM>0)?5:Math.min(10,r.mo/r.vlmM/.01*10));
+     out.push({...r,PF,dd,pos,sc:Math.round(Math.min(100,sc))})}catch(e){}done++;cwPaint(`Calificando traders… ${done}/${C.length}`)}};
+  await Promise.all([work(),work()]);S.cwAlgo={t:Date.now(),list:out.filter(x=>x.dd<.6).sort((a,b)=>b.sc-a.sc).slice(0,15)}}
+  catch(e){S.cwAlgo={t:Date.now(),err:String(e.message||e),list:[]}}finally{S.cwAlgoRun=false;cwPaint()}}
+function cwAdd(a,name,src){a=String(a||'').trim().toLowerCase();if(!/^0x[0-9a-f]{40}$/.test(a))return 'Dirección inválida: debe empezar con 0x y tener 42 caracteres.';if(S.cw.some(w=>w.a===a))return 'Esa billetera ya está en la lista.';S.cw.push({a,name:String(name||'').trim().slice(0,24),on:true,src:src||'manual',t:Date.now()});cwSave();delete S.cwPos[a];setTimeout(cwPoll,300);return ''}
+function cwPaint(msg){const el=$('#cw-box');if(!el)return;const f=x=>ok(x)?x:'N/D';
+  const W=S.cw.map((w,i)=>{const st=S.cwSt[w.a],cs=S.sim.hist.filter(h=>h.copy?.a===w.a&&!simBad(h)),tot=cs.reduce((a,h)=>a+h.total,0),wn=cs.filter(h=>h.total>0).length,op=S.sim.open.filter(x=>x.copy?.a===w.a).length;
+    return `<div class="cwr"><div class="cw1"><b>${esc(cwName(w))}</b><span class="mut mono">${esc(cwShort(w.a))}</span><span class="rck">${w.src==='algo'?'🤖 algoritmo':'📋 manual'}</span><label class="cwsw"><input type="checkbox" data-cwon="${i}" ${w.on?'checked':''}> ${w.on?'copiando':'en pausa'}</label></div>
+     <div class="mut" style="font-size:12px">${st?.err?`<span class="dn">Error: ${esc(st.err)}</span>`:st?`${st.n} posiciones abiertas · cuenta ${strip(usd(st.av))} · revisado hace ${Math.round((Date.now()-st.t)/1e3)} s`:'Esperando primera revisión…'}</div>
+     <div style="font-size:12.5px;margin-top:3px">Copias: ${cs.length} cerradas (${wn} ganadas) · <b class="${tot>=0?'up':'dn'}">${tot>=0?'+':''}${strip(usd2(tot))}</b> · ${op} abiertas <i class="shx" data-cwdel="${i}" title="Quitar">✕</i></div></div>`}).join('')||'<p class="mut">Todavía no copias ninguna billetera.</p>';
+  const A=S.cwAlgo,AL=A?.list?.length?A.list.map(r=>`<div class="cwr"><div class="cw1"><b>${esc(r.nm||cwShort(r.a))}</b><span class="rcp ${r.sc>=70?'u':''}">${r.sc}/100</span></div>
+     <div class="mut mono" style="font-size:11.5px">PF ${r.PF==null?'N/D':r.PF.toFixed(2)} · caída máx ${(r.dd*100).toFixed(0)}% · ROI mes ${(r.roiM*100).toFixed(0)}% · PnL mes ${strip(usd(r.mo))} · cuenta ${strip(usd(r.av))}</div>
+     <button class="btn" data-cwpick="${esc(r.a)}" data-cwnm="${esc(r.nm||'')}" ${S.cw.some(w=>w.a===r.a)?'disabled':''} style="margin-top:6px">${S.cw.some(w=>w.a===r.a)?'Ya lo copias':'📋 Copiar (simulado)'}</button></div>`).join(''):A?.err?`<p class="dn">No se pudo: ${esc(A.err)}</p>`:A?'<p class="mut">Ningún trader pasó los filtros.</p>':'';
+  el.innerHTML=`<div class="card"><div class="k">📋 Billeteras que copias</div><p class="mut" style="font-size:12px;margin:4px 0 8px">Cuando una de estas billeteras abre una posición nueva en Hyperliquid, la app abre la misma operación <b>simulada</b> (riesgo $20, SL de referencia 5%) y la cierra cuando la billetera cierra. Las posiciones que ya tenía al agregarla no se copian. Sin llaves, sin dinero real. La app tiene que estar abierta.</p>
+   <div class="cwadd"><input id="cw-a" placeholder="0x… dirección de Hyperliquid" autocomplete="off" spellcheck="false"><input id="cw-n" placeholder="Nombre (opcional)" autocomplete="off"><button class="btn" id="cw-go">Agregar</button></div><div id="cw-msg" class="dn" style="font-size:12px"></div>${W}</div>
+   <div class="card" style="margin-top:12px"><div class="k">🤖 Buscar a los mejores traders</div><p class="mut" style="font-size:12px;margin:4px 0 8px">Califica de 0 a 100 a los traders del ranking de Hyperliquid, <b>no por % de aciertos</b>: factor de ganancia (35), caída máxima (25), que gane en semana/mes/historial (20), ROI razonable (10) y ganancia por volumen, para descartar bots y market makers (10). Descarta cuentas de menos de $50K y caídas de más de 60%.</p>
+   <button class="btn" id="cw-find" style="width:100%" ${S.cwAlgoRun?'disabled':''}>${S.cwAlgoRun?'Buscando…':A?'🔄 Volver a buscar':'🔎 Buscar mejores traders'}</button>${msg?`<p><b>${esc(msg)}</b></p>`:''}${AL}
+   <p class="mut" style="font-size:11px;margin-top:6px">Lo que ganó el mes pasado no garantiza el próximo, y siempre entras unos segundos después que ellos. Por eso es simulado: mira en 2–4 semanas si copiarlos gana.</p></div>`;
+  $('#cw-go').onclick=()=>{const e=cwAdd($('#cw-a').value,$('#cw-n').value,'manual');$('#cw-msg').textContent=e;if(!e)cwPaint()};$('#cw-find').onclick=cwFind}
+document.addEventListener('click',e=>{const t=e.target;if(t.dataset?.cwdel!=null){const w=S.cw[+t.dataset.cwdel];if(w&&confirmQuiet(`¿Quitar ${cwName(w)}?`)){S.cw.splice(+t.dataset.cwdel,1);cwSave();cwPaint()}}
+  if(t.dataset?.cwpick){cwAdd(t.dataset.cwpick,t.dataset.cwnm,'algo');cwPaint()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.cwon!=null){const w=S.cw[+t.dataset.cwon];if(w){w.on=t.checked;if(w.on)delete S.cwPos[w.a];cwSave();cwPaint()}}});
+function confirmQuiet(){return true}
+setInterval(()=>{if(location.hash==='#copy'&&!document.hidden&&!document.activeElement?.closest?.('#cw-box'))cwPaint()},5e3);
+addEventListener('hashchange',()=>{if(location.hash==='#copy')setTimeout(cwPaint,50)});setTimeout(()=>{if(location.hash==='#copy')cwPaint()},500);
+
 /* ---------- navegación ---------- */
-const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias'],['monedas','Monedas']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
+const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias'],['monedas','Monedas']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['copy','Copy trading'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
 S.lastSub=store.get('dr.lastsub',{});
 function route(){const v=(location.hash||'#resumen').slice(1);const all=Object.values(GROUPS).flat().map(x=>x[0]);const id=all.includes(v)?v:'resumen';
   const g=Object.keys(GROUPS).find(k=>GROUPS[k].some(x=>x[0]===id));S.lastSub[g]=id;store.set('dr.lastsub',S.lastSub);
