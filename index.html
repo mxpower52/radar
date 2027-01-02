@@ -117,7 +117,7 @@ body.pc-on{overflow:hidden}body.pc-on #nav{visibility:hidden}
 .rcv.L{background:rgba(62,240,176,.12);color:#7ff0c4}.rcv.S{background:rgba(255,92,124,.13);color:#ff9db0}.rcv.W{background:rgba(255,255,255,.06);color:#cfd3dc}.rcv.N{background:rgba(255,255,255,.03);color:var(--mut,#8b93a1);font-weight:500}
 .rcv b{font-family:"Geist Mono",monospace}
 .rcg .rc3{margin:8px 0 0!important;justify-content:flex-start}
-</style></head>
+</style><style>.btg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.btg>div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px;text-align:center}.btg span{display:block;font-size:11px}.btg b{font:600 15px "Geist Mono",monospace}</style></head>
 <body>
 <style>
 header{position:sticky;top:0;z-index:20;background:rgba(10,14,19,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
@@ -4542,7 +4542,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#pl-chart')){pcOpen()
 addEventListener('hashchange',()=>{if(S.pc.on&&location.hash!=='#plan')pcClose()});
 {const _po=plOut;plOut=function(){_po.apply(this,arguments);if(S.pc.on){if(plCoin()!==S.pc.b){S.pc.b=plCoin();pcPaintIv();pcBuild()}else pcLines()}}}
 {const _bp2=plBookPaint;plBookPaint=function(){_bp2.apply(this,arguments);if(S.pc.on){pcBook();pcLines()}}}
-const APP_V='v119';
+const APP_V='v120';
 /* aviso de versión nueva: compara con el archivo publicado y ofrece actualizar con un toque */
 async function verCheck(){if(location.protocol!=='https:')return;try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP_V='(v\d+)'/);if(m&&m[1]!==APP_V&&!document.getElementById('upd-bar')){document.body.insertAdjacentHTML('beforeend',`<button id="upd-bar" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:500;padding:10px 16px;border-radius:999px;border:0;background:#3ef0b0;color:#06130e;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)">⬆️ Hay versión nueva (${m[1]}) · toca para actualizar</button>`);document.getElementById('upd-bar').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())}}}catch(e){}}
 setTimeout(verCheck,4000);setInterval(verCheck,10*6e4);
@@ -5282,6 +5282,44 @@ S.rcBusy=false;async function rcFill(){const ven=$('#rc-host');if(S.rcBusy||docu
   const w=async()=>{while(i<U.length){const b=U[i++].b;try{const cd=(await getCandles(b,'1h',120)).cd||[];const iv=S.iv;S.iv='1h';let pr=null;try{pr=predCalc(b,cd)}finally{S.iv=iv}if(pr)predLog(pr)}catch(e){}}};
   await Promise.all([w(),w(),w()]);rcPaint()}finally{S.rcBusy=false}}
 setInterval(rcFill,10*6e4);setTimeout(rcFill,12e3);
+
+
+/* ===== v120 · #114 descripción traducida · perfil de volumen · backtester ===== */
+// #114: traduce la descripción de CoinGecko al español
+{const _cg=cgInfo;cgInfo=async function(b){const o=await _cg.apply(this,arguments);if(o&&o.desc&&o.en&&!o.trd){o.trd=true;try{const t=await nwTr(o.desc);if(t){o.desc=t;o.en=false;o.tr=true}}catch(e){}S.cgD.set(b,o)}return o}}
+// Perfil de volumen: dónde se operó más (POC) y la zona de valor (70%)
+function vProf(cd,n=120,bins=48){const W=(cd||[]).slice(-n).filter(k=>ok(k.h)&&ok(k.l)&&k.h>=k.l);if(W.length<30)return null;const lo=Math.min(...W.map(k=>k.l)),hi=Math.max(...W.map(k=>k.h));if(!(hi>lo))return null;
+  const st=(hi-lo)/bins,B=new Array(bins).fill(0);for(const k of W){const v=k.v>0?k.v:1,a=Math.max(0,Math.floor((k.l-lo)/st)),b=Math.min(bins-1,Math.floor((k.h-lo)/st)),each=v/(b-a+1);for(let i=a;i<=b;i++)B[i]+=each}
+  const tot=B.reduce((a,x)=>a+x,0);let pi=0;B.forEach((x,i)=>{if(x>B[pi])pi=i});let L=pi,H=pi,acc=B[pi];while(acc<tot*.7&&(L>0||H<bins-1)){const dn=L>0?B[L-1]:-1,up=H<bins-1?B[H+1]:-1;if(up>=dn){H++;acc+=B[H]}else{L--;acc+=B[L]}}
+  const mid=i=>lo+(i+.5)*st,hvn=[];for(let i=1;i<bins-1;i++)if(B[i]>B[i-1]&&B[i]>=B[i+1]&&B[i]>tot/bins*1.4)hvn.push(mid(i));
+  return {poc:mid(pi),vah:lo+(H+1)*st,val:lo+L*st,hvn,lo,hi}}
+{const _tg3=tgCalc;tgCalc=function(cd,side,p){const t=_tg3.apply(this,arguments);if(!t||!t.tp)return t;try{const vp=vProf(cd);if(!vp)return t;const isS=side==='S',P=t.p,risk=Math.abs(t.sl-P);if(!(risk>0))return t;
+  const cand=[[vp.poc,'POC (más volumen)'],[isS?vp.val:vp.vah,isS?'VAL (piso de la zona de valor)':'VAH (techo de la zona de valor)'],...vp.hvn.map(x=>[x,'nodo de volumen alto'])];
+  for(const [x,l] of cand){if(!ok(x)||!(isS?x<P*.997:x>P*1.003))continue;if(t.tp.some(q=>Math.abs(q.p/x-1)<.004))continue;t.tp.push({p:x,l,rr:Math.abs(x-P)/risk})}
+  t.tp.sort((a,b)=>Math.abs(a.p-P)-Math.abs(b.p-P));t.tp.splice(5);t.vp=vp}catch(e){}return t}}
+// líneas POC / VAH / VAL en la gráfica de Moneda
+{const _ce3=chartExtras;chartExtras=function(X,y,lo,hi,cd,cw){let g=_ce3.apply(this,arguments);try{if(location.hash==='#moneda'&&S.ov?.VP!==false){const vp=vProf(cd);if(vp){for(const [p,l,o] of [[vp.poc,'POC',.75],[vp.vah,'VAH',.45],[vp.val,'VAL',.45]]){if(p<lo||p>hi)continue;const yy=y(p).toFixed(1);g+=`<line x1="0" x2="${cw}" y1="${yy}" y2="${yy}" stroke="#c4a7ff" stroke-opacity="${o}" stroke-dasharray="2 4"/><text x="${cw-4}" y="${(+yy-3).toFixed(1)}" text-anchor="end" fill="#c4a7ff" fill-opacity="${o+.15}" font-size="9.5">${l} ${esc(strip(px(p)))}</text>`}}}}catch(e){}return g}}
+// Backtester: prueba la regla de short de continuación con velas de 1 h (sin datos inventados)
+S.bt=store.get('dr.bt',null);S.btRun=false;
+async function btRun(){if(S.btRun)return;S.btRun=true;btPaint('Cargando velas…');const t0=Date.now();try{
+  const U=uRows().filter(u=>ok(u.vol)).sort((a,b)=>b.vol-a.vol).slice(0,20),res=[],tr=[];let i=0,done=0;
+  const w=async()=>{while(i<U.length){const b=U[i++].b;let cd=[];try{cd=(await getCandles(b,'1h',1000)).cd||[]}catch(e){}done++;btPaint(`Probando… ${done}/${U.length} monedas`);if(cd.length<150){res.push({b,n:0,nd:true});continue}
+    const T=[];let j=90;while(j<cd.length-1){const v=contEval(cd.slice(j-90,j+1));if(!v||!v.ok){j++;continue}const P=v.p,sl=v.sl,tp=v.tp[0].p,R=sl-P;let out=null,k=j+1;
+      for(;k<cd.length&&k<=j+48;k++){const c=cd[k];if(c.h>=sl){out=-1;break}if(c.l<=tp){out=(P-tp)/R;break}}if(out==null){const c=cd[Math.min(k,cd.length-1)];out=(P-c.c)/R}
+      const fee=P*.001/R;T.push({b,t:cd[j].t,r:out-fee});j=k+1;if(j%40===0)await new Promise(r=>setTimeout(r,0))}
+    const n=T.length,wins=T.filter(x=>x.r>0).length,sum=T.reduce((a,x)=>a+x.r,0);res.push({b,n,wins,sum,days:Math.round((cd[cd.length-1].t-cd[0].t)/864e5)});tr.push(...T)}};
+  await Promise.all([w(),w(),w()]);tr.sort((a,b)=>a.t-b.t);let eq=0,pk=0,dd=0;for(const x of tr){eq+=x.r;pk=Math.max(pk,eq);dd=Math.max(dd,pk-eq)}
+  const n=tr.length,wins=tr.filter(x=>x.r>0).length;S.bt={t:Date.now(),ms:Date.now()-t0,n,wins,sum:eq,dd,avg:n?eq/n:0,res:res.sort((a,b)=>(b.sum||0)-(a.sum||0)),days:Math.max(0,...res.map(r=>r.days||0))};store.set('dr.bt',S.bt)}
+  catch(e){S.bt={err:String(e.message||e),t:Date.now()}}finally{S.btRun=false;btPaint()}}
+function btPaint(msg){const host=$('#auto-box');if(!host)return;let el=$('#bt-box');if(!el){host.insertAdjacentHTML('afterend','<div class="card" id="bt-box" style="margin-top:12px"></div>');el=$('#bt-box')}
+  const B=S.bt,f=x=>`${x>=0?'+':''}${x.toFixed(1)}R`;let h=`<div class="k">🧪 Backtest · short de continuación</div><p class="mut" style="font-size:12px;margin:4px 0 8px">Prueba la regla con velas reales de 1 h de las 20 monedas con más volumen (hasta ~40 días). Cuenta 0.1% de comisión, cierra todo en el primer TP, y si en la misma vela tocó SL y TP cuenta pérdida. Pump agotado y puntaje 7+ necesitan OI/CVD históricos que no hay gratis: N/D.</p>`;
+  if(msg)h+=`<p><b>${esc(msg)}</b></p>`;else if(B?.err)h+=`<p class="dn">No se pudo: ${esc(B.err)}</p>`;
+  else if(B&&B.n!=null){const wr=B.n?B.wins/B.n*100:0;h+=`<div class="btg"><div><span class="mut">Trades</span><b>${B.n}</b></div><div><span class="mut">Aciertos</span><b class="${wr>=40?'up':'dn'}">${wr.toFixed(0)}%</b></div><div><span class="mut">Resultado</span><b class="${B.sum>=0?'up':'dn'}">${f(B.sum)}</b></div><div><span class="mut">Con $20 de riesgo</span><b class="${B.sum>=0?'up':'dn'}">${B.sum>=0?'+':'−'}$${Math.abs(B.sum*20).toFixed(0)}</b></div><div><span class="mut">R promedio</span><b>${f(B.avg)}</b></div><div><span class="mut">Peor racha</span><b class="dn">−${B.dd.toFixed(1)}R</b></div></div>
+   <p style="font-size:13px;margin:8px 0">${B.n<20?'⚠️ Muy pocos trades para concluir algo.':B.avg>0.1?'✅ La regla tuvo ventaja en este periodo.':B.avg>-0.05?'➖ Casi en cero: no hay ventaja clara.':'❌ La regla perdió en este periodo: no la dejaría sola.'} <span class="mut">(${B.days} días · hace ${Math.round((Date.now()-B.t)/6e4)} min)</span></p>
+   <details><summary class="mut" style="font-size:12px">Por moneda</summary>${B.res.map(r=>`<div class="mxr"><span>${esc(r.b)}</span><b class="${r.nd?'mut':r.sum>=0?'up':'dn'}">${r.nd?'sin velas':r.n?`${r.n} trades · ${f(r.sum)}`:'0 trades'}</b></div>`).join('')}</details>`}
+  h+=`<button class="btn" id="bt-go" style="width:100%;margin-top:8px" ${S.btRun?'disabled':''}>${S.btRun?'Probando…':B?'🔄 Volver a probar':'🧪 Probar la regla'}</button><p class="mut" style="font-size:11px;margin-top:6px">El pasado no garantiza el futuro; sirve para descartar reglas que no funcionan.</p>`;
+  el.innerHTML=h;$('#bt-go').onclick=btRun}
+setInterval(()=>{if(location.hash==='#plan'&&!document.hidden&&$('#auto-box')&&!$('#bt-box'))btPaint()},2000);
 
 /* ---------- navegación ---------- */
 const GROUPS={inicio:[['resumen','Resumen'],['senales','Mejores entradas'],['noticias','Noticias'],['monedas','Monedas']],mercados:[['mercados','Todas las monedas'],['funding','Funding extremos'],['liquidaciones','Liquidaciones'],['calor','Mapa de calor'],['pump','Pump agotado'],['squeeze','Short squeeze'],['arbitraje','Funding arbitraje'],['escaner','Escáner'],['calendario','Calendario']],moneda:[['moneda','Gráfica y datos'],['vivo','En vivo'],['libro','Libro de órdenes']],ballenas:[['hyper','Hyperliquid'],['top','Top traders'],['maxpain','Max Pain'],['ballenas','Trades grandes']],trades:[['plan','Planear trade'],['posiciones','Mis posiciones'],['diario','Diario'],['alertas','Alertas']]};
